@@ -526,31 +526,66 @@ $('copy').addEventListener('click',async()=>{
  setTimeout(()=>b.textContent='Скопировать расчёт',1800);
 });
 /* ---------- авто-курс Rapira (USDT/RUB, последняя цена) ---------- */
-const RATE_URL='https://api.rapira.net/open/market/rates';
+const RATE_DIRECT='https://api.rapira.net/open/market/rates';
+const RATE_PROXY=''; /* адрес Cloudflare Worker, если Rapira блокирует прямой запрос из браузера */
+const RATE_FILE='rate.json'; /* файл, который GitHub Actions обновляет рядом со страницей */
+const RATE_STALE_MS=20*60*1000;
+const RATE_SATOSHKIN='https://satoshkin.com/api/public/rates/v1/usdt-rub'; /* отдаёт bid/ask Rapira */
+const RATE_SOURCES=(RATE_PROXY?[RATE_PROXY]:[]).concat([RATE_SATOSHKIN,RATE_DIRECT,RATE_FILE]);
+let rateErr='';
 let autoMode=true,rateTimer=null,rateBusy=false,rateFailed=false,lastRate=null,lastRateAt=null;
 function setNote(text,cls){const n=$('platNote');n.textContent=text;n.className=cls||''}
 function hhmm(d){return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
 function updateNote(){
  if(!autoMode){setNote('Вручную · нажмите, чтобы вернуть авто','manual');return}
- if(lastRate!==null&&!rateFailed){setNote('Авто · Rapira · '+hhmm(lastRateAt),'ok');return}
- if(rateFailed){setNote(lastRate!==null?'Не обновилось, стоит '+hhmm(lastRateAt):'Курс не загрузился — введите вручную','bad');return}
+ if(lastRate!==null&&!rateFailed){
+  if(Date.now()-lastRateAt.getTime()>RATE_STALE_MS){setNote('Курс устарел ('+hhmm(lastRateAt)+') — проверьте','bad');return}
+  setNote('Авто · Rapira · '+hhmm(lastRateAt),'ok');return
+ }
+ if(rateFailed){setNote(lastRate!==null?'Не обновилось, стоит '+hhmm(lastRateAt):'Курс не загрузился ('+(rateErr||'ошибка')+') — введите вручную','bad');return}
  setNote('Курс Rapira: загрузка…','');
+}
+function extractRate(j){
+ if(j&&Array.isArray(j.sources)){
+  const v=j.sources.find(x=>x&&String(x.venue).toLowerCase()==='rapira');
+  if(!v)return {price:NaN};
+  let p=Number(v.midpoint);
+  if(!isFinite(p)||p<=0)p=(Number(v.bid)+Number(v.ask))/2;
+  const t=Date.parse(v.observed_at||j.calculated_at||'');
+  return {price:p,ts:isFinite(t)?new Date(t):null};
+ }
+ if(j&&j.close!==undefined&&j.close!==null)return {price:Number(j.close),ts:Number(j.ts)>0?new Date(Number(j.ts)):null};
+ const it=(j&&Array.isArray(j.data)?j.data:[]).find(x=>x&&x.symbol==='USDT/RUB');
+ return {price:it?Number(it.close):NaN,ts:null};
+}
+async function fetchOne(url){
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+ try{
+  const u=/^https?:/.test(url)?url:url+'?t='+Date.now();
+  const r=await fetch(u,{signal:ac.signal,cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const x=extractRate(await r.json()),price=x.price;
+  if(!isFinite(price)||price<1||price>1000)throw new Error('нет цены в ответе');
+  return {price,ts:x.ts||new Date()};
+ }catch(e){
+  if(e&&e.name==='AbortError')throw new Error('таймаут');
+  if(e&&e.name==='TypeError')throw new Error('браузер заблокировал запрос (CORS) или нет сети');
+  throw e;
+ }finally{clearTimeout(t)}
 }
 async function fetchRate(){
  if(rateBusy||!me||!autoMode)return;
  rateBusy=true;
- const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
- try{
-  const r=await fetch(RATE_URL,{signal:ac.signal,cache:'no-store'});
-  if(!r.ok)throw new Error('http '+r.status);
-  const j=await r.json();
-  const it=(j&&Array.isArray(j.data)?j.data:[]).find(x=>x&&x.symbol==='USDT/RUB');
-  const price=it?Number(it.close):NaN;
-  if(!isFinite(price)||price<1||price>1000)throw new Error('bad price');
-  rateFailed=false;lastRate=price;lastRateAt=new Date();
+ let got=null,firstErr='';
+ for(const u of RATE_SOURCES){
+  try{got=await fetchOne(u);break}catch(e){if(!firstErr)firstErr=e.message||'ошибка'}
+ }
+ if(got!==null){
+  const price=got.price;
+  rateFailed=false;rateErr='';lastRate=price;lastRateAt=got.ts;
   if(autoMode&&document.activeElement!==$('platform')){$('platform').value=String(price);render()}
- }catch(e){rateFailed=true}
- finally{clearTimeout(t);rateBusy=false;updateNote()}
+ }else{rateFailed=true;rateErr=firstErr}
+ rateBusy=false;updateNote();
 }
 function startRate(){
  updateNote();fetchRate();
@@ -575,3 +610,4 @@ render();
 </script>
 </body>
 </html>
+

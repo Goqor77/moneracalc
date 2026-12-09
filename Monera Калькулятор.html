@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0c">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Monera Калькулятор</title>
+<meta name="claude:search" content="Monera Калькулятор: калькулятор с входом по паролю и персональным приветствием. Калькулятор обмена RUB → AMD → USD. Сравнивает курс площадки с курсом банка и показывает прибыль в USD и в процентах при заданной ставке. Тёмный интерфейс в стиле трейдинг-панели Monera, настройки с никнеймом: чёрный фон, карточки с тёплым золотистым отливом, зелёные акценты.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{
+ color-scheme:dark;
+ --bg:#0c0c0c;
+ --card:#1b1b1a;
+ --card-warm:#2a261d;
+ --line:#34312a;
+ --line-soft:#26241f;
+ --cream:#efe2bd;
+ --gold:#d9b46a;
+ --ink:#f5f3ee;
+ --muted:#a39f93;
+ --green:#5fd37a;
+ --green-bg:rgba(76,175,96,.14);
+ --green-line:rgba(95,211,122,.38);
+ --red:#ff7f87;
+ --red-bg:rgba(255,127,135,.12);
+ --red-line:rgba(255,127,135,.35);
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none;font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.10),transparent 65%),var(--bg);-webkit-font-smoothing:antialiased}
+main{width:min(640px,100%);margin:0 auto;padding:14px 12px 40px}
+
+/* shared surfaces */
+.pill-wrap{border:1px solid var(--line-soft);border-radius:32px;background:linear-gradient(180deg,#141413,#0e0e0d)}
+.card{position:relative;border:1px solid var(--line);border-radius:24px;padding:18px 18px 16px;background:linear-gradient(165deg,var(--card-warm) 0%,var(--card) 48%,#171716 100%);min-width:0}
+.badge{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid #5a4d2f;background:rgba(217,180,106,.12);color:var(--gold);font-weight:700;font-size:16px}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{margin:0;display:flex;align-items:baseline;gap:10px;color:var(--cream);white-space:nowrap}
+.logo .m{font:400 clamp(20px,6vw,28px)/1 Michroma,"Arial Black",system-ui,sans-serif;letter-spacing:.03em}
+.logo .c{font:700 clamp(16px,4.6vw,21px)/1 Inter,system-ui,sans-serif;letter-spacing:.01em}
+.iconbtn{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:#1a1a19;color:var(--gold);cursor:pointer}
+.iconbtn:hover{border-color:var(--gold);filter:none}
+.iconbtn svg{width:22px;height:22px}
+.greet{padding:2px 8px 16px}
+.greet p{margin:0;font-size:14px;color:var(--muted)}
+.greet h2{margin:2px 0 0;font:800 clamp(24px,7vw,30px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.greet h2 span{color:var(--cream)}
+
+
+/* read-only strip */
+.readout{position:relative;margin-top:22px;padding-top:18px;background:#0b0b0a;border-color:var(--line-soft);cursor:default;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ro-tag{position:absolute;top:-12px;left:22px;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.ro-tag svg{width:12px;height:12px;color:var(--gold)}
+.readout .stat{border:1px dashed #3d3a31;background:#0f0f0e;box-shadow:inset 0 3px 8px rgba(0,0,0,.6);padding:9px 14px}
+.readout .stat span{color:#8d897d}
+.readout .stat b{color:var(--cream);font-weight:600}
+
+/* login note */
+.gate-wrap{width:min(400px,100%);display:flex;flex-direction:column;gap:14px}
+.gate-wrap .gate-card{width:100%}
+.gate-note{display:flex;align-items:center;gap:14px;padding:14px 18px 14px 14px;border-radius:28px}
+.gate-note .badge{width:42px;height:42px}
+.gate-note .badge svg{width:20px;height:20px}
+.gate-note p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+.gate-note .team{font:400 14px/1 Michroma,"Arial Black",system-ui,sans-serif;letter-spacing:.14em;color:var(--cream);white-space:nowrap}
+@keyframes noteIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gate-note{animation:noteIn .7s .25s ease-out both}
+
+/* login gate */
+.gate{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;align-items:center;justify-content:center;padding:20px;background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.12),transparent 65%),var(--bg);overflow:auto}
+body.locked .gate{display:flex}
+body.locked main{display:none}
+.gate-card{width:min(400px,100%);padding:26px 22px 22px}
+.gate-card .logo{justify-content:center;margin-bottom:6px;flex-wrap:wrap;row-gap:8px}
+.gate-card .sub{margin:0 0 20px;text-align:center;color:var(--muted);font-size:14px}
+.pw{display:block;width:100%;margin:0;padding:15px 16px;border-radius:18px;border:1px solid var(--line);background:#141413;color:var(--ink);font:600 18px/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em}
+.pw:focus{outline:none;border-color:var(--gold)}
+.err{min-height:20px;margin:10px 4px 0;font-size:13.5px;color:var(--red)}
+.gate-card button{margin-top:6px}
+
+/* settings sheet */
+.sheet{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);overflow:auto}
+.sheet.open{display:flex}
+.sheet-card{width:min(520px,100%);margin:0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;max-height:92vh;max-height:92dvh;-webkit-overflow-scrolling:touch;overflow:auto}
+@media(min-width:560px){.sheet{align-items:center;padding:20px}.sheet-card{border-radius:28px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.sheet-head h2{margin:0;font:800 22px/1.2 Inter,system-ui,sans-serif}
+.ro-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.ro-field{min-width:0;padding:10px 14px;border-radius:22px;border:1px dashed #3d3a31;background:#0f0f0e;box-shadow:inset 0 3px 8px rgba(0,0,0,.6);cursor:default;-webkit-user-select:none;user-select:none}
+.ro-field span{display:flex;align-items:center;gap:6px;font-size:12px;color:#8d897d}
+.ro-field span svg{width:12px;height:12px;color:var(--gold);flex:none}
+.ro-field b{display:block;margin-top:2px;font-size:17px;font-weight:600;color:var(--cream);overflow-wrap:anywhere}
+.sheet-card:focus{outline:none}
+.lbl{display:block;margin:14px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.txt{display:block;width:100%;margin:0;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:#141413;color:var(--ink);font:600 17px/1.2 Inter,system-ui,sans-serif}
+.txt:focus{outline:none;border-color:var(--gold)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:#161615;color:var(--ink);font:600 15px/1.2 Inter,system-ui,sans-serif;text-align:left}
+.opt small{color:var(--muted);font-weight:500;font-size:14px;overflow-wrap:anywhere;text-align:right}
+.opt[aria-checked="true"]{border-color:var(--gold);background:rgba(217,180,106,.12)}
+.opt[aria-checked="true"]::after{content:"✓";color:var(--gold);font-weight:800;margin-left:4px}
+.opt[aria-disabled="true"]{opacity:.5}
+.hintline{min-height:18px;margin:8px 4px 0;font-size:12.5px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ghost{margin-top:14px;background:#161615;color:var(--ink);border-color:var(--line)}
+.out{margin-top:14px;background:var(--red-bg);border-color:var(--red-line);color:var(--red)}
+.tag{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--muted);background:#1a1a19}
+
+/* top stat pills */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;margin-bottom:14px}
+.stat{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:26px;border:1px solid var(--line);background:linear-gradient(165deg,#25221b,#1a1a19)}
+.stat .badge{width:30px;height:30px;font-size:13px}
+.stat span{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.stat b{display:block;font-size:15px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* result */
+.result{padding:20px 20px 18px;margin-bottom:14px}
+.cap{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.result-main{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:10px 0 6px}
+.big{font-size:clamp(38px,11.5vw,56px);line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.chip{display:inline-block;white-space:nowrap;border:1px solid #5a4d2f;background:rgba(217,180,106,.14);color:var(--gold);padding:5px 12px;border-radius:99px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.hint{margin:0;color:var(--muted);font-size:14px}
+.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:var(--ink)}
+.chip.positive{border-color:var(--green-line);background:var(--green-bg)}
+.chip.negative{border-color:var(--red-line);background:var(--red-bg)}
+
+/* inputs */
+.group{padding:10px;margin-bottom:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcard{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 14px 12px;border-radius:22px;cursor:text;transition:border-color .15s}
+.fcard:focus-within{border-color:var(--gold)}
+.ftop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ftop .cap{font-size:12px;line-height:1.25;padding-top:2px}
+.fcard .badge{width:32px;height:32px;font-size:14px}
+.num{width:100%;min-width:0;margin:0;padding:0;border:0;background:transparent;color:var(--ink);font:800 clamp(24px,7vw,30px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input::placeholder{color:#5d5a52}
+input:focus{outline:none}
+input:disabled{opacity:.55}
+.fcard small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+#platNote{cursor:default}
+#platNote.manual{cursor:pointer;color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+#platNote.ok{color:var(--green)}
+#platNote.bad{color:var(--red)}
+.fcard:has(input:disabled){border-style:dashed}
+
+/* calc rows */
+.calc{padding:18px 16px 16px;margin-bottom:14px}
+.calc .cap{padding:0 4px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:11px 4px;border-bottom:1px solid var(--line-soft)}
+.row:last-of-type{border-bottom:0}
+.row .k{color:var(--muted);font-size:15px}
+.row .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.total{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:14px 16px;border-radius:20px;border:1px solid var(--green-line);background:var(--green-bg)}
+.total .k{color:var(--green);font-weight:700}
+.total .v{color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.total.is-neg{border-color:var(--red-line);background:var(--red-bg)}
+.total.is-neg .k,.total.is-neg .v{color:var(--red)}
+
+button,.opt,.iconbtn{touch-action:manipulation;-webkit-appearance:none;appearance:none}
+button{width:100%;margin-top:14px;border:1px solid #5a4d2f;border-radius:20px;padding:15px 16px;font:700 15px/1 Inter,system-ui,sans-serif;color:var(--cream);cursor:pointer;background:linear-gradient(165deg,#3a3321,#24211a);transition:border-color .15s,filter .15s}
+button:hover{border-color:var(--gold);filter:brightness(1.1)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.note{margin:0 6px;color:var(--muted);font-size:12.5px;line-height:1.6}
+
+@media(max-width:440px){
+ .stat .badge{display:none}
+ .stat{padding:9px 12px}
+ .tag{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<section class="gate" id="gate" aria-label="Вход">
+ <div class="gate-wrap">
+ <div class="card gate-card">
+  <h1 class="logo"><span class="m">Monera</span><span class="c">Калькулятор</span></h1>
+  <p class="sub">Введите пароль, чтобы войти</p>
+  <input class="pw" id="pw" type="password" placeholder="Пароль" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Пароль">
+  <p class="err" id="err" role="alert"></p>
+  <button id="login" type="button">Войти</button>
+ </div>
+ <div class="pill-wrap gate-note">
+  <div class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></div>
+  <p>Сайт создан специально для участников команды <span class="team">GQXR</span>.</p>
+ </div>
+ </div>
+</section>
+
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+ <div class="card sheet-card" tabindex="-1">
+  <div class="sheet-head"><h2 id="sheetTitle">Настройки</h2><button class="iconbtn" id="closeSheet" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ro-fields" aria-label="Имя и фамилия, только просмотр">
+   <div class="ro-field"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Имя</span><b id="ro-first">—</b></div>
+   <div class="ro-field"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Фамилия</span><b id="ro-last">—</b></div>
+  </div>
+
+  <label class="lbl" for="nick">Никнейм</label>
+  <input class="txt" id="nick" type="text" maxlength="24" placeholder="Введите никнейм" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+  <span class="lbl" id="modeLbl">Как приветствовать</span>
+  <div class="opts" role="radiogroup" aria-labelledby="modeLbl">
+   <button class="opt" type="button" role="radio" data-mode="first"><span>По имени</span><small id="o-first">—</small></button>
+   <button class="opt" type="button" role="radio" data-mode="last"><span>По фамилии</span><small id="o-last">—</small></button>
+   <button class="opt" type="button" role="radio" data-mode="nick"><span>По никнейму</span><small id="o-nick">—</small></button>
+  </div>
+  <p class="hintline" id="modeHint"></p>
+
+  <button class="ghost" id="doneSettings" type="button">Готово</button>
+  <button class="out" id="logout" type="button">Выйти из аккаунта</button>
+ </div>
+</section>
+
+<main>
+
+<header class="pill-wrap">
+ <h1 class="logo"><span class="m">Monera</span><span class="c">Калькулятор</span></h1>
+ <button class="iconbtn" id="openSettings" type="button" aria-label="Настройки" style="width:44px">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.63.82 1.04 1.5 1.03H21a2 2 0 1 1 0 4h-.09c-.68 0-1.3.4-1.51 1.03z"/></svg>
+ </button>
+</header>
+
+<section class="greet" aria-live="polite"><p id="greetHi">Добрый день,</p><h2 id="greetName"><span>—</span></h2></section>
+
+<section class="pill-wrap stats readout" aria-label="Текущие значения, только просмотр" title="Только просмотр. Значения меняются в полях ниже.">
+ <span class="ro-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Только просмотр</span>
+ <div class="stat"><div style="min-width:0"><span>Площадка</span><b id="s-plat">—</b></div></div>
+ <div class="stat"><div style="min-width:0"><span>Курс банка</span><b id="s-bank">—</b></div></div>
+ <div class="stat"><div style="min-width:0"><span>Ставка</span><b id="s-rate">—</b></div></div>
+</section>
+
+<section class="card result" aria-live="polite">
+ <p class="cap" id="l-profit">Результат</p>
+ <div class="result-main">
+  <output id="profit" class="big neutral">—</output>
+  <span id="pct" class="chip neutral">—</span>
+ </div>
+ <p class="hint">Доходность относительно суммы по курсу площадки</p>
+</section>
+
+<section class="pill-wrap group" aria-label="Исходные данные">
+ <div class="fields">
+  <label class="card fcard" for="platform">
+   <div class="ftop"><span class="cap">Площадка</span><span class="badge" aria-hidden="true">₽</span></div>
+   <input id="platform" type="text" class="num" placeholder="0" inputmode="decimal">
+   <small id="platNote" role="button" tabindex="0">Курс Rapira: загрузка…</small>
+  </label>
+  <label class="card fcard" for="rub">
+   <div class="ftop"><span class="cap">Сумма в RUB</span><span class="badge" aria-hidden="true">₽</span></div>
+   <input id="rub" type="text" class="num" placeholder="0" inputmode="decimal">
+   <small>сколько отправляем</small>
+  </label>
+  <label class="card fcard" for="bank">
+   <div class="ftop"><span class="cap">Курс банка</span><span class="badge" aria-hidden="true">֏</span></div>
+   <input id="bank" type="text" class="num" placeholder="0" inputmode="decimal">
+   <small>AMD за 1 RUB</small>
+  </label>
+  <label class="card fcard" for="fact">
+   <div class="ftop"><span class="cap">AMD по факту</span><span class="badge" aria-hidden="true">֏</span></div>
+   <input id="fact" type="text" class="num" placeholder="—" inputmode="decimal">
+   <small>необязательно, курс банка посчитается сам</small>
+  </label>
+  <label class="card fcard" for="usd">
+   <div class="ftop"><span class="cap">Курс доллара</span><span class="badge" aria-hidden="true">$</span></div>
+   <input id="usd" type="text" class="num" placeholder="0" inputmode="decimal">
+   <small>AMD за 1 USD</small>
+  </label>
+  <label class="card fcard" for="rate">
+   <div class="ftop"><span class="cap">Ставка, %</span><span class="badge" aria-hidden="true">%</span></div>
+   <input id="rate" type="text" class="num" placeholder="0" inputmode="decimal">
+   <small>от суммы по площадке</small>
+  </label>
+ </div>
+</section>
+
+<section class="card calc">
+ <p class="cap">Расчёт</p>
+ <div class="row"><span class="k">AMD получено</span><span class="v" id="amd">—</span></div>
+ <div class="row"><span class="k">USD по площадке</span><span class="v" id="usdPlat">—</span></div>
+ <div class="row"><span class="k">PNL (разница)</span><span class="v" id="pnl">—</span></div>
+ <div class="row"><span class="k">USD через AMD</span><span class="v" id="usdAmd">—</span></div>
+ <div class="row"><span class="k" id="l-bonus">+ ставка от площадки</span><span class="v" id="withBonus">—</span></div>
+ <div class="total" id="totalBox"><span class="k" id="l-final">Итог</span><span class="v" id="final">—</span></div>
+ <button id="copy" type="button">Скопировать расчёт</button>
+</section>
+
+<p class="note">Расчёт условный: без дополнительных комиссий, результат считается в USD относительно суммы по курсу площадки.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/* ---------- доступ и профили ---------- */
+function sha256(str){
+ const bytes=new TextEncoder().encode(str),K=[],H=[];
+ const isP=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true};
+ for(let n=2;K.length<64;n++)if(isP(n)){if(H.length<8)H.push((Math.pow(n,.5)%1*4294967296)|0);K.push((Math.pow(n,1/3)%1*4294967296)|0)}
+ const l=bytes.length,total=(((l+8)>>6)+1)<<4,words=new Array(total).fill(0);
+ for(let i=0;i<l;i++)words[i>>2]|=bytes[i]<<(24-(i%4)*8);
+ words[l>>2]|=0x80<<(24-(l%4)*8);words[total-1]=l*8;
+ const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let i=0;i<total;i+=16){
+  const w=words.slice(i,i+16);
+  for(let j=16;j<64;j++){
+   const a=w[j-15],b=w[j-2];
+   w[j]=(w[j-16]+(rotr(a,7)^rotr(a,18)^(a>>>3))+w[j-7]+(rotr(b,17)^rotr(b,19)^(b>>>10)))|0;
+  }
+  let [a,b,c,d,e,f,g,h]=H;
+  for(let j=0;j<64;j++){
+   const t1=(h+(rotr(e,6)^rotr(e,11)^rotr(e,25))+((e&f)^(~e&g))+K[j]+w[j])|0;
+   const t2=((rotr(a,2)^rotr(a,13)^rotr(a,22))+((a&b)^(a&c)^(b&c)))|0;
+   h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+  }
+  [a,b,c,d,e,f,g,h].forEach((v,k)=>H[k]=(H[k]+v)|0);
+ }
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const hashPw=p=>sha256('monera|'+p.trim().toLowerCase());
+/* пароли хранятся только в виде хэшей */
+const USERS=[
+ {h:'5e9c8035d52f8b42cd3acd4ef8023be5fee9c27a2371c0c8a6b0543e4a1fdbf5',first:'Janibek',last:'Voskanyan'},
+ {h:'98867393bfade723650ae0da8ec6c02e067aff72df733079bbb1f8d0f59fbaac',first:'Grigor',last:'Kurieghyan'},
+ {h:'76f78a160ba6f5ccbc7da18d4b6fe03eaac697688b550a79935c9e2504dc4421',first:'Armen',last:'Davtyan'},
+ {h:'6198f987bc18b230c2b1f7e137213013f1f0325db94c8f33fa7b5ea1bce30644',first:'Gor',last:'Petrosyan'},
+ {h:'75c4929d582a5e59100bac7dd0a05eeee97bbb18d0d5339f8d06fde28766d9e9',first:'Artur',last:'Hovakanyan'},
+ {h:'9667c84f5bbcdcb43d980d9bcc7709e47282f61ff3e0b967b9b3486e5a02eb84',first:'Artur',last:'Hakobyan'},
+ {h:'2e5a437273f91dfebe6f605bf2dece3da09e3d4a6ef74b4a25cda3446dca0dad',first:'Mikael',last:'Barxudaryan'},
+ {h:'b424eb7630552ad12a72be4be2f3bc9ec4c41db9ad924b92801c35d795563e0f',first:'Hrachya',last:'Rukhkyan'}
+];
+const store={
+ get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+let me=null,prefs={};
+const loadPrefs=()=>{try{prefs=JSON.parse(store.get('monera_prefs')||'{}')||{}}catch(e){prefs={}}};
+const savePrefs=()=>store.set('monera_prefs',JSON.stringify(prefs));
+const myPref=()=>prefs[me.h]||(prefs[me.h]={nick:'',mode:'first'});
+
+function greeting(d=new Date()){
+ const h=d.getHours();
+ if(h>=5&&h<12)return 'Доброе утро';
+ if(h>=12&&h<17)return 'Добрый день';
+ if(h>=17&&h<23)return 'Добрый вечер';
+ return 'Доброй ночи';
+}
+function displayName(){
+ const p=myPref();
+ if(p.mode==='nick'&&p.nick)return p.nick;
+ if(p.mode==='last')return me.last;
+ return me.first;
+}
+function renderGreeting(){
+ if(!me)return;
+ $('greetHi').textContent=greeting()+',';
+ $('greetName').innerHTML='';
+ const s=document.createElement('span');s.textContent=displayName();
+ $('greetName').appendChild(s);
+}
+function renderSettings(){
+ const p=myPref();
+ $('ro-first').textContent=me.first;
+ $('ro-last').textContent=me.last;
+ $('nick').value=p.nick;
+ $('o-first').textContent=me.first;
+ $('o-last').textContent=me.last;
+ $('o-nick').textContent=p.nick||'не задан';
+ document.querySelectorAll('.opt').forEach(b=>{
+  const m=b.dataset.mode,off=m==='nick'&&!p.nick;
+  b.setAttribute('aria-checked',String(p.mode===m&&!off));
+  b.setAttribute('aria-disabled',String(off));
+ });
+ $('modeHint').textContent=(p.mode==='nick'&&!p.nick)?'Никнейм не задан — пока приветствуем по имени.':(!p.nick?'Задайте никнейм, чтобы выбрать приветствие по нему.':'');
+}
+function enter(user){
+ me=user;loadPrefs();
+ document.body.classList.remove('locked');
+ renderGreeting();renderSettings();render();startRate();
+}
+async function tryLogin(){
+ const v=$('pw').value;
+ if(!v.trim()){$('err').textContent='Введите пароль.';return}
+ const h=hashPw(v),u=USERS.find(x=>x.h===h);
+ if(!u){$('err').textContent='Неверный пароль. Проверьте и попробуйте ещё раз.';$('pw').select();return}
+ $('err').textContent='';$('pw').value='';
+ store.set('monera_session',u.h);
+ enter(u);
+}
+$('login').addEventListener('click',tryLogin);
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin()});
+$('pw').addEventListener('input',()=>$('err').textContent='');
+
+const sheet=$('sheet');
+const openSheet=()=>{renderSettings();sheet.classList.add('open');sheet.querySelector('.sheet-card').focus({preventScroll:true})};
+const closeSheet=()=>{sheet.classList.remove('open');$('openSettings').focus()};
+$('openSettings').addEventListener('click',openSheet);
+$('closeSheet').addEventListener('click',closeSheet);
+$('doneSettings').addEventListener('click',closeSheet);
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
+$('nick').addEventListener('input',()=>{
+ const p=myPref();p.nick=$('nick').value.trim().slice(0,24);
+ if(!p.nick&&p.mode==='nick')p.mode='first';
+ savePrefs();renderSettings();
+ renderGreeting();
+});
+document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+ const p=myPref(),m=b.dataset.mode;
+ if(m==='nick'&&!p.nick){$('modeHint').textContent='Сначала задайте никнейм выше.';return}
+ p.mode=m;savePrefs();renderSettings();renderGreeting();
+}));
+$('logout').addEventListener('click',()=>{
+ store.del('monera_session');me=null;sheet.classList.remove('open');
+ document.body.classList.add('locked');$('pw').focus();
+});
+setInterval(renderGreeting,60000);
+
+const fmt=(n,d=2)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtN=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:6});
+const sgn=(n,d=2)=>(n>0.005?'+':'')+fmt(n,d);
+const parse=v=>{v=String(v).replace(/\s/g,'').replace(',','.');return v===''?0:Number(v)};
+const val=id=>parse($(id).value);
+let manualBank=null;
+
+function calc(){
+ const p=val('platform'),rub=val('rub'),bank=val('bank'),usd=val('usd'),rate=val('rate');
+ if(![p,rub,bank,usd].every(x=>x>0)||!(rate>=0)) return null;
+ const amd=manualBank!==null?val('fact'):rub*bank, usdPlat=rub/p, usdAmd=amd/usd;
+ const pnl=usdAmd-usdPlat, bonus=usdPlat*rate/100, withBonus=usdAmd+bonus;
+ const profit=withBonus-usdPlat, pct=profit/usdPlat*100;
+ return {p,rub,bank,usd,rate,amd,usdPlat,usdAmd,pnl,withBonus,profit,pct};
+}
+const rateStr=r=>fmt(r,Number.isInteger(r)?0:2);
+
+function report(r){
+ return `📊 Monera Calculator — RUB/AMD
+
+🔹 Площадка (RUB/USD): ${fmtN(r.p)}
+🔹 Сумма в RUB: ${fmtN(r.rub)}
+🔹 Курс банка (AMD/RUB): ${fmtN(r.bank)}
+🔹 Курс доллара (AMD/USD): ${fmtN(r.usd)}
+
+🔹 AMD получено: ${fmt(r.amd)}
+🔹 USD по площадке: ${fmt(r.usdPlat)}
+🔹 PNL (разница): ${sgn(r.pnl)} USD
+
+💵 USD через AMD: ${fmt(r.usdAmd)}
+
+🔹 + ${rateStr(r.rate)} % от площадки: ${fmt(r.withBonus)} USD
+
+✅ По ставке ${rateStr(r.rate)} %: ${fmt(r.profit)} USD / ${fmt(r.pct)}%`;
+}
+
+function syncFact(){
+ const f=val('fact'),rub=val('rub');
+ if($('fact').value!==''&&f>0&&rub>0){
+  if(manualBank===null)manualBank=$('bank').value;
+  $('bank').value=(f/rub).toFixed(6);
+ }else if(manualBank!==null){
+  $('bank').value=manualBank;manualBank=null;
+ }
+ $('bank').disabled=manualBank!==null;
+}
+function render(){
+ syncFact();
+ const r=calc();
+ const rn=val('rate')||0;
+ const rEmpty=$('rate').value.trim()==='',rs=rateStr(rn);
+ $('l-profit').textContent=rEmpty?'Результат':'Результат по ставке '+rs+' %';
+ $('l-bonus').textContent=rEmpty?'+ ставка от площадки':'+ '+rs+' % от площадки';
+ $('l-final').textContent=rEmpty?'Итог':'По ставке '+rs+' %';
+ const pv=val('platform'),bv=val('bank');
+ $('s-plat').textContent=pv>0?fmtN(pv)+' ₽':'—';
+ $('s-bank').textContent=bv>0?fmtN(Math.round(bv*10000)/10000):'—';
+ $('s-rate').textContent=rEmpty?'—':rs+' %';
+ const ids=['amd','usdPlat','pnl','usdAmd','withBonus','final','profit','pct'];
+ if(!r){
+  ids.forEach(i=>$(i).textContent='—');
+  $('profit').className='big neutral';$('pct').className='chip neutral';
+  $('pnl').className='v';$('totalBox').classList.remove('is-neg');
+  return;
+ }
+ $('amd').textContent=fmt(r.amd);
+ $('usdPlat').textContent=fmt(r.usdPlat);
+ $('pnl').textContent=sgn(r.pnl)+' USD';
+ $('usdAmd').textContent=fmt(r.usdAmd);
+ $('withBonus').textContent=fmt(r.withBonus)+' USD';
+ $('final').textContent=fmt(r.profit)+' USD / '+fmt(r.pct)+'%';
+ $('profit').textContent=sgn(r.profit)+' USD';
+ $('pct').textContent=sgn(r.pct)+'%';
+ const cls=Math.abs(r.profit)<0.005?'neutral':r.profit>0?'positive':'negative';
+ $('profit').className='big '+cls;
+ $('pct').className='chip '+cls;
+ $('totalBox').classList.toggle('is-neg',cls==='negative');
+ $('pnl').className='v '+(r.pnl<-0.005?'neg':r.pnl>0.005?'pos':'');
+}
+['platform','rub','bank','fact','usd','rate'].forEach(id=>$(id).addEventListener('input',render));
+function copyText(t){
+ if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+ return new Promise((ok,no)=>{
+  const a=document.createElement('textarea');
+  a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);
+  let r=false;try{r=document.execCommand('copy')}catch(e){}
+  a.remove();r?ok():no();
+ });
+}
+$('copy').addEventListener('click',async()=>{
+ const r=calc(),b=$('copy');
+ if(!r)return;
+ try{await copyText(report(r));b.textContent='Скопировано ✓'}
+ catch(e){b.textContent='Не удалось скопировать'}
+ setTimeout(()=>b.textContent='Скопировать расчёт',1800);
+});
+/* ---------- авто-курс Rapira (USDT/RUB, последняя цена) ---------- */
+const RATE_URL='https://api.rapira.net/open/market/rates';
+let autoMode=true,rateTimer=null,rateBusy=false,rateFailed=false,lastRate=null,lastRateAt=null;
+function setNote(text,cls){const n=$('platNote');n.textContent=text;n.className=cls||''}
+function hhmm(d){return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function updateNote(){
+ if(!autoMode){setNote('Вручную · нажмите, чтобы вернуть авто','manual');return}
+ if(lastRate!==null&&!rateFailed){setNote('Авто · Rapira · '+hhmm(lastRateAt),'ok');return}
+ if(rateFailed){setNote(lastRate!==null?'Не обновилось, стоит '+hhmm(lastRateAt):'Курс не загрузился — введите вручную','bad');return}
+ setNote('Курс Rapira: загрузка…','');
+}
+async function fetchRate(){
+ if(rateBusy||!me||!autoMode)return;
+ rateBusy=true;
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+ try{
+  const r=await fetch(RATE_URL,{signal:ac.signal,cache:'no-store'});
+  if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();
+  const it=(j&&Array.isArray(j.data)?j.data:[]).find(x=>x&&x.symbol==='USDT/RUB');
+  const price=it?Number(it.close):NaN;
+  if(!isFinite(price)||price<1||price>1000)throw new Error('bad price');
+  rateFailed=false;lastRate=price;lastRateAt=new Date();
+  if(autoMode&&document.activeElement!==$('platform')){$('platform').value=String(price);render()}
+ }catch(e){rateFailed=true}
+ finally{clearTimeout(t);rateBusy=false;updateNote()}
+}
+function startRate(){
+ updateNote();fetchRate();
+ if(!rateTimer)rateTimer=setInterval(()=>{if(!document.hidden)fetchRate()},30000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchRate()});
+$('platform').addEventListener('input',()=>{autoMode=false;updateNote()});
+function resumeAuto(e){
+ if(autoMode)return;
+ e.preventDefault();e.stopPropagation();
+ autoMode=true;rateFailed=false;updateNote();
+ if(lastRate!==null){$('platform').value=String(lastRate);render()}
+ fetchRate();
+}
+$('platNote').addEventListener('click',resumeAuto);
+$('platNote').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')resumeAuto(e)});
+render();
+{
+ const sid=store.get('monera_session'),u=sid&&USERS.find(x=>x.h===sid);
+ if(u)enter(u);else $('pw').focus();
+}
+</script>
+</body>
+</html>

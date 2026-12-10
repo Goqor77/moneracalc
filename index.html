@@ -254,6 +254,34 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  .tag{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* history */
+.hist-open{margin:14px 0 0}
+.hlist{display:grid;gap:8px;margin-top:10px;max-height:62vh;max-height:62dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.hitem{padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:#161615}
+.hitem .ht{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hitem b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.hitem .hp{flex:none;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
+.hitem time{display:block;margin-top:4px;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.hitem pre{display:none;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#0f0f0e;border:1px dashed #3d3a31;color:var(--cream);font:500 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.hitem.open pre{display:block}
+.hacts{display:none;gap:8px;margin-top:8px}
+.hitem.open .hacts{display:flex}
+.hacts button{width:auto;margin:0;padding:8px 14px;border-radius:99px;font-size:13px}
+.hacts .del{background:var(--red-bg);border-color:var(--red-line);color:var(--red)}
+.hitem{cursor:pointer}
+.banks{padding:16px 16px 14px;margin-bottom:14px}
+.banks .lbl{margin:10px 0 6px;font-size:11.5px}
+.banks .txt{padding:12px 14px;font-size:16px}
+.hitem .hsub{display:block;margin-top:2px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.hbanks{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hitem.open .hbanks{display:grid}
+.hbanks .txt{padding:10px 12px;font-size:15px;border-radius:14px}
+.banks .txt[readonly],.hbanks .txt[readonly]{cursor:pointer;padding-right:34px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9b46a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px}
+#bankSheet{z-index:45}
+.bopts{display:grid;gap:8px;margin-top:10px;max-height:52vh;max-height:52dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.bopts .opt{margin:0}
+.bopts .opt.clear{color:var(--muted)}
 </style>
 </head>
 <body class="locked">
@@ -408,6 +436,23 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  </div>
 </section>
 
+<section class="sheet" id="histSheet" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+ <div class="card sheet-card">
+  <div class="sheet-head"><h2 id="histTitle">История результатов</h2><button class="iconbtn" id="closeHist" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="hintline" id="histCount" style="margin:0 0 4px"></p>
+  <div class="hlist" id="histList"></div>
+  <button class="out" id="histClear" type="button">Очистить историю</button>
+ </div>
+</section>
+
+<section class="sheet" id="bankSheet" role="dialog" aria-modal="true" aria-labelledby="bankTitle">
+ <div class="card sheet-card">
+  <div class="sheet-head"><h2 id="bankTitle">Банк</h2><button class="iconbtn" id="closeBank" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <input class="txt" id="bankSearch" type="search" placeholder="Найдите банк" autocomplete="off" style="margin-top:10px">
+  <div class="bopts" id="bankOpts" role="radiogroup"></div>
+ </div>
+</section>
+
 <main>
 
 <header class="pill-wrap">
@@ -473,6 +518,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  </div>
 </section>
 
+<section class="card banks" aria-label="Банки, необязательно">
+ <p class="cap">Банки <span style="text-transform:none;letter-spacing:0;font-weight:500">· необязательно</span></p>
+ <div class="row2">
+  <div><label class="lbl" for="bankFrom">Из банка (РФ)</label><input class="txt" id="bankFrom" type="text" readonly inputmode="none" placeholder="Выбрать" autocomplete="off"></div>
+  <div><label class="lbl" for="bankTo">В банк (Армения)</label><input class="txt" id="bankTo" type="text" readonly inputmode="none" placeholder="Выбрать" autocomplete="off"></div>
+ </div>
+</section>
+
 <section class="card calc">
  <p class="cap">Расчёт</p>
  <div class="row"><span class="k">AMD получено</span><span class="v" id="amd">—</span></div>
@@ -485,6 +538,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </section>
 
 <p class="note">Расчёт условный: без дополнительных комиссий, результат считается в USD относительно суммы по курсу площадки.</p>
+<button class="ghost hist-open" id="openHist" type="button">История результатов</button>
 </main>
 <script>
 'use strict';
@@ -1180,6 +1234,126 @@ $('copy').addEventListener('click',async()=>{
  catch(e){b.textContent='Не удалось скопировать'}
  setTimeout(()=>b.textContent='Скопировать расчёт',1800);
 });
+
+/* ---------- банки (необязательно) ---------- */
+const BANKS_AM=['Acba Bank','Альфа Банк (Беларусь) (ARM)','AmeriaBank','Amio','AraratBank','Ardshinbank','Armeconombank','ArmSwissBank','Artsakhbank','Беларусбанк (ARM)','Белгазпромбанк (ARM)','Белорусский банк (ARM)','Byblos Bank Armenia','Converse Bank','EasyWallet','Evocabank','Fast Bank','Fast Shift','ID Bank','Inecobank','Mellat Bank','Mobidram','Monet','Tellcell Wallet','Unibank','ВТБ Банк'];
+const BANKS_RU=['Сбербанк','Т-Банк','Альфа-Банк','ВТБ','Газпромбанк','Райффайзен','Совкомбанк','Россельхозбанк','Банк Открытие','Промсвязьбанк','МТС Банк'];
+const bankSheet=$('bankSheet');
+let bankCb=null,bankList=[],bankCur='';
+function renderBankList(){
+ const raw=$('bankSearch').value.trim(),q=raw.toLowerCase(),box=$('bankOpts');box.textContent='';
+ const mk=(label,val,cls)=>{
+  const b=document.createElement('button');b.type='button';b.className='opt'+(cls?' '+cls:'');b.setAttribute('role','radio');
+  b.setAttribute('aria-checked',String(val!==null&&val!==''&&val===bankCur));
+  const sp=document.createElement('span');sp.textContent=label;b.appendChild(sp);
+  b.addEventListener('click',()=>{const cb=bankCb;bankCb=null;bankSheet.classList.remove('open');if(cb)cb(val===null?raw:val)});
+  box.appendChild(b);
+ };
+ if(!q&&bankCur)mk('Не выбрано','','clear');
+ bankList.filter(n=>!q||n.toLowerCase().includes(q)).forEach(n=>mk(n,n));
+ if(q&&!bankList.some(n=>n.toLowerCase()===q))mk('Использовать «'+raw+'»',null);
+}
+function openBankPicker(title,list,cur,cb){
+ bankCb=cb;bankList=list;bankCur=cur||'';
+ $('bankTitle').textContent=title;$('bankSearch').value='';
+ renderBankList();bankSheet.classList.add('open');$('bankOpts').scrollTop=0;
+}
+$('bankSearch').addEventListener('input',renderBankList);
+$('closeBank').addEventListener('click',()=>{bankCb=null;bankSheet.classList.remove('open')});
+bankSheet.addEventListener('click',e=>{if(e.target===bankSheet){bankCb=null;bankSheet.classList.remove('open')}});
+const setBank=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input'))};
+$('bankFrom').addEventListener('click',()=>openBankPicker('Из банка (РФ)',BANKS_RU,$('bankFrom').value,v=>setBank('bankFrom',v)));
+$('bankTo').addEventListener('click',()=>openBankPicker('В банк (Армения)',BANKS_AM,$('bankTo').value,v=>setBank('bankTo',v)));
+try{const bk=JSON.parse(store.get('monera_banks')||'{}');$('bankFrom').value=bk.from||'';$('bankTo').value=bk.to||''}catch(e){}
+['bankFrom','bankTo'].forEach(id=>$(id).addEventListener('input',()=>store.set('monera_banks',JSON.stringify({from:$('bankFrom').value,to:$('bankTo').value}))));
+
+/* ---------- история результатов (хранится на устройстве) ---------- */
+const HIST_MAX=200;
+const histKey=()=>'monera_hist_'+(me?me.id:'guest');
+function histLoad(){try{const a=JSON.parse(store.get(histKey())||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function histSave(a){store.set(histKey(),JSON.stringify(a.slice(0,HIST_MAX)))}
+function histTitle(r){
+ const word=Math.abs(r.profit)<0.005?'Ноль':r.profit>0?'Плюс':'Минус';
+ return word+' '+sgn(r.profit)+' USD · '+fmtN(r.rub)+' ₽ по '+fmtN(r.p);
+}
+const hasBanks=it=>!!((it.from||'').trim()||(it.to||'').trim());
+function histHead(it){return hasBanks(it)?((it.from||'').trim()||'—')+' → '+((it.to||'').trim()||'—'):it.title}
+function histSub(it){return hasBanks(it)?it.title:''}
+function histFull(it){return (hasBanks(it)?'🏦 '+histHead(it)+'\n\n':'')+it.text}
+function fmtSec(ts){
+ const d=new Date(ts);
+ return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+const histSheet=$('histSheet');
+function renderHist(){
+ const a=histLoad(),box=$('histList');box.textContent='';
+ $('histCount').textContent=a.length?'Записей: '+a.length:'';
+ $('histClear').style.display=a.length?'':'none';
+ if(!a.length){const p=document.createElement('p');p.className='empty';p.textContent='Пока пусто. Готовые расчёты сохраняются сами.';box.appendChild(p);return}
+ a.forEach(it=>{
+  const d=document.createElement('div');d.className='hitem';
+  const top=document.createElement('div');top.className='ht';
+  const left=document.createElement('div');left.style.minWidth='0';
+  const b=document.createElement('b');
+  const sub=document.createElement('span');sub.className='hsub';
+  left.append(b,sub);
+  const pc=document.createElement('span');pc.className='hp '+(it.profit>0.005?'positive':it.profit<-0.005?'negative':'neutral');pc.textContent=sgn(it.pct)+'%';
+  top.append(left,pc);
+  const t=document.createElement('time');t.dateTime=new Date(it.ts).toISOString();t.textContent=fmtSec(it.ts);
+  const bk=document.createElement('div');bk.className='hbanks';
+  const fi=document.createElement('input'),ti=document.createElement('input');
+  [[fi,'Из банка (РФ)',BANKS_RU,it.from],[ti,'В банк (Армения)',BANKS_AM,it.to]].forEach(([el,ph,list,v])=>{el.type='text';el.className='txt';el.placeholder=ph;el.readOnly=true;el.setAttribute('inputmode','none');el.autocomplete='off';el.value=v||'';el.addEventListener('click',()=>openBankPicker(ph,list,el.value,x=>{el.value=x;saveBanks()}))});
+  bk.append(fi,ti);
+  bk.addEventListener('click',e=>e.stopPropagation());
+  const pre=document.createElement('pre');
+  const paint=()=>{b.textContent=histHead(it);sub.textContent=histSub(it);sub.style.display=histSub(it)?'':'none';pre.textContent=histFull(it)};
+  paint();
+  const saveBanks=()=>{
+   it.from=fi.value.trim();it.to=ti.value.trim();
+   const all=histLoad(),x=all.find(y=>y.id===it.id);
+   if(x){x.from=it.from;x.to=it.to;histSave(all)}
+   paint();
+  };
+  fi.addEventListener('input',saveBanks);ti.addEventListener('input',saveBanks);
+  const acts=document.createElement('div');acts.className='hacts';
+  const cp=document.createElement('button');cp.type='button';cp.textContent='Скопировать';
+  cp.addEventListener('click',async e=>{e.stopPropagation();try{await copyText(histFull(it));cp.textContent='Скопировано ✓'}catch(x){cp.textContent='Не удалось'}setTimeout(()=>cp.textContent='Скопировать',1500)});
+  const del=document.createElement('button');del.type='button';del.className='del';del.textContent='Удалить';
+  del.addEventListener('click',e=>{e.stopPropagation();histSave(histLoad().filter(x=>x.id!==it.id));renderHist()});
+  acts.append(cp,del);
+  d.append(top,t,bk,pre,acts);
+  d.addEventListener('click',()=>d.classList.toggle('open'));
+  box.appendChild(d);
+ });
+}
+function openHist(){renderHist();histSheet.classList.add('open')}
+function closeHist(){histSheet.classList.remove('open')}
+$('openHist').addEventListener('click',openHist);
+$('closeHist').addEventListener('click',closeHist);
+histSheet.addEventListener('click',e=>{if(e.target===histSheet)closeHist()});
+$('histClear').addEventListener('click',()=>{if(confirm('Удалить всю историю на этом устройстве?')){histSave([]);renderHist()}});
+
+/* автосохранение: через 4 сек после последнего ввода, если расчёт готов.
+   Если цифры те же, что в последней записи, обновляются только банки (без дубля). */
+let histTimer=null;
+const histSigOf=r=>[r.p,r.rub,r.bank,r.usd,r.rate,r.amd].join('|');
+function histAuto(){
+ clearTimeout(histTimer);histTimer=null;
+ const r=calc();if(!r||!me)return;
+ const sig=histSigOf(r),from=$('bankFrom').value.trim(),to=$('bankTo').value.trim();
+ const a=histLoad();
+ if(a.length&&a[0].sig===sig){
+  if((a[0].from||'')!==from||(a[0].to||'')!==to){a[0].from=from;a[0].to=to;histSave(a);if(histSheet.classList.contains('open'))renderHist()}
+  return;
+ }
+ const ts=Date.now();
+ a.unshift({id:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,sig,from,to,title:histTitle(r),profit:r.profit,pct:r.pct,text:report(r)});
+ histSave(a);
+ if(histSheet.classList.contains('open'))renderHist();
+}
+['platform','rub','bank','fact','usd','rate','bankFrom','bankTo'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(histTimer);histTimer=setTimeout(histAuto,4000)}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&histTimer)histAuto()});
+window.addEventListener('pagehide',()=>{if(histTimer)histAuto()});
 /* ---------- авто-курс Rapira (USDT/RUB, последняя цена) ---------- */
 const RATE_DIRECT='https://api.rapira.net/open/market/rates';
 const RATE_PROXY=(typeof API_BASE!=='undefined'&&API_BASE)?API_BASE.replace(/\/$/,'')+'/rate':''; /* курс через сервер, если он подключён */

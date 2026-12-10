@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "users": [
+  {
+   "id": "u5e9c8035",
+   "h": "5e9c8035d52f8b42cd3acd4ef8023be5fee9c27a2371c0c8a6b0543e4a1fdbf5",
+   "first": "Janibek",
+   "last": "Voskanyan",
+   "pct": "6",
+   "canPct": true
+  },
+  {
+   "id": "u98867393",
+   "h": "98867393bfade723650ae0da8ec6c02e067aff72df733079bbb1f8d0f59fbaac",
+   "first": "Grigor",
+   "last": "Kurieghyan",
+   "pct": "6",
+   "canPct": true
+  },
+  {
+   "id": "u76f78a16",
+   "h": "76f78a160ba6f5ccbc7da18d4b6fe03eaac697688b550a79935c9e2504dc4421",
+   "first": "Armen",
+   "last": "Davtyan",
+   "pct": "6",
+   "canPct": true
+  },
+  {
+   "id": "u6198f987",
+   "h": "6198f987bc18b230c2b1f7e137213013f1f0325db94c8f33fa7b5ea1bce30644",
+   "first": "Gor",
+   "last": "Petrosyan",
+   "pct": "6",
+   "canPct": true
+  },
+  {
+   "id": "u75c4929d",
+   "h": "75c4929d582a5e59100bac7dd0a05eeee97bbb18d0d5339f8d06fde28766d9e9",
+   "first": "Artur",
+   "last": "Hovakanyan",
+   "pct": "6",
+   "canPct": true
+  },
+  {
+   "id": "u9667c84f",
+   "h": "9667c84f5bbcdcb43d980d9bcc7709e47282f61ff3e0b967b9b3486e5a02eb84",
+   "first": "Artur",
+   "last": "Hakobyan",
+   "pct": "6",
+   "canPct": true
+  },
+  {
+   "id": "u2e5a4372",
+   "h": "2e5a437273f91dfebe6f605bf2dece3da09e3d4a6ef74b4a25cda3446dca0dad",
+   "first": "Mikael",
+   "last": "Barxudaryan",
+   "pct": "6",
+   "canPct": true
+  },
+  {
+   "id": "ub424eb76",
+   "h": "b424eb7630552ad12a72be4be2f3bc9ec4c41db9ad924b92801c35d795563e0f",
+   "first": "Hrachya",
+   "last": "Rukhkyan",
+   "pct": "6",
+   "canPct": true
+  },
+  {
+   "id": "umxhgrmbss4zy",
+   "h": "814abbf4e930604c612569fb358a3552f63ae67b3ef4a9a4e00886c81758f29d",
+   "first": "Testing",
+   "last": "Testovich",
+   "pct": "",
+   "canPct": true
+  }
+ ]
+}

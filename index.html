@@ -8,6 +8,10 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Monera">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Monera Калькулятор</title>
 <meta name="claude:search" content="Monera Калькулятор: калькулятор с входом по паролю и персональным приветствием. Калькулятор обмена RUB → AMD → USD. Сравнивает курс площадки с курсом банка и показывает прибыль в USD и в процентах при заданной ставке. Тёмный интерфейс в стиле трейдинг-панели Monera, настройки с никнеймом: чёрный фон, карточки с тёплым золотистым отливом, зелёные акценты.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -110,6 +114,39 @@ body.admin{overflow:hidden}
 .only-srv{display:none}
 body.srv .only-srv{display:block}
 body.srv .only-static{display:none}
+
+
+/* messages */
+.hbtns{display:flex;align-items:center;gap:8px}
+#openMsgs{display:none;position:relative}
+body.srv #openMsgs{display:grid}
+.nbadge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--gold);color:#1a1405;font:800 12px/20px Inter,system-ui,sans-serif;text-align:center;border:2px solid #0c0c0c}
+.nbadge[hidden]{display:none}
+.nbadge.inl{position:static;display:inline-block;margin-left:8px;vertical-align:middle;border-color:transparent}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:46vh;max-height:46dvh;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 10px}
+.bub{max-width:88%;padding:10px 14px;border-radius:20px;border:1px solid var(--line);font-size:15px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.bub small{display:block;margin-top:4px;color:var(--muted);font-size:11.5px;white-space:normal}
+.bub.in{align-self:flex-start;background:linear-gradient(165deg,#2a261d,#1d1c1a);border-bottom-left-radius:6px}
+.bub.out{align-self:flex-end;background:var(--green-bg);border-color:var(--green-line);border-bottom-right-radius:6px}
+.bub.new{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,180,106,.35)}
+.empty{margin:14px 6px;text-align:center;color:var(--muted);font-size:14px}
+.composer{display:grid;gap:8px;margin-top:6px}
+.composer textarea,.adm-card textarea{resize:vertical;min-height:70px;font:500 16px/1.4 Inter,system-ui,sans-serif}
+.composer button{margin-top:0}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));z-index:80;transform:translate(-50%,-140%);max-width:min(92vw,420px);padding:12px 18px;border-radius:99px;border:1px solid var(--gold);background:#24211a;color:var(--cream);font-weight:700;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.55);transition:transform .3s;cursor:pointer}
+.toast.show{transform:translate(-50%,0)}
+.howto{margin:8px 0 0;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:#141413;font-size:14px;line-height:1.55;color:var(--muted)}
+.howto b{color:var(--ink)}
+.howto ol{margin:6px 0 12px;padding-left:20px}
+.howto p{margin:0}
+.amsg{padding:10px 12px;margin-bottom:8px;border-radius:18px;border:1px solid var(--line);background:#161615}
+.amsg.new{border-color:var(--gold);background:rgba(217,180,106,.08)}
+.amsg .meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12.5px}
+.amsg .meta b{color:var(--cream);font-weight:700}
+.amsg p{margin:6px 0 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.amsg button{width:auto;margin:8px 0 0;padding:6px 12px;border-radius:99px;font-size:12.5px;background:#161615;color:var(--muted);border-color:var(--line)}
+select.txt{background-color:#141413}
+.hintline.ok,.hint.ok{color:var(--green)}.hintline.bad{color:var(--red)}
 
 /* login gate */
 .gate{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;align-items:center;justify-content:center;padding:20px;background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.12),transparent 65%),var(--bg);overflow:auto}
@@ -256,6 +293,21 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   </div>
   <p class="hintline" id="modeHint"></p>
 
+  <div class="only-srv" id="appBox">
+   <span class="lbl">Приложение и уведомления</span>
+   <p class="hintline" id="pushState"></p>
+   <button class="ghost" id="pushBtn" type="button" style="margin-top:6px">Включить уведомления</button>
+   <button class="ghost" id="installBtn" type="button" style="display:none">Установить приложение</button>
+   <button class="ghost" id="howBtn" type="button">Как добавить на главный экран</button>
+   <div class="howto" id="howto" hidden>
+    <b>iPhone (Safari, iOS 16.4 и новее)</b>
+    <ol><li>Откройте сайт в Safari. Из Telegram это не получится.</li><li>Нажмите «Поделиться» (квадрат со стрелкой).</li><li>Выберите «На экран “Домой”» и «Добавить».</li><li>Откройте Monera значком с главного экрана.</li><li>Зайдите в Настройки и нажмите «Включить уведомления», разрешите их.</li></ol>
+    <b>Android (Chrome)</b>
+    <ol><li>Откройте сайт в Chrome. Из Telegram это не получится.</li><li>Меню ⋮ → «Установить приложение» или «Добавить на главный экран».</li><li>Откройте Monera значком с главного экрана.</li><li>Настройки → «Включить уведомления» → «Разрешить».</li></ol>
+    <p>На iPhone уведомления работают только у приложения, добавленного на экран «Домой».</p>
+   </div>
+  </div>
+
   <button class="ghost" id="doneSettings" type="button">Готово</button>
   <button class="out" id="logout" type="button">Выйти из аккаунта</button>
  </div>
@@ -269,6 +321,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   </header>
   <p class="adm-note only-srv">Режим сервера: любые изменения сразу сохраняются на сервере и действуют у всех устройств.</p>
   <p class="adm-note only-static">Изменения сохраняются на этом устройстве сразу. Чтобы их увидели остальные, скопируйте users.json ниже и вставьте в файл users.json в репозитории рядом со страницей.</p>
+  <div class="card adm-card only-srv" id="admMsgCard">
+   <p class="cap">Сообщения<span class="nbadge inl" id="admMsgBadge" hidden>0</span></p>
+   <label class="lbl" for="admTo">Кому</label>
+   <select class="txt" id="admTo"><option value="all">Все пользователи</option></select>
+   <label class="lbl" for="admText">Сообщение</label>
+   <textarea class="txt" id="admText" rows="3" maxlength="1000" placeholder="Текст сообщения…"></textarea>
+   <button id="admSend" type="button">Отправить</button>
+   <p class="hint" id="admSendMsg" style="margin-top:8px"></p>
+   <p class="lbl">Переписка · хранится 7 дней</p>
+   <div id="admChat"></div>
+   <p class="lbl">Уведомления для админа</p>
+   <p class="hint" id="admPushState"></p>
+   <button class="ghost" id="admPushBtn" type="button">Включить уведомления на этом устройстве</button>
+  </div>
   <div class="card adm-card">
    <p class="cap">Пользователи</p>
    <div id="admList"></div>
@@ -305,6 +371,21 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  </div>
 </section>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<section class="sheet" id="msgSheet" role="dialog" aria-modal="true" aria-labelledby="msgTitle">
+ <div class="card sheet-card">
+  <div class="sheet-head"><h2 id="msgTitle">Сообщения</h2><button class="iconbtn" id="closeMsgs" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="who" style="margin:0 0 8px;color:var(--muted);font-size:13px">Сообщения хранятся 7 дней.</p>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="composer">
+   <textarea class="txt" id="msgText" rows="2" maxlength="1000" placeholder="Написать админу…"></textarea>
+   <p class="err" id="msgErr" role="alert" style="margin:0"></p>
+   <button id="msgSend" type="button">Отправить админу</button>
+  </div>
+ </div>
+</section>
+
 <section class="sheet" id="admEdit" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="z-index:70">
  <div class="card sheet-card">
   <div class="sheet-head"><h2 id="editTitle">Пользователь</h2></div>
@@ -331,9 +412,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 <header class="pill-wrap">
  <h1 class="logo"><span class="m">Monera</span><span class="c">Калькулятор</span></h1>
- <button class="iconbtn" id="openSettings" type="button" aria-label="Настройки" style="width:44px">
+  <div class="hbtns">
+  <button class="iconbtn" id="openMsgs" type="button" aria-label="Сообщения" style="width:44px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg><span class="nbadge" id="msgBadge" hidden>0</span></button>
+  <button class="iconbtn" id="openSettings" type="button" aria-label="Настройки" style="width:44px">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.63.82 1.04 1.5 1.03H21a2 2 0 1 1 0 4h-.09c-.68 0-1.3.4-1.51 1.03z"/></svg>
  </button>
+ </div>
 </header>
 
 <section class="greet" aria-live="polite"><p id="greetHi">Добрый день,</p><h2 id="greetName"><span>—</span></h2></section>
@@ -491,6 +575,7 @@ function renderGreeting(){
  $('greetName').appendChild(s);
 }
 function renderSettings(){
+ if(SERVER&&$('pushState'))refreshPushState($('pushState'),'hintline');
  const p=myPref();
  $('ro-first').textContent=me.first;
  $('ro-last').textContent=me.last;
@@ -510,6 +595,7 @@ function enter(user){
  applyRateLock();
  document.body.classList.remove('locked');
  renderGreeting();renderSettings();render();startRate();
+ if(SERVER){startMsgs();if('Notification' in window&&Notification.permission==='granted')enablePush(userToken(),()=>{})}
 }
 const LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const rateLocked=()=>!!me&&me.canPct===false;
@@ -585,7 +671,7 @@ $('openSettings').addEventListener('click',openSheet);
 $('closeSheet').addEventListener('click',closeSheet);
 $('doneSettings').addEventListener('click',closeSheet);
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheet.classList.contains('open'))closeSheet();else if(msgSheet.classList.contains('open'))closeMsgs()}});
 $('nick').addEventListener('input',()=>{
  const p=myPref();p.nick=$('nick').value.trim().slice(0,24);
  if(!p.nick&&p.mode==='nick')p.mode='first';
@@ -597,10 +683,14 @@ document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
  if(m==='nick'&&!p.nick){$('modeHint').textContent='Сначала задайте никнейм выше.';return}
  p.mode=m;savePrefs();renderSettings();renderGreeting();
 }));
-$('logout').addEventListener('click',()=>{
- store.del('monera_session');store.del('monera_token');me=null;sheet.classList.remove('open');
+function doLogout(){
+ const tk=userToken();
+ if(SERVER&&tk)unsubscribeServer(tk);
+ clearInterval(msgTimer);msgData=[];msgUnread=0;updateBadge();
+ store.del('monera_session');store.del('monera_token');me=null;sheet.classList.remove('open');msgSheet.classList.remove('open');
  document.body.classList.add('locked');$('pw').focus();
-});
+}
+$('logout').addEventListener('click',doLogout);
 
 /* ---------- админка ---------- */
 let admList=[],editId=null,delArmed=false,resetArmed=false;
@@ -612,8 +702,9 @@ async function openAdmin(){
   admList=r.data.users.map(u=>({...u}));
  }else admList=USERS.map(u=>({...u}));
  document.body.classList.add('admin');renderAdmin();renderGh();$('adm').scrollTop=0;
+ if(SERVER){fillAdmTo();refreshAdmMsgs(true);refreshPushState($('admPushState'),'hint');clearInterval(admMsgTimer);admMsgTimer=setInterval(()=>{if(!document.hidden)refreshAdmMsgs(false)},20000)}
 }
-function closeAdmin(){document.body.classList.remove('admin');admList=[];admToken=null;closeEdit();$('pw').focus()}
+function closeAdmin(){clearInterval(admMsgTimer);document.body.classList.remove('admin');admList=[];admToken=null;closeEdit();$('pw').focus()}
 function saveUsers(){
  USERS=admList.map(u=>({...u}));
  store.set('monera_users_local',JSON.stringify({v:1,users:USERS}));
@@ -621,6 +712,7 @@ function saveUsers(){
  ghPush('Обновление списка пользователей');
 }
 function renderAdmin(){
+ if(SERVER&&typeof fillAdmTo==='function')fillAdmTo();
  const box=$('admList');box.textContent='';
  if(!admList.length){const p=document.createElement('p');p.className='hint';p.textContent='Пользователей нет. Добавьте первого.';box.appendChild(p)}
  admList.forEach(u=>{
@@ -792,6 +884,203 @@ $('admReset').addEventListener('click',async()=>{
  usersReady=loadUsers();await usersReady;
  admList=USERS.map(u=>({...u}));renderAdmin();
 });
+
+/* ---------- сообщения, уведомления, установка ---------- */
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const fmtWhen=ts=>new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const u8FromB64=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
+const sameBytes=(a,b)=>{if(!a||a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a);for(let i=0;i<x.length;i++)if(x[i]!==b[i])return false;return true};
+const userToken=()=>store.get('monera_token');
+
+if(SERVER&&'serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+ navigator.serviceWorker.register('sw.js?api='+encodeURIComponent(API_BASE)).catch(()=>{});
+}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if($('installBtn'))$('installBtn').style.display=''});
+$('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;$('installBtn').style.display='none'});
+$('howBtn').addEventListener('click',()=>{const h=$('howto');h.hidden=!h.hidden});
+
+async function getReg(){
+ if(!('serviceWorker' in navigator))return null;
+ return await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]);
+}
+async function pushStatusText(){
+ if(!('Notification' in window)||!('PushManager' in window)){
+  return isIOS()&&!isStandalone()?{t:'На iPhone уведомления работают только в приложении с главного экрана. Сначала добавьте сайт на экран «Домой» (инструкция ниже).',c:'bad'}:{t:'Этот браузер не поддерживает уведомления. Откройте сайт в Chrome или Safari.',c:'bad'};
+ }
+ if(Notification.permission==='denied')return {t:'Уведомления запрещены. Разрешите их для этого сайта в настройках браузера или телефона.',c:'bad'};
+ if(Notification.permission==='granted'){
+  const reg=await getReg(),sub=reg&&await reg.pushManager.getSubscription();
+  if(sub)return {t:'Уведомления включены на этом устройстве.',c:'ok'};
+ }
+ return {t:'Уведомления выключены.',c:''};
+}
+async function enablePush(token,set){
+ if(!('Notification' in window)||!('PushManager' in window)||!('serviceWorker' in navigator)){const x=await pushStatusText();set(x.t,x.c);return false}
+ let perm=Notification.permission;
+ if(perm==='default'){set('Запрашиваю разрешение…');perm=await Notification.requestPermission()}
+ if(perm!=='granted'){set('Уведомления запрещены. Разрешите их для этого сайта в настройках браузера или телефона.','bad');return false}
+ const reg=await getReg();
+ if(!reg){set('Не найден файл sw.js. Загрузите sw.js на GitHub рядом со страницей.','bad');return false}
+ const kr=await api('/push/key');
+ if(!kr.ok||!kr.data){set('Нет связи с сервером.','bad');return false}
+ const key=u8FromB64(kr.data.key);
+ let sub=await reg.pushManager.getSubscription();
+ if(sub&&!sameBytes(sub.options&&sub.options.applicationServerKey,key)){try{await sub.unsubscribe()}catch(e){}sub=null}
+ if(!sub){
+  try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}
+  catch(e){set('Не удалось включить уведомления: '+((e&&e.message)||e),'bad');return false}
+ }
+ const r=await api('/push/subscribe',{method:'POST',token,body:{subscription:sub.toJSON()}});
+ if(!r.ok){set('Сервер не принял подписку. Войдите заново и повторите.','bad');return false}
+ set('Уведомления включены на этом устройстве.','ok');
+ return true;
+}
+async function refreshPushState(el,cls){const x=await pushStatusText();el.textContent=x.t;el.className=cls+' '+x.c}
+$('pushBtn').addEventListener('click',async()=>{
+ const b=$('pushBtn');b.disabled=true;
+ await enablePush(userToken(),(t,c)=>{$('pushState').textContent=t;$('pushState').className='hintline '+(c||'')});
+ b.disabled=false;
+});
+$('admPushBtn').addEventListener('click',async()=>{
+ const b=$('admPushBtn');b.disabled=true;
+ await enablePush(admToken,(t,c)=>{$('admPushState').textContent=t;$('admPushState').className='hint '+(c||'')});
+ b.disabled=false;
+});
+async function unsubscribeServer(token){
+ try{
+  const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
+  if(sub&&token)await api('/push/unsubscribe',{method:'POST',token,body:{endpoint:sub.endpoint}});
+ }catch(e){}
+}
+
+/* --- тост --- */
+let toastTimer=null;
+function showToast(text){
+ const t=$('toast');t.textContent=text;t.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),5000);
+}
+$('toast').addEventListener('click',()=>{$('toast').classList.remove('show');if(me)openMsgs()});
+
+/* --- сообщения пользователя --- */
+let msgData=[],msgUnread=0,msgFrom=0,msgTimer=null;
+const msgSheet=$('msgSheet');
+function updateBadge(){const b=$('msgBadge');b.hidden=msgUnread<=0;b.textContent=msgUnread>99?'99+':String(msgUnread)}
+function renderChat(){
+ const box=$('chat');box.textContent='';
+ if(!msgData.length){const p=document.createElement('p');p.className='empty';p.textContent='Сообщений пока нет.';box.appendChild(p);return}
+ msgData.forEach(m=>{
+  const d=document.createElement('div');d.className='bub '+m.dir+(m.dir==='in'&&m.ts>msgFrom?' new':'');
+  d.appendChild(document.createTextNode(m.text));
+  const sm=document.createElement('small');
+  sm.textContent=(m.dir==='in'?(m.all?'Админ, всем':'Админ'):'Вы')+' · '+fmtWhen(m.ts);
+  d.appendChild(sm);box.appendChild(d);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+async function pollMsgs(opts={}){
+ const tk=userToken();
+ if(!SERVER||!me||!tk)return;
+ const r=await api('/messages',{token:tk});
+ if(r.status===401){doLogout();return}
+ if(!r.ok||!r.data)return;
+ const prev=msgUnread;
+ msgData=r.data.messages;msgUnread=r.data.unread;
+ if(opts.open)msgFrom=r.data.seen||0;
+ updateBadge();
+ if(msgSheet.classList.contains('open')){renderChat();if(msgUnread>0)markSeen()}
+ else if(msgUnread>prev&&!opts.silent)showToast('Новое сообщение от админа');
+}
+async function markSeen(){
+ const r=await api('/messages/seen',{method:'POST',token:userToken()});
+ if(r.ok&&r.data){msgUnread=0;updateBadge()}
+}
+async function openMsgs(){
+ $('msgErr').textContent='';
+ msgSheet.classList.add('open');
+ await pollMsgs({open:true,silent:true});
+ $('chat').scrollTop=$('chat').scrollHeight;
+}
+function closeMsgs(){msgSheet.classList.remove('open')}
+$('openMsgs').addEventListener('click',openMsgs);
+$('closeMsgs').addEventListener('click',closeMsgs);
+msgSheet.addEventListener('click',e=>{if(e.target===msgSheet)closeMsgs()});
+$('msgSend').addEventListener('click',async()=>{
+ const text=$('msgText').value.trim(),err=$('msgErr');
+ if(!text){err.textContent='Напишите сообщение.';return}
+ const b=$('msgSend');b.disabled=true;err.textContent='';
+ const r=await api('/messages',{method:'POST',token:userToken(),body:{text}});
+ b.disabled=false;
+ if(r.status===429){err.textContent='Подождите пару секунд перед следующим сообщением.';return}
+ if(r.status===401){err.textContent='Сессия истекла. Войдите заново.';return}
+ if(r.status===0){err.textContent='Нет связи с сервером. Сообщение не отправлено.';return}
+ if(!r.ok||!r.data){err.textContent='Не удалось отправить. Попробуйте ещё раз.';return}
+ $('msgText').value='';msgData=r.data.messages;renderChat();
+});
+function startMsgs(){
+ pollMsgs({silent:true});
+ clearInterval(msgTimer);msgTimer=setInterval(()=>{if(!document.hidden)pollMsgs()},30000);
+ if(new URLSearchParams(location.search).get('m')==='1'){history.replaceState(null,'',location.pathname);openMsgs()}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SERVER&&me)pollMsgs()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='open-messages'&&me)openMsgs()});
+
+/* --- админ: сообщения --- */
+let admMsgs=[],admMsgFrom=0,admMsgTimer=null;
+function fillAdmTo(){
+ const sel=$('admTo'),cur=sel.value||'all';sel.textContent='';
+ const o=document.createElement('option');o.value='all';o.textContent='Все пользователи';sel.appendChild(o);
+ admList.forEach(u=>{const x=document.createElement('option');x.value=u.id;x.textContent=u.first+' '+u.last;sel.appendChild(x)});
+ sel.value=[...sel.options].some(x=>x.value===cur)?cur:'all';
+}
+function renderAdmChat(){
+ const box=$('admChat');box.textContent='';
+ const list=admMsgs.slice().reverse();
+ if(!list.length){const p=document.createElement('p');p.className='empty';p.textContent='Сообщений пока нет.';box.appendChild(p);return}
+ list.forEach(m=>{
+  const d=document.createElement('div');d.className='amsg'+(m.dir==='in'&&m.ts>admMsgFrom?' new':'');
+  const meta=document.createElement('div');meta.className='meta';
+  const who=document.createElement('span');
+  const b=document.createElement('b');b.textContent=m.fromName;
+  who.appendChild(b);who.appendChild(document.createTextNode(' → '+m.toName));
+  const when=document.createElement('span');when.textContent=fmtWhen(m.ts);
+  meta.appendChild(who);meta.appendChild(when);
+  const p=document.createElement('p');p.textContent=m.text;
+  const del=document.createElement('button');del.type='button';del.textContent='Удалить';
+  del.addEventListener('click',async()=>{
+   const r=await api('/admin/messages/'+encodeURIComponent(m.id),{method:'DELETE',token:admToken});
+   if(r.ok&&r.data){admMsgs=r.data.messages;renderAdmChat()}
+  });
+  d.appendChild(meta);d.appendChild(p);d.appendChild(del);box.appendChild(d);
+ });
+}
+async function refreshAdmMsgs(first){
+ if(!admToken)return;
+ const r=await api('/admin/messages',{token:admToken});
+ if(!r.ok||!r.data)return;
+ admMsgs=r.data.messages;
+ if(first)admMsgFrom=r.data.seen||0;
+ renderAdmChat();
+ const unread=r.data.unread;
+ $('admMsgBadge').hidden=unread<=0;$('admMsgBadge').textContent=String(unread);
+ if(unread>0){
+  const s=await api('/admin/messages/seen',{method:'POST',token:admToken});
+  if(s.ok){$('admMsgBadge').hidden=true}
+ }
+}
+$('admSend').addEventListener('click',async()=>{
+ const text=$('admText').value.trim(),to=$('admTo').value,msg=$('admSendMsg');
+ if(!text){msg.textContent='Напишите сообщение.';msg.className='hint bad';return}
+ const b=$('admSend');b.disabled=true;
+ const r=await api('/admin/messages',{method:'POST',token:admToken,body:{to,text}});
+ b.disabled=false;
+ if(r.status===401){msg.textContent='Сессия админа истекла. Выйдите и войдите снова.';msg.className='hint bad';return}
+ if(!r.ok||!r.data){msg.textContent=r.status===0?'Нет связи с сервером.':'Не удалось отправить.';msg.className='hint bad';return}
+ $('admText').value='';admMsgs=r.data.messages;renderAdmChat();
+ msg.textContent='Отправлено. Уведомление ушло на устройств: '+r.data.delivered+'.';msg.className='hint ok';
+});
+
 setInterval(renderGreeting,60000);
 
 const fmt=(n,d=2)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});

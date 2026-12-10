@@ -187,6 +187,8 @@ input:disabled{opacity:.55}
 #platNote.manual{cursor:pointer;color:var(--gold);text-decoration:underline;text-underline-offset:2px}
 #platNote.ok{color:var(--green)}
 #platNote.bad{color:var(--red)}
+.hint.ok{color:var(--green)}
+.hint.bad{color:var(--red)}
 .fcard:has(input:disabled){border-style:dashed}
 
 /* calc rows */
@@ -277,6 +279,21 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
    <p class="hint">Один раз загрузите на сервер пользователей, которые уже есть на странице. Их пароли переносятся без изменений.</p>
    <button id="admImport" type="button">Загрузить текущий список на сервер</button>
    <p class="hint" id="admImportMsg" style="margin-top:8px"></p>
+  </div>
+  <div class="card adm-card only-static">
+   <p class="cap">Автосохранение в GitHub</p>
+   <p class="hint" id="ghState">Не подключено. Пока список хранится только на этом устройстве.</p>
+   <label class="lbl" for="ghRepo">Репозиторий (владелец/название)</label>
+   <input class="txt" id="ghRepo" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="например, goqor77/goqor77.github.io">
+   <label class="lbl" for="ghBranch">Ветка</label>
+   <input class="txt" id="ghBranch" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="main">
+   <label class="lbl" for="ghPath">Файл</label>
+   <input class="txt" id="ghPath" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="users.json">
+   <label class="lbl" for="ghToken">Токен доступа</label>
+   <input class="txt" id="ghToken" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…">
+   <button id="ghSave" type="button">Сохранить и проверить</button>
+   <button class="out" id="ghOff" type="button">Отключить и стереть токен</button>
+   <p class="hint" style="margin-top:10px">Токен хранится только в этом браузере. После подключения каждое изменение списка само записывается в файл на GitHub, остальные увидят его примерно через минуту.</p>
   </div>
   <div class="card adm-card only-static">
    <p class="cap">users.json для всех устройств</p>
@@ -594,13 +611,14 @@ async function openAdmin(){
   if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера.';admToken=null;return}
   admList=r.data.users.map(u=>({...u}));
  }else admList=USERS.map(u=>({...u}));
- document.body.classList.add('admin');renderAdmin();$('adm').scrollTop=0;
+ document.body.classList.add('admin');renderAdmin();renderGh();$('adm').scrollTop=0;
 }
 function closeAdmin(){document.body.classList.remove('admin');admList=[];admToken=null;closeEdit();$('pw').focus()}
 function saveUsers(){
  USERS=admList.map(u=>({...u}));
  store.set('monera_users_local',JSON.stringify({v:1,users:USERS}));
  renderAdmin();
+ ghPush('Обновление списка пользователей');
 }
 function renderAdmin(){
  const box=$('admList');box.textContent='';
@@ -687,6 +705,75 @@ $('admImport').addEventListener('click',async()=>{
  admList=r.data.users.map(u=>({...u}));renderAdmin();
  msg.textContent=r.data.added?('Добавлено пользователей: '+r.data.added+'.'):'Все пользователи уже на сервере.';
 });
+
+/* ---------- автосохранение users.json в GitHub (только режим без сервера) ---------- */
+const GH_KEY='monera_gh';
+function loadGh(){try{return JSON.parse(store.get(GH_KEY)||'null')}catch(e){return null}}
+function guessRepo(){
+ const m=location.hostname.match(/^([^.]+)\.github\.io$/);
+ if(!m)return '';
+ const seg=location.pathname.split('/').filter(Boolean)[0];
+ return m[1]+'/'+((seg&&!/\.html?$/i.test(seg))?seg:location.hostname);
+}
+function setGhState(text,cls){const e=$('ghState');if(!e)return;e.textContent=text;e.className='hint '+(cls||'')}
+function renderGh(){
+ if(SERVER)return;
+ const c=loadGh();
+ $('ghRepo').value=c?c.repo:guessRepo();
+ $('ghBranch').value=c?c.branch:'main';
+ $('ghPath').value=c?c.path:'users.json';
+ $('ghToken').value='';
+ $('ghToken').placeholder=c&&c.token?'Токен сохранён. Введите новый, чтобы заменить':'github_pat_…';
+ $('ghOff').style.display=c?'':'none';
+ setGhState(c?'Подключено: '+c.repo+' · '+c.path+'. Каждая правка сохраняется в GitHub.':'Не подключено. Пока список хранится только на этом устройстве.',c?'ok':'');
+}
+const b64utf8=t=>{const b=new TextEncoder().encode(t);let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+function ghError(status){
+ if(status===401||status===403)return 'GitHub не принял токен или у него нет права записи (нужно Contents: Read and write).';
+ if(status===404)return 'Репозиторий или ветка не найдены. Проверьте название и права токена.';
+ if(status===0)return 'Нет связи с GitHub. Правки сохранены только на этом устройстве.';
+ return 'GitHub вернул ошибку '+status+'. Правки сохранены только на этом устройстве.';
+}
+async function ghRequest(url,opts){
+ try{return await fetch(url,opts)}catch(e){return {ok:false,status:0,json:async()=>null}}
+}
+async function ghDoPush(msg){
+ const c=loadGh();
+ if(!c||!c.token)return;
+ setGhState('Сохраняю в GitHub…');
+ const base='https://api.github.com/repos/'+c.repo+'/contents/'+c.path.split('/').map(encodeURIComponent).join('/');
+ const hdr={authorization:'Bearer '+c.token,accept:'application/vnd.github+json','x-github-api-version':'2022-11-28'};
+ const content=b64utf8(JSON.stringify({v:1,users:USERS},null,1));
+ for(let attempt=0;attempt<2;attempt++){
+  const g=await ghRequest(base+'?ref='+encodeURIComponent(c.branch)+'&t='+Date.now(),{headers:hdr,cache:'no-store'});
+  let sha;
+  if(g.ok){try{sha=(await g.json()).sha}catch(e){}}
+  else if(g.status!==404){setGhState(ghError(g.status),'bad');return}
+  const body={message:msg,content,branch:c.branch};
+  if(sha)body.sha=sha;
+  const p=await ghRequest(base,{method:'PUT',headers:{...hdr,'content-type':'application/json'},body:JSON.stringify(body)});
+  if(p.ok){setGhState('Сохранено в GitHub · '+hhmm(new Date())+'. Остальные увидят изменения примерно через минуту.','ok');return}
+  if((p.status===409||p.status===422)&&attempt===0)continue;
+  setGhState(ghError(p.status),'bad');return;
+ }
+ setGhState('Не удалось сохранить: файл изменили параллельно. Нажмите «Сохранить и проверить» ещё раз.','bad');
+}
+let ghChain=Promise.resolve();
+function ghPush(msg){ghChain=ghChain.then(()=>ghDoPush(msg)).catch(()=>{});return ghChain}
+$('ghSave').addEventListener('click',async()=>{
+ const old=loadGh();
+ const repo=$('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\/+$/,''),branch=$('ghBranch').value.trim()||'main';
+ const path=$('ghPath').value.trim().replace(/^\/+/,'')||'users.json',token=$('ghToken').value.trim()||(old&&old.token)||'';
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){setGhState('Репозиторий нужно записать как владелец/название, например goqor77/goqor77.github.io.','bad');return}
+ if(!token){setGhState('Вставьте токен доступа.','bad');return}
+ store.set(GH_KEY,JSON.stringify({repo,branch,path,token}));
+ $('ghToken').value='';$('ghOff').style.display='';
+ const b=$('ghSave');b.disabled=true;
+ await ghPush('Подключение автосохранения списка пользователей');
+ b.disabled=false;
+});
+$('ghOff').addEventListener('click',()=>{store.del(GH_KEY);renderGh();setGhState('Отключено, токен стёрт с этого устройства.')});
+
 $('admAdd').addEventListener('click',()=>openEdit(null));
 $('eSave').addEventListener('click',saveEdit);
 $('eCancel').addEventListener('click',closeEdit);

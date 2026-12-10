@@ -95,12 +95,14 @@ async function login(env, request) {
   return json(env, { role: 'user', token: await signToken(env, 'u', u.id, 30 * 86400e3), user: pub(u) });
 }
 
-async function admin(env, request, url) {
+async function admin(env, request, url, ctx) {
   const tk = await readToken(env, request);
   if (!tk || tk.r !== 'a') return json(env, { error: 'unauthorized' }, 401);
   const db = await getDb(env);
   const list = () => ({ users: db.users.map(pub) });
   const path = url.pathname;
+
+  if (path.startsWith('/admin/messages')) { const r = await adminMessages(env, request, ctx, url, db); if (r) return r; }
 
   if (path === '/admin/users' && request.method === 'GET') return json(env, list());
 
@@ -152,6 +154,166 @@ async function admin(env, request, url) {
   return json(env, { error: 'not_found' }, 404);
 }
 
+
+/* ---------- сообщения (хранятся 7 дней) ---------- */
+const KEEP = 7 * 86400e3;
+async function getMsgs(env) {
+  const d = await env.DB.get('msgs', 'json');
+  const now = Date.now();
+  return { list: (d && Array.isArray(d.list) ? d.list : []).filter(m => m.ts > now - KEEP), adminSeen: (d && d.adminSeen) || 0 };
+}
+const saveMsgs = (env, m) => env.DB.put('msgs', JSON.stringify(m));
+const cleanText = t => String(t == null ? '' : t).replace(/\r/g, '').trim();
+const fullName = u => u.first + ' ' + u.last;
+const snip = t => t.length > 140 ? t.slice(0, 137) + '…' : t;
+
+/* ---------- уведомления (Web Push, VAPID) ---------- */
+const PUSH_HOST = /(^|\.)(googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
+async function getSubs(env) { const d = await env.DB.get('subs', 'json'); return d && Array.isArray(d.list) ? d.list : []; }
+const saveSubs = (env, list) => env.DB.put('subs', JSON.stringify({ list }));
+
+async function getVapid(env) {
+  const v = await env.DB.get('vapid', 'json');
+  if (v && v.priv && v.pub) return v;
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const nv = {
+    priv: await crypto.subtle.exportKey('jwk', kp.privateKey),
+    pub: B64(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)))
+  };
+  await env.DB.put('vapid', JSON.stringify(nv));
+  return nv;
+}
+async function vapidAuth(env, aud) {
+  const v = await getVapid(env);
+  const key = await crypto.subtle.importKey('jwk', v.priv, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const h = B64(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const p = B64(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || 'mailto:admin@example.com' })));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(h + '.' + p)));
+  return 'vapid t=' + h + '.' + p + '.' + B64(sig) + ', k=' + v.pub;
+}
+async function setPending(env, entries) {
+  const d = (await env.DB.get('pend', 'json')) || {}, now = Date.now();
+  for (const k of Object.keys(d)) if (d[k].e < now) delete d[k];
+  for (const x of entries) d[x.h] = { t: x.title, b: x.body, e: now + 10 * 60e3 };
+  await env.DB.put('pend', JSON.stringify(d));
+}
+async function notify(env, subs, title, body) {
+  if (!subs.length) return;
+  try { await setPending(env, await Promise.all(subs.map(async s => ({ h: await sha256hex(s.ep), title, body })))); } catch (e) {}
+  const dead = [];
+  await Promise.all(subs.map(async s => {
+    try {
+      const auth = await vapidAuth(env, new URL(s.ep).origin);
+      const r = await fetch(s.ep, { method: 'POST', headers: { authorization: auth, ttl: '3600', urgency: 'high' }, body: '' });
+      if (r.status === 404 || r.status === 410) dead.push(s.ep);
+    } catch (e) {}
+  }));
+  if (dead.length) { try { await saveSubs(env, (await getSubs(env)).filter(x => !dead.includes(x.ep))); } catch (e) {} }
+}
+const later = (ctx, p) => ctx && ctx.waitUntil ? (ctx.waitUntil(p), Promise.resolve()) : p;
+
+const userView = (m, uid) => ({ id: m.id, ts: m.ts, text: m.text, dir: m.from === uid ? 'out' : 'in', all: m.to === 'all' });
+const adminView = (m, users) => {
+  const by = id => { const u = users.find(x => x.id === id); return u ? fullName(u) : null; };
+  return {
+    id: m.id, ts: m.ts, text: m.text,
+    dir: m.from === 'admin' ? 'out' : 'in',
+    fromName: m.from === 'admin' ? 'Админ' : (by(m.from) || m.fromName || 'Пользователь'),
+    toName: m.to === 'all' ? 'Все' : m.to === 'admin' ? 'Админ' : (by(m.to) || 'Пользователь'),
+    to: m.to, from: m.from
+  };
+};
+
+async function userMessages(env, request, ctx, url, tk) {
+  const db = await getDb(env), me = db.users.find(x => x.id === tk.s);
+  if (!me) return json(env, { error: 'unauthorized' }, 401);
+  const m = await getMsgs(env);
+  const mine = m.list.filter(x => x.from === me.id || (x.from === 'admin' && (x.to === 'all' || x.to === me.id)));
+  const view = () => {
+    const unread = mine.filter(x => x.from === 'admin' && x.ts > (me.seen || 0)).length;
+    return { messages: mine.map(x => userView(x, me.id)), unread, seen: me.seen || 0 };
+  };
+  if (request.method === 'GET') return json(env, view());
+  if (url.pathname === '/messages/seen' && request.method === 'POST') {
+    if (mine.some(x => x.from === 'admin' && x.ts > (me.seen || 0))) { me.seen = Date.now(); await saveDb(env, db); }
+    return json(env, { ...view(), unread: 0 });
+  }
+  if (request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return json(env, { error: 'bad_request' }, 400 ); }
+    const text = cleanText(b.text);
+    if (!text) return json(env, { error: 'empty' }, 400);
+    if (text.length > 1000) return json(env, { error: 'too_long' }, 400);
+    const last = mine.filter(x => x.from === me.id).pop();
+    if (last && Date.now() - last.ts < 2000) return json(env, { error: 'too_fast' }, 429);
+    m.list.push({ id: newId(), ts: Date.now(), from: me.id, fromName: fullName(me), to: 'admin', text });
+    await saveMsgs(env, m);
+    const subs = (await getSubs(env)).filter(x => x.who === 'admin');
+    await later(ctx, notify(env, subs, 'Сообщение от ' + fullName(me), snip(text)));
+    mine.push(m.list[m.list.length - 1]);
+    return json(env, view());
+  }
+  return json(env, { error: 'not_found' }, 404);
+}
+
+async function adminMessages(env, request, ctx, url, db) {
+  const m = await getMsgs(env);
+  const view = () => ({
+    messages: m.list.map(x => adminView(x, db.users)),
+    unread: m.list.filter(x => x.to === 'admin' && x.ts > m.adminSeen).length,
+    seen: m.adminSeen
+  });
+  const path = url.pathname;
+  if (path === '/admin/messages' && request.method === 'GET') return json(env, view());
+  if (path === '/admin/messages/seen' && request.method === 'POST') {
+    if (m.list.some(x => x.to === 'admin' && x.ts > m.adminSeen)) { m.adminSeen = Date.now(); await saveMsgs(env, m); }
+    return json(env, { ...view(), unread: 0 });
+  }
+  if (path === '/admin/messages' && request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return json(env, { error: 'bad_request' }, 400); }
+    const text = cleanText(b.text);
+    if (!text) return json(env, { error: 'empty' }, 400);
+    if (text.length > 1000) return json(env, { error: 'too_long' }, 400);
+    const to = String(b.to || '');
+    if (to !== 'all' && !db.users.some(x => x.id === to)) return json(env, { error: 'bad_recipient' }, 400);
+    m.list.push({ id: newId(), ts: Date.now(), from: 'admin', to, text });
+    await saveMsgs(env, m);
+    const subs = (await getSubs(env)).filter(x => to === 'all' ? x.who !== 'admin' : x.who === to);
+    await later(ctx, notify(env, subs, 'Monera: сообщение от админа', snip(text)));
+    return json(env, { ...view(), delivered: subs.length });
+  }
+  const del = path.match(/^\/admin\/messages\/([\w-]+)$/);
+  if (del && request.method === 'DELETE') {
+    m.list = m.list.filter(x => x.id !== del[1]);
+    await saveMsgs(env, m);
+    return json(env, view());
+  }
+  return null;
+}
+
+async function pushRoutes(env, request, url) {
+  const p = url.pathname;
+  if (p === '/push/key' && request.method === 'GET') return json(env, { key: (await getVapid(env)).pub });
+  if (p === '/push/peek' && request.method === 'GET') {
+    const h = url.searchParams.get('e') || '';
+    const d = (await env.DB.get('pend', 'json')) || {};
+    const x = /^[0-9a-f]{64}$/.test(h) ? d[h] : null;
+    return json(env, x && x.e > Date.now() ? { title: x.t, body: x.b } : {});
+  }
+  if (p === '/push/subscribe' || p === '/push/unsubscribe') {
+    const tk = await readToken(env, request);
+    if (!tk) return json(env, { error: 'unauthorized' }, 401);
+    let b; try { b = await request.json(); } catch (e) { return json(env, { error: 'bad_request' }, 400); }
+    const ep = String((b && (b.endpoint || (b.subscription && b.subscription.endpoint))) || '');
+    let host = ''; try { const u = new URL(ep); if (u.protocol === 'https:') host = u.hostname; } catch (e) {}
+    if (!host || !PUSH_HOST.test(host) || ep.length > 1000) return json(env, { error: 'bad_endpoint' }, 400);
+    let list = (await getSubs(env)).filter(x => x.ep !== ep);
+    if (p === '/push/subscribe') list.push({ ep, who: tk.r === 'a' ? 'admin' : tk.s, ts: Date.now() });
+    await saveSubs(env, list.slice(-500));
+    return json(env, { ok: true });
+  }
+  return null;
+}
+
 async function rate(env) {
   const tries = [
     async () => {
@@ -170,7 +332,7 @@ async function rate(env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(env) });
     if (!env.DB || !env.APP_SECRET) return json(env, { error: 'not_configured' }, 500);
     const url = new URL(request.url);
@@ -183,7 +345,13 @@ export default {
         return u ? json(env, { user: pub(u) }) : json(env, { error: 'unauthorized' }, 401);
       }
       if (url.pathname === '/rate' && request.method === 'GET') return await rate(env);
-      if (url.pathname.startsWith('/admin/')) return await admin(env, request, url);
+      if (url.pathname.startsWith('/push/')) { const r = await pushRoutes(env, request, url); if (r) return r; }
+      if (url.pathname === '/messages' || url.pathname === '/messages/seen') {
+        const tk = await readToken(env, request);
+        if (!tk || tk.r !== 'u') return json(env, { error: 'unauthorized' }, 401);
+        return await userMessages(env, request, ctx, url, tk);
+      }
+      if (url.pathname.startsWith('/admin/')) return await admin(env, request, url, ctx);
       return json(env, { error: 'not_found' }, 404);
     } catch (e) {
       return json(env, { error: 'server_error' }, 500);

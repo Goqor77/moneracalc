@@ -77,6 +77,40 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 @keyframes noteIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .gate-note{animation:noteIn .7s .25s ease-out both}
 
+
+/* admin */
+.adm{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.10),transparent 65%),var(--bg)}
+body.admin .adm{display:block}
+body.admin .gate{display:none}
+.adm-in{width:min(640px,100%);margin:0 auto;padding:14px 12px 40px}
+.adm-exit{width:auto;margin:0;padding:11px 18px;border-radius:99px;font-size:14px}
+.adm-note{margin:0 6px 14px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.adm-card{margin-bottom:14px;padding:18px 16px 16px}
+.adm-card .cap{margin-bottom:10px}
+.urow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:20px;border:1px solid var(--line);background:#161615}
+.urow b{display:block;font-size:16px;overflow-wrap:anywhere}
+.urow small{display:block;color:var(--muted);font-size:13px}
+.urow button{width:auto;margin:0;flex:none;padding:10px 16px;border-radius:99px;font-size:14px}
+.mono{font:500 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;min-height:120px}
+body.admin{overflow:hidden}
+
+
+/* toggle + locked rate */
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:12px 14px;border-radius:20px;border:1px solid var(--line);background:#161615}
+.sw-row b{display:block;font-size:15px}
+.sw-row small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;line-height:1.35}
+.sw-btn{position:relative;flex:none;width:54px;height:32px;margin:0;padding:0;border-radius:99px;border:1px solid var(--line);background:#2a2a28;transition:background .2s,border-color .2s}
+.sw-btn i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#f5f3ee;transition:transform .2s}
+.sw-btn[aria-checked="true"]{background:#3fae5c;border-color:#5fd37a}
+.sw-btn[aria-checked="true"] i{transform:translateX(22px)}
+.fcard.locked{border-style:dashed;background:#0f0f0e;box-shadow:inset 0 3px 8px rgba(0,0,0,.6);cursor:default}
+.fcard.locked input{color:var(--cream);font-weight:700}
+.fcard.locked .badge svg{width:16px;height:16px}
+
+.only-srv{display:none}
+body.srv .only-srv{display:block}
+body.srv .only-static{display:none}
+
 /* login gate */
 .gate{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;align-items:center;justify-content:center;padding:20px;background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.12),transparent 65%),var(--bg);overflow:auto}
 body.locked .gate{display:flex}
@@ -225,6 +259,57 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  </div>
 </section>
 
+<section class="adm" id="adm" aria-label="Админка">
+ <div class="adm-in">
+  <header class="pill-wrap">
+   <h1 class="logo"><span class="m">Monera</span><span class="c">Админка</span></h1>
+   <button class="adm-exit" id="admExit" type="button">Выйти</button>
+  </header>
+  <p class="adm-note only-srv">Режим сервера: любые изменения сразу сохраняются на сервере и действуют у всех устройств.</p>
+  <p class="adm-note only-static">Изменения сохраняются на этом устройстве сразу. Чтобы их увидели остальные, скопируйте users.json ниже и вставьте в файл users.json в репозитории рядом со страницей.</p>
+  <div class="card adm-card">
+   <p class="cap">Пользователи</p>
+   <div id="admList"></div>
+   <button id="admAdd" type="button">Добавить пользователя</button>
+  </div>
+  <div class="card adm-card only-srv">
+   <p class="cap">Перенос старого списка</p>
+   <p class="hint">Один раз загрузите на сервер пользователей, которые уже есть на странице. Их пароли переносятся без изменений.</p>
+   <button id="admImport" type="button">Загрузить текущий список на сервер</button>
+   <p class="hint" id="admImportMsg" style="margin-top:8px"></p>
+  </div>
+  <div class="card adm-card only-static">
+   <p class="cap">users.json для всех устройств</p>
+   <textarea class="txt mono" id="admJson" readonly rows="7" spellcheck="false" aria-label="users.json"></textarea>
+   <p class="hint" style="margin-top:8px">В файле только хэши паролей, обычных паролей там нет.</p>
+   <button id="admCopy" type="button">Скопировать users.json</button>
+   <button class="out" id="admReset" type="button">Сбросить локальные изменения</button>
+  </div>
+ </div>
+</section>
+
+<section class="sheet" id="admEdit" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="z-index:70">
+ <div class="card sheet-card">
+  <div class="sheet-head"><h2 id="editTitle">Пользователь</h2></div>
+  <label class="lbl" for="eFirst">Имя</label>
+  <input class="txt" id="eFirst" type="text" maxlength="40" autocomplete="off" spellcheck="false">
+  <label class="lbl" for="eLast">Фамилия</label>
+  <input class="txt" id="eLast" type="text" maxlength="40" autocomplete="off" spellcheck="false">
+  <label class="lbl" for="ePw">Пароль</label>
+  <input class="txt" id="ePw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label class="lbl" for="ePct">Процент площадки, %</label>
+  <input class="txt" id="ePct" type="text" inputmode="decimal" placeholder="Например, 6" autocomplete="off">
+  <div class="sw-row">
+   <div><b>Разрешить менять процент</b><small id="swHint">Пользователь сможет менять ставку в калькуляторе</small></div>
+   <button class="sw-btn" id="ePctAllow" type="button" role="switch" aria-checked="true" aria-label="Разрешить менять процент"><i></i></button>
+  </div>
+  <p class="err" id="eErr" role="alert"></p>
+  <button id="eSave" type="button">Сохранить</button>
+  <button class="ghost" id="eCancel" type="button">Отмена</button>
+  <button class="out" id="eDel" type="button">Удалить пользователя</button>
+ </div>
+</section>
+
 <main>
 
 <header class="pill-wrap">
@@ -280,9 +365,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
    <small>AMD за 1 USD</small>
   </label>
   <label class="card fcard" for="rate">
-   <div class="ftop"><span class="cap">Ставка, %</span><span class="badge" aria-hidden="true">%</span></div>
+   <div class="ftop"><span class="cap">Ставка, %</span><span class="badge" id="rateBadge" aria-hidden="true">%</span></div>
    <input id="rate" type="text" class="num" placeholder="0" inputmode="decimal">
-   <small>от суммы по площадке</small>
+   <small id="rateNote">от суммы по площадке</small>
   </label>
  </div>
 </section>
@@ -330,16 +415,19 @@ function sha256(str){
 }
 const hashPw=p=>sha256('monera|'+p.trim().toLowerCase());
 /* пароли хранятся только в виде хэшей */
-const USERS=[
- {h:'5e9c8035d52f8b42cd3acd4ef8023be5fee9c27a2371c0c8a6b0543e4a1fdbf5',first:'Janibek',last:'Voskanyan'},
- {h:'98867393bfade723650ae0da8ec6c02e067aff72df733079bbb1f8d0f59fbaac',first:'Grigor',last:'Kurieghyan'},
- {h:'76f78a160ba6f5ccbc7da18d4b6fe03eaac697688b550a79935c9e2504dc4421',first:'Armen',last:'Davtyan'},
- {h:'6198f987bc18b230c2b1f7e137213013f1f0325db94c8f33fa7b5ea1bce30644',first:'Gor',last:'Petrosyan'},
- {h:'75c4929d582a5e59100bac7dd0a05eeee97bbb18d0d5339f8d06fde28766d9e9',first:'Artur',last:'Hovakanyan'},
- {h:'9667c84f5bbcdcb43d980d9bcc7709e47282f61ff3e0b967b9b3486e5a02eb84',first:'Artur',last:'Hakobyan'},
- {h:'2e5a437273f91dfebe6f605bf2dece3da09e3d4a6ef74b4a25cda3446dca0dad',first:'Mikael',last:'Barxudaryan'},
- {h:'b424eb7630552ad12a72be4be2f3bc9ec4c41db9ad924b92801c35d795563e0f',first:'Hrachya',last:'Rukhkyan'}
+const DEFAULT_USERS=[
+ {id:'u5e9c8035',h:'5e9c8035d52f8b42cd3acd4ef8023be5fee9c27a2371c0c8a6b0543e4a1fdbf5',first:'Janibek',last:'Voskanyan',pct:''},
+ {id:'u98867393',h:'98867393bfade723650ae0da8ec6c02e067aff72df733079bbb1f8d0f59fbaac',first:'Grigor',last:'Kurieghyan',pct:''},
+ {id:'u76f78a16',h:'76f78a160ba6f5ccbc7da18d4b6fe03eaac697688b550a79935c9e2504dc4421',first:'Armen',last:'Davtyan',pct:''},
+ {id:'u6198f987',h:'6198f987bc18b230c2b1f7e137213013f1f0325db94c8f33fa7b5ea1bce30644',first:'Gor',last:'Petrosyan',pct:''},
+ {id:'u75c4929d',h:'75c4929d582a5e59100bac7dd0a05eeee97bbb18d0d5339f8d06fde28766d9e9',first:'Artur',last:'Hovakanyan',pct:''},
+ {id:'u9667c84f',h:'9667c84f5bbcdcb43d980d9bcc7709e47282f61ff3e0b967b9b3486e5a02eb84',first:'Artur',last:'Hakobyan',pct:''},
+ {id:'u2e5a4372',h:'2e5a437273f91dfebe6f605bf2dece3da09e3d4a6ef74b4a25cda3446dca0dad',first:'Mikael',last:'Barxudaryan',pct:''},
+ {id:'ub424eb76',h:'b424eb7630552ad12a72be4be2f3bc9ec4c41db9ad924b92801c35d795563e0f',first:'Hrachya',last:'Rukhkyan',pct:''}
 ];
+/* пароль админки (хэш) */
+const ADMIN_H='546cd56ba71841f4fc178275a7ce333969fc8d1dcdfd5c404c47c855f6ea4666';
+let USERS=DEFAULT_USERS.map(u=>({...u}));
 const store={
  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
@@ -348,7 +436,22 @@ const store={
 let me=null,prefs={};
 const loadPrefs=()=>{try{prefs=JSON.parse(store.get('monera_prefs')||'{}')||{}}catch(e){prefs={}}};
 const savePrefs=()=>store.set('monera_prefs',JSON.stringify(prefs));
-const myPref=()=>prefs[me.h]||(prefs[me.h]={nick:'',mode:'first'});
+const myPref=()=>prefs[me.id]||(prefs[me.id]=prefs[me.h]||{nick:'',mode:'first'});
+
+/* ---------- список пользователей: локальная копия админа > users.json > встроенный ---------- */
+const normUsers=a=>Array.isArray(a)?a.filter(u=>u&&/^[0-9a-f]{64}$/.test(String(u.h))&&u.first&&u.last).map(u=>({id:String(u.id||'u'+String(u.h).slice(0,8)),h:String(u.h),first:String(u.first).slice(0,40),last:String(u.last).slice(0,40),pct:u.pct===undefined||u.pct===null?'':String(u.pct),canPct:u.canPct!==false})):null;
+function loadLocalUsers(){try{const j=JSON.parse(store.get('monera_users_local')||'null');return j?normUsers(j.users):null}catch(e){return null}}
+async function loadUsers(){
+ const local=loadLocalUsers();
+ if(local){USERS=local;return}
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),4000);
+ try{
+  const r=await fetch('users.json?t='+Date.now(),{signal:ac.signal,cache:'no-store'});
+  if(r.ok){const n=normUsers((await r.json()).users);if(n&&n.length){USERS=n;return}}
+ }catch(e){}finally{clearTimeout(t)}
+ USERS=DEFAULT_USERS.map(u=>({...u}));
+}
+let usersReady=loadUsers();
 
 function greeting(d=new Date()){
  const h=d.getHours();
@@ -387,17 +490,72 @@ function renderSettings(){
 }
 function enter(user){
  me=user;loadPrefs();
+ applyRateLock();
  document.body.classList.remove('locked');
  renderGreeting();renderSettings();render();startRate();
+}
+const LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const rateLocked=()=>!!me&&me.canPct===false;
+function applyRateLock(){
+ const locked=rateLocked(),card=$('rate').closest('.fcard');
+ $('rate').value=me?me.pct:'';
+ $('rate').readOnly=locked;
+ card.classList.toggle('locked',locked);
+ $('rateBadge').innerHTML=locked?LOCK_SVG:'%';
+ $('rateNote').textContent=locked?'Задано администратором':'от суммы по площадке';
+}
+$('rate').addEventListener('input',()=>{if(rateLocked()&&$('rate').value!==me.pct){$('rate').value=me.pct;render()}});
+/* ---------- сервер (Cloudflare Worker). Пусто = работа без сервера ---------- */
+const API_BASE='';
+const SERVER=!!API_BASE;
+if(SERVER)document.body.classList.add('srv');
+async function api(path,opts={}){
+ const h={'content-type':'application/json'};
+ if(opts.token)h.authorization='Bearer '+opts.token;
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);
+ try{
+  const r=await fetch(API_BASE.replace(/\/$/,'')+path,{method:opts.method||'GET',headers:h,body:opts.body?JSON.stringify(opts.body):undefined,signal:ac.signal,cache:'no-store'});
+  let j=null;try{j=await r.json()}catch(e){}
+  return {ok:r.ok,status:r.status,data:j};
+ }catch(e){return {ok:false,status:0,data:null}}
+ finally{clearTimeout(t)}
+}
+let admToken=null;
+let fails=0,lockUntil=0;
+function badPw(){
+ fails++;
+ if(fails>=5){fails=0;lockUntil=Date.now()+30000;$('err').textContent='Слишком много попыток. Подождите 30 с.'}
+ else $('err').textContent='Неверный пароль. Проверьте и попробуйте ещё раз.';
+ $('pw').select();
 }
 async function tryLogin(){
  const v=$('pw').value;
  if(!v.trim()){$('err').textContent='Введите пароль.';return}
- const h=hashPw(v),u=USERS.find(x=>x.h===h);
- if(!u){$('err').textContent='Неверный пароль. Проверьте и попробуйте ещё раз.';$('pw').select();return}
- $('err').textContent='';$('pw').value='';
- store.set('monera_session',u.h);
- enter(u);
+ const now=Date.now();
+ if(now<lockUntil){$('err').textContent='Слишком много попыток. Подождите '+Math.ceil((lockUntil-now)/1000)+' с.';return}
+ const btn=$('login');btn.disabled=true;
+ try{
+  if(SERVER){
+   const r=await api('/login',{method:'POST',body:{password:v}});
+   if(r.status===0){$('err').textContent='Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';return}
+   if(r.status===429){$('err').textContent='Слишком много попыток. Подождите несколько минут.';return}
+   if(r.status===401){badPw();return}
+   if(!r.ok||!r.data){$('err').textContent='Ошибка сервера. Попробуйте позже.';return}
+   fails=0;$('err').textContent='';$('pw').value='';
+   if(r.data.role==='admin'){admToken=r.data.token;await openAdmin();return}
+   store.set('monera_token',r.data.token);
+   enter(r.data.user);
+   return;
+  }
+  await usersReady;
+  const h=hashPw(v);
+  if(h===ADMIN_H){fails=0;$('err').textContent='';$('pw').value='';await openAdmin();return}
+  const u=USERS.find(x=>x.h===h);
+  if(!u){badPw();return}
+  fails=0;$('err').textContent='';$('pw').value='';
+  store.set('monera_session',u.id);
+  enter(u);
+ }finally{btn.disabled=false}
 }
 $('login').addEventListener('click',tryLogin);
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin()});
@@ -423,8 +581,129 @@ document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
  p.mode=m;savePrefs();renderSettings();renderGreeting();
 }));
 $('logout').addEventListener('click',()=>{
- store.del('monera_session');me=null;sheet.classList.remove('open');
+ store.del('monera_session');store.del('monera_token');me=null;sheet.classList.remove('open');
  document.body.classList.add('locked');$('pw').focus();
+});
+
+/* ---------- админка ---------- */
+let admList=[],editId=null,delArmed=false,resetArmed=false;
+const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function openAdmin(){
+ if(SERVER){
+  const r=await api('/admin/users',{token:admToken});
+  if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера.';admToken=null;return}
+  admList=r.data.users.map(u=>({...u}));
+ }else admList=USERS.map(u=>({...u}));
+ document.body.classList.add('admin');renderAdmin();$('adm').scrollTop=0;
+}
+function closeAdmin(){document.body.classList.remove('admin');admList=[];admToken=null;closeEdit();$('pw').focus()}
+function saveUsers(){
+ USERS=admList.map(u=>({...u}));
+ store.set('monera_users_local',JSON.stringify({v:1,users:USERS}));
+ renderAdmin();
+}
+function renderAdmin(){
+ const box=$('admList');box.textContent='';
+ if(!admList.length){const p=document.createElement('p');p.className='hint';p.textContent='Пользователей нет. Добавьте первого.';box.appendChild(p)}
+ admList.forEach(u=>{
+  const row=document.createElement('div');row.className='urow';
+  const info=document.createElement('div');info.style.minWidth='0';
+  const b=document.createElement('b');b.textContent=u.first+' '+u.last;
+  const sm=document.createElement('small');sm.textContent='Процент площадки: '+(u.pct===''?'не задан':u.pct+' %')+(u.canPct===false?' · менять нельзя':' · можно менять');
+  info.appendChild(b);info.appendChild(sm);
+  const btn=document.createElement('button');btn.type='button';btn.textContent='Изменить';
+  btn.addEventListener('click',()=>openEdit(u.id));
+  row.appendChild(info);row.appendChild(btn);box.appendChild(row);
+ });
+ $('admJson').value=JSON.stringify({v:1,users:admList},null,1);
+ $('admReset').textContent='Сбросить локальные изменения';resetArmed=false;
+}
+function openEdit(id){
+ editId=id;delArmed=false;
+ const u=id?admList.find(x=>x.id===id):null;
+ $('editTitle').textContent=u?'Изменить пользователя':'Новый пользователь';
+ $('eFirst').value=u?u.first:'';$('eLast').value=u?u.last:'';
+ $('ePw').value='';$('ePw').placeholder=u?'Оставьте пустым, чтобы не менять':'Пароль (от 4 символов)';
+ $('ePct').value=u?u.pct:'';
+ setAllow(u?u.canPct!==false:true);
+ $('eErr').textContent='';
+ $('eDel').style.display=u?'':'none';$('eDel').textContent='Удалить пользователя';
+ $('admEdit').classList.add('open');
+}
+function setAllow(v){$('ePctAllow').setAttribute('aria-checked',String(v));$('swHint').textContent=v?'Пользователь сможет менять ставку в калькуляторе':'Ставка зафиксирована, пользователь её не изменит'}
+$('ePctAllow').addEventListener('click',()=>setAllow($('ePctAllow').getAttribute('aria-checked')!=='true'));
+function closeEdit(){$('admEdit').classList.remove('open');editId=null}
+async function saveEdit(){
+ const first=$('eFirst').value.trim(),last=$('eLast').value.trim(),pw=$('ePw').value,pctRaw=$('ePct').value.trim().replace(',','.');
+ const err=m=>{$('eErr').textContent=m};
+ if(!first||!last)return err('Укажите имя и фамилию.');
+ let pct='';
+ if(pctRaw!==''){const n=Number(pctRaw);if(!isFinite(n)||n<0||n>100)return err('Процент должен быть числом от 0 до 100.');pct=String(n)}
+ const existing=editId?admList.find(x=>x.id===editId):null;
+ const canPct=$('ePctAllow').getAttribute('aria-checked')==='true';
+ if((pw.trim()!==''||!existing)&&pw.trim().length<4)return err('Пароль должен быть не короче 4 символов.');
+ if(SERVER){
+  const body={first,last,pct,canPct};
+  if(existing)body.id=existing.id;
+  if(pw.trim()!=='')body.password=pw;
+  const btn=$('eSave');btn.disabled=true;
+  const r=await api('/admin/users',{method:'PUT',token:admToken,body});
+  btn.disabled=false;
+  if(r.status===409)return err('Такой пароль уже занят, придумайте другой.');
+  if(r.status===401){err('Сессия админа истекла. Выйдите и войдите снова.');return}
+  if(r.status===0)return err('Нет связи с сервером. Изменения не сохранены.');
+  if(!r.ok||!r.data)return err('Не удалось сохранить. Попробуйте ещё раз.');
+  admList=r.data.users.map(u=>({...u}));renderAdmin();closeEdit();
+  return;
+ }
+ let h=existing?existing.h:'';
+ if(pw.trim()!==''||!existing){
+  h=hashPw(pw);
+  if(h===ADMIN_H||admList.some(x=>x.h===h&&x.id!==editId))return err('Такой пароль уже занят, придумайте другой.');
+ }
+ if(existing){Object.assign(existing,{first,last,pct,h,canPct})}
+ else admList.push({id:newId(),h,first,last,pct,canPct});
+ saveUsers();closeEdit();
+}
+async function deleteEdit(){
+ if(!delArmed){delArmed=true;$('eDel').textContent='Точно удалить? Нажмите ещё раз';return}
+ if(SERVER){
+  const r=await api('/admin/users/'+encodeURIComponent(editId),{method:'DELETE',token:admToken});
+  if(!r.ok||!r.data){$('eErr').textContent=r.status===0?'Нет связи с сервером.':'Не удалось удалить.';delArmed=false;$('eDel').textContent='Удалить пользователя';return}
+  admList=r.data.users.map(u=>({...u}));renderAdmin();closeEdit();
+  return;
+ }
+ admList=admList.filter(x=>x.id!==editId);
+ saveUsers();closeEdit();
+}
+$('admImport').addEventListener('click',async()=>{
+ const msg=$('admImportMsg'),btn=$('admImport');
+ await usersReady;
+ const src=USERS.filter(u=>u&&u.h).map(u=>({id:u.id,first:u.first,last:u.last,pct:u.pct,canPct:u.canPct!==false,lh:u.h}));
+ btn.disabled=true;msg.textContent='Загружаю…';
+ const r=await api('/admin/import',{method:'POST',token:admToken,body:{users:src}});
+ btn.disabled=false;
+ if(!r.ok||!r.data){msg.textContent=r.status===0?'Нет связи с сервером.':'Не удалось загрузить список.';return}
+ admList=r.data.users.map(u=>({...u}));renderAdmin();
+ msg.textContent=r.data.added?('Добавлено пользователей: '+r.data.added+'.'):'Все пользователи уже на сервере.';
+});
+$('admAdd').addEventListener('click',()=>openEdit(null));
+$('eSave').addEventListener('click',saveEdit);
+$('eCancel').addEventListener('click',closeEdit);
+$('eDel').addEventListener('click',deleteEdit);
+$('admEdit').addEventListener('click',e=>{if(e.target===$('admEdit'))closeEdit()});
+$('admExit').addEventListener('click',closeAdmin);
+$('admJson').addEventListener('focus',e=>e.target.select());
+$('admCopy').addEventListener('click',async()=>{
+ const b=$('admCopy');
+ try{await copyText($('admJson').value);b.textContent='Скопировано ✓'}catch(e){b.textContent='Выделите текст выше и скопируйте вручную'}
+ setTimeout(()=>b.textContent='Скопировать users.json',2200);
+});
+$('admReset').addEventListener('click',async()=>{
+ if(!resetArmed){resetArmed=true;$('admReset').textContent='Точно сбросить? Нажмите ещё раз';return}
+ store.del('monera_users_local');
+ usersReady=loadUsers();await usersReady;
+ admList=USERS.map(u=>({...u}));renderAdmin();
 });
 setInterval(renderGreeting,60000);
 
@@ -527,7 +806,7 @@ $('copy').addEventListener('click',async()=>{
 });
 /* ---------- авто-курс Rapira (USDT/RUB, последняя цена) ---------- */
 const RATE_DIRECT='https://api.rapira.net/open/market/rates';
-const RATE_PROXY=''; /* адрес Cloudflare Worker, если Rapira блокирует прямой запрос из браузера */
+const RATE_PROXY=(typeof API_BASE!=='undefined'&&API_BASE)?API_BASE.replace(/\/$/,'')+'/rate':''; /* курс через сервер, если он подключён */
 const RATE_FILE='rate.json'; /* файл, который GitHub Actions обновляет рядом со страницей */
 const RATE_STALE_MS=20*60*1000;
 const RATE_SATOSHKIN='https://satoshkin.com/api/public/rates/v1/usdt-rub'; /* отдаёт bid/ask Rapira */
@@ -589,7 +868,7 @@ async function fetchRate(){
 }
 function startRate(){
  updateNote();fetchRate();
- if(!rateTimer)rateTimer=setInterval(()=>{if(!document.hidden)fetchRate()},30000);
+ if(!rateTimer)rateTimer=setInterval(()=>{if(!document.hidden)fetchRate()},10000);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchRate()});
 $('platform').addEventListener('input',()=>{autoMode=false;updateNote()});
@@ -603,11 +882,18 @@ function resumeAuto(e){
 $('platNote').addEventListener('click',resumeAuto);
 $('platNote').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')resumeAuto(e)});
 render();
-{
- const sid=store.get('monera_session'),u=sid&&USERS.find(x=>x.h===sid);
+if(SERVER){
+ const tk=store.get('monera_token');
+ if(tk){
+  api('/me',{token:tk}).then(r=>{
+   if(r.ok&&r.data&&r.data.user)enter(r.data.user);
+   else{if(r.status===401)store.del('monera_token');$('pw').focus()}
+  });
+ }else $('pw').focus();
+}else usersReady.then(()=>{
+ const sid=store.get('monera_session'),u=sid&&USERS.find(x=>x.id===sid||x.h===sid);
  if(u)enter(u);else $('pw').focus();
-}
+});
 </script>
 </body>
 </html>
-

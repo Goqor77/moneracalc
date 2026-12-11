@@ -346,6 +346,14 @@ body.is-admin #toAdm{display:grid}
    <button class="ghost" id="tgConnect" type="button" style="margin-top:6px">Подключить Telegram</button>
    <button class="ghost" id="tgCheck" type="button" style="display:none">Я нажал Start — проверить</button>
    <button class="out" id="tgDisconnect" type="button" style="display:none">Отключить Telegram</button>
+    <div id="tgMsgBox" style="display:none">
+     <label class="lbl" for="tgMsgText">Написать администратору</label>
+     <textarea class="txt" id="tgMsgText" rows="3" maxlength="900" placeholder="Ваше сообщение"></textarea>
+     <label class="lbl" for="tgMsgPhoto">Фото (необязательно)</label>
+     <input class="txt" id="tgMsgPhoto" type="file" accept="image/*">
+     <button id="tgMsgSend" type="button">Отправить</button>
+     <p class="hintline" id="tgMsgState"></p>
+    </div>
   </div>
 
   <div class="only-srv" id="appBox">
@@ -1510,6 +1518,7 @@ function renderTgUser(){
  const ban=$('tgBanner');
  if(!me){box.hidden=true;ban.hidden=true;return}
  box.hidden=false;
+ $('tgMsgBox').style.display=tgGlobal&&tgGlobal.adminChat&&me.id!=='admin'?'':'none';
  if(!tgGlobal){
   ban.hidden=true;
   $('tgConnect').disabled=true;$('tgConnect').style.display='';$('tgConnect').textContent='Подключить Telegram';
@@ -1579,6 +1588,25 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&store
 window.addEventListener('focus',()=>{if(me&&store.get(TG_PEND))tgPoll()});
 window.addEventListener('pageshow',()=>{if(me&&store.get(TG_PEND))tgPoll()});
 $('tgConnect').addEventListener('click',tgOpenBot);
+$('tgMsgSend').addEventListener('click',async()=>{
+ const text=$('tgMsgText').value.trim(),file=$('tgMsgPhoto').files[0],st=$('tgMsgState'),btn=$('tgMsgSend');
+ const say=(t,c)=>{st.textContent=t;st.className='hintline '+(c||'')};
+ if(!me||!tgGlobal||!tgGlobal.adminChat)return;
+ if(!text&&!file){say('Напишите сообщение или выберите фото.','bad');return}
+ if(file&&file.size>50*1024*1024){say('Файл больше 50 МБ.','bad');return}
+ btn.disabled=true;say('Отправляю…');
+ const body='✉️ От пользователя: '+meFullName()+(text?'\n\n'+text:'');
+ const upload=async(method,field)=>{
+  const f=new FormData();f.append('chat_id',tgGlobal.adminChat);f.append('caption',body);f.append(field,file);
+  try{return await(await fetch('https://api.telegram.org/bot'+tgGlobal.token+'/'+method,{method:'POST',body:f})).json()}catch(e){return {ok:false}}
+ };
+ let r;
+ if(!file)r=await tgApi(tgGlobal.token,'sendMessage',{chat_id:tgGlobal.adminChat,text:body});
+ else{r=await upload('sendPhoto','photo');if(!r.ok)r=await upload('sendDocument','document')}
+ btn.disabled=false;
+ if(r.ok){$('tgMsgText').value='';$('tgMsgPhoto').value='';say('Отправлено администратору ✓','ok')}
+ else say('Не отправилось. Проверьте интернет и попробуйте ещё раз.','bad');
+});
 ['tgUserState','tgBannerText'].forEach(i=>$(i).addEventListener('click',()=>{const p=tgPending();if(p)copyText(p.code).then(()=>showToast('Код скопирован'))}));
 $('tgBannerBtn').addEventListener('click',tgOpenBot);
 $('tgBannerCheck').addEventListener('click',()=>tgPoll(true));

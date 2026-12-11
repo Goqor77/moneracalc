@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Binance P2P · USDT/AMD · тест</title>
+<style>
+:root{color-scheme:dark;--g:#e3bb68;--c:#f3e3b6;--m:#9a968c;--l:#2c2a24}
+*{box-sizing:border-box}
+body{margin:0;padding:max(14px,env(safe-area-inset-top)) 12px 40px;background:#0c0c0c;color:#eee;font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:560px;margin:0 auto}
+h1{margin:6px 0 2px;font-size:22px;color:var(--c)}
+.sub{margin:0 0 14px;color:var(--m);font-size:14px}
+.card{padding:14px;margin-bottom:12px;border:1px solid var(--l);border-radius:20px;background:#151410}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--l);border-radius:14px;margin-bottom:10px}
+.seg button{padding:10px;border:0;border-radius:10px;background:none;color:var(--m);font-size:14px}
+.seg button.on{background:var(--g);color:#14110a;font-weight:700}
+label{display:block;margin:0 0 4px;color:var(--m);font-size:13px}
+input{width:100%;padding:12px;border:1px solid var(--l);border-radius:12px;background:#0f0e0b;color:#fff;font-size:16px}
+.go{width:100%;margin-top:10px;padding:14px;border:0;border-radius:99px;background:var(--g);color:#14110a;font-weight:800;font-size:16px}
+.go:disabled{opacity:.6}
+.best{text-align:center}
+.best small{color:var(--m)}
+.best b{display:block;font-size:40px;color:var(--c);margin:4px 0}
+.row{padding:12px 0;border-top:1px solid var(--l)}
+.row:first-child{border-top:0}
+.top{display:flex;justify-content:space-between;gap:10px}
+.top b{font-size:17px;color:var(--c)}
+.meta{margin-top:4px;color:var(--m);font-size:13px}
+.err{color:#ff7a7a}
+details{margin-top:8px;color:var(--m);font-size:12px}
+pre{white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+ <h1>Binance P2P · USDT / AMD</h1>
+ <p class="sub">Тестовая страница. К сайту калькулятора пока не подключена.</p>
+ <div class="card">
+  <div class="seg" id="seg"><button class="on" data-t="BUY">Купить USDT за AMD</button><button data-t="SELL">Продать USDT за AMD</button></div>
+  <label for="amt">Сумма в AMD (необязательно)</label>
+  <input id="amt" type="number" inputmode="decimal" placeholder="например, 500000">
+  <button class="go" id="go">Показать курсы</button>
+ </div>
+ <div class="card best" id="best" hidden></div>
+ <div class="card" id="list" hidden></div>
+ <p class="sub err" id="err"></p>
+ <details id="rawBox" hidden><summary>Ответ Binance (для проверки)</summary><pre id="raw"></pre></details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let type='BUY';
+document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>{
+ type=b.dataset.t;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
+}));
+const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+async function load(){
+ const btn=$('go');btn.disabled=true;btn.textContent='Загружаю…';
+ $('err').textContent='';$('best').hidden=$('list').hidden=$('rawBox').hidden=true;
+ const body={fiat:'AMD',asset:'USDT',tradeType:type,page:1,rows:10,payTypes:[],countries:[],publisherType:null,proMerchantAds:false,shieldMerchantAds:false};
+ const a=Number($('amt').value);if(a>0)body.transAmount=String(a);
+ try{
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
+  const r=await fetch('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
+  clearTimeout(t);
+  const text=await r.text();$('raw').textContent=text.slice(0,4000);$('rawBox').hidden=false;
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=JSON.parse(text),ads=Array.isArray(j.data)?j.data:[];
+  if(!ads.length)throw new Error('Binance не вернул объявлений');
+  const best=ads[0].adv;
+  $('best').innerHTML='<small>'+(type==='BUY'?'Лучшая цена покупки USDT':'Лучшая цена продажи USDT')+'</small><b>'+fmt(best.price)+' AMD</b><small>за 1 USDT · обновлено '+new Date().toLocaleTimeString('ru-RU')+'</small>';
+  $('best').hidden=false;
+  $('list').innerHTML=ads.map(x=>{
+   const v=x.adv,u=x.advertiser||{},m=(v.tradeMethods||[]).map(k=>k.tradeMethodName||k.identifier).filter(Boolean).join(', ');
+   return '<div class="row"><div class="top"><b>'+fmt(v.price)+' AMD</b><span>'+esc(u.nickName||'—')+'</span></div>'
+   +'<div class="meta">Лимит: '+fmt(v.minSingleTransAmount,0)+' – '+fmt(v.maxSingleTransAmount,0)+' AMD · доступно '+fmt(v.tradableQuantity)+' USDT</div>'
+   +'<div class="meta">'+esc(m||'способ оплаты не указан')+(u.monthFinishRate!=null?' · исполнение '+fmt(u.monthFinishRate*100,0)+'%':'')+(u.monthOrderCount!=null?' · '+u.monthOrderCount+' сделок/мес':'')+'</div></div>';
+  }).join('');
+  $('list').hidden=false;
+ }catch(e){
+  const blocked=e.name==='TypeError';
+  $('err').textContent=blocked?'Браузер заблокировал запрос к Binance (CORS) или нет сети. Напишите об этом в чат, подберём другой способ.':e.name==='AbortError'?'Binance не ответил за 12 секунд.':'Ошибка: '+e.message;
+ }finally{btn.disabled=false;btn.textContent='Показать курсы'}
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('go').addEventListener('click',load);
+</script>
+</body>
+</html>

@@ -397,7 +397,7 @@ body.is-admin #toAdm{display:grid}
 @keyframes wOut{to{opacity:0;visibility:hidden}}
 .notif{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:300;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#17150f;border:1px solid rgba(227,187,104,.6);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 28px rgba(227,187,104,.35);animation:nIn .55s cubic-bezier(.2,1.3,.4,1),nGlow 1.6s ease .5s 2}
 .notif i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#e3bb68;color:#14110a;font-style:normal;font-size:20px;animation:nRing 1.2s ease .5s 2}
-.notif span{flex:1;min-width:0;color:#f3e3b6;font-size:14px}
+.notif span{flex:1;min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#f3e3b6;font-size:14px}
 .notif b{display:block;font-size:15px;color:#fff}
 .notif button{flex:none;width:auto;margin:0;padding:9px 14px;border-radius:99px;font-size:13px}
 .notif .x{background:transparent;border:0;color:#9d968a;padding:6px;font-size:18px}
@@ -407,6 +407,43 @@ body.is-admin #toAdm{display:grid}
 @keyframes nGlow{50%{box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 46px rgba(227,187,104,.8)}}
 @keyframes nRing{0%{transform:rotate(0)}15%{transform:rotate(-14deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-8deg)}60%,100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.welcome,.welcome *,.notif,.notif i{animation-duration:.01s!important;animation-delay:0s!important}.welcome{animation-delay:1.5s!important}}
+.bell b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e3bb68;color:#14110a;font-size:12px;line-height:20px;text-align:center;font-weight:800;animation:bellPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bellPop{from{transform:scale(0)}}
+.npanel{position:fixed;z-index:250;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);max-width:470px;margin:0 0 0 auto;max-height:72vh;overflow:auto;border-radius:26px;background:#14141a;border:1px solid #2a2a33;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:nIn .35s cubic-bezier(.2,1.2,.4,1)}
+.npanel[hidden]{display:none}
+.nh{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:20px 22px;background:#14141a;border-bottom:1px solid #2a2a33}
+.nh h3{margin:0;font-size:22px;color:#fff}
+.nc{display:grid;place-items:center;min-width:48px;height:36px;padding:0 10px;border-radius:99px;border:1px solid rgba(227,187,104,.5);background:rgba(227,187,104,.12);color:#f3e3b6;font-weight:800}
+.ni{display:flex;gap:14px;padding:18px 20px;border-bottom:1px solid #2a2a33}
+.ni.new{background:rgba(227,187,104,.07)}
+.ni i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid rgba(227,187,104,.5);background:rgba(227,187,104,.16);color:#e3bb68;font-style:normal;font-size:20px}
+.nb{flex:1;min-width:0}
+.nt{display:flex;justify-content:space-between;gap:10px}
+.nt b{color:#fff;font-size:16px}
+.nt time{flex:none;color:#8d8d99;font-size:13px}
+.nb p{margin:6px 0 0;color:#9a9aa6;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.nb button{width:auto;margin:10px 0 0;padding:8px 16px;border-radius:99px;font-size:13px}
+.ne{margin:0;padding:34px 20px;text-align:center;color:#8d8d99}
+.nclear{margin:12px 20px 18px;width:calc(100% - 40px)}
+/* исправления: пустая плашка сверху и шапка на узких экранах */
+.toast:not(.show){opacity:0;visibility:hidden;pointer-events:none}
+.toast:empty{display:none}
+html,body{overflow-x:hidden}
+header.pill-wrap{gap:8px;padding:10px 12px}
+header .logo{min-width:0;gap:7px;overflow:hidden}
+header .logo .m{font-size:clamp(15px,5vw,26px)}
+header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:ellipsis}
+.hbtns{gap:5px;margin-left:auto}
+.hbtns .iconbtn{width:40px!important;height:40px}
+.hbtns .iconbtn svg{width:20px;height:20px}
+#toAdm{width:auto!important;padding:0 9px!important;font-size:11.5px!important}
+@media (max-width:370px){header .logo .c{display:none}}
+/* шапка админки: название в две строки, кнопки в один ряд */
+#adm header .logo{flex-direction:column;align-items:flex-start;gap:6px;overflow:visible}
+#adm header .logo .c{display:block;overflow:visible;font-size:clamp(13px,3.8vw,17px);color:var(--gold)}
+#adm .adm-btns{flex-wrap:nowrap;gap:5px;margin-left:auto}
+#adm .adm-exit{padding:0 11px;height:40px;font-size:12.5px;white-space:nowrap}
+#adm .adm-btns .bell{width:40px!important;height:40px}
 </style>
 </head>
 <body class="locked">
@@ -1597,15 +1634,18 @@ function tgSync(it){
 /* --- реестр подключённых: закреплённое сообщение в чате админа с ботом --- */
 const REG_HEAD='📋 Monera · подключённые к боту (не удаляйте и не открепляйте это сообщение)';
 const regClean=t=>String(t).replace(/[|\n\r]/g,' ').trim();
+let regNote=null;
 function regParse(text){
- const m={};
+ const m={};regNote=null;
  String(text||'').split('\n').slice(1).forEach(l=>{
   const q=l.split('|');
-  if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim(),ping:Number(q[4])||0,inbox:Number(q[5])||0};
+  if(q[0]==='@'&&q.length>=5){regNote={ts:Number(q[2])||0,target:q[3],text:q.slice(4).join('|')};return}
+  if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim(),ping:Number(q[4])||0,inbox:Number(q[5])||0,ptext:q.slice(6).join('|').trim()};
  });
  return m;
 }
-const regText=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0):'')).join('\n');
+const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'');
+const regText=m=>{let s=regText0(m);if(s.length>3900){const c={};Object.keys(m).forEach(k=>c[k]=Object.assign({},m[k],{ptext:''}));s=regText0(c)}return s};
 async function regRead(){
  if(!tgGlobal||!tgGlobal.adminChat)return null;
  const r=await tgApi(tgGlobal.token,'getChat',{chat_id:tgGlobal.adminChat});
@@ -1634,7 +1674,7 @@ const meFullName=()=>regClean(me.id==='admin'?'Админ':me.first+' '+me.last)
 function tgRegister(tgu){
  const uid=me.id,chat=store.get(tgChatKey()),name=meFullName();
  if(!chat)return Promise.resolve(false);
- return regUpdate(m=>{const o=m[uid]||{};m[uid]={chat,name,tg:tgu||o.tg||'',ping:o.ping||0,inbox:o.inbox||0}});
+ return regUpdate(m=>{const o=m[uid]||{};m[uid]={chat,name,tg:tgu||o.tg||'',ping:o.ping||0,inbox:o.inbox||0,ptext:o.ptext||''}});
 }
 function tgUnregister(){const uid=me.id;return regUpdate(m=>{delete m[uid]})}
 const regDone={};
@@ -1750,7 +1790,7 @@ $('tgMsgSend').addEventListener('click',async()=>{
  if(!file)r=await tgApi(tgGlobal.token,'sendMessage',{chat_id:tgGlobal.adminChat,text:body});
  else{r=await upload('sendPhoto','photo');if(!r.ok)r=await upload('sendDocument','document')}
  btn.disabled=false;
- if(r.ok){tgMark([me.id],'ping');$('tgMsgText').value='';$('tgMsgPhoto').value='';say('Отправлено администратору ✓','ok');fxSent()}
+ if(r.ok){tgMark([me.id],'ping',text||'📷 фото');$('tgMsgText').value='';$('tgMsgPhoto').value='';say('Отправлено администратору ✓','ok');fxSent()}
  else say('Не отправилось. Проверьте интернет и попробуйте ещё раз.','bad');
 });
 ['tgUserState','tgBannerText'].forEach(i=>$(i).addEventListener('click',()=>{const p=tgPending();if(p)copyText(p.code).then(()=>showToast('Код скопирован'))}));
@@ -1872,7 +1912,7 @@ $('tgSendBtn').addEventListener('click',async()=>{
  btn.disabled=false;
  st.textContent='Отправлено: '+ok+' из '+targets.length+'.'+(bad.length?' Не дошло: '+bad.join(', ')+' (возможно, закрыли бота).':'');
  st.className='hint '+(bad.length?'bad':'ok');
- if(ok){fxSent();tgMark(to==='all'?Object.keys(tgRegMap).filter(k=>k!=='admin'):[to],'inbox')}
+ if(ok){fxSent();tgMark(to==='all'?['all']:[to],'note',text||'📷 фото')}
  if(!bad.length){$('tgSendText').value='';$('tgSendPhoto').value=''}
 });
 async function tgCheckPublished(){
@@ -2094,10 +2134,83 @@ if(SERVER){
  };
  const now=()=>Math.floor(Date.now()/1000);
  /* метка «есть новое сообщение» хранится в закреплённом списке бота */
- window.tgMark=(ids,field)=>{
+ window.tgMark=(ids,field,text)=>{
   if(!tgGlobal||!tgGlobal.adminChat)return;
-  regUpdate(m=>ids.forEach(id=>{if(m[id])m[id][field]=now()}));
+  const t=regClean(text||'').slice(0,field==='ping'?80:100);
+  regUpdate(m=>{
+   if(field==='ping')ids.forEach(id=>{if(m[id]){m[id].ping=now();m[id].ptext=t}});
+   else regNote={ts:now(),target:ids.length>1||ids[0]==='all'?'all':ids[0],text:t};
+  });
  };
+ /* центр уведомлений: колокольчик со списком сообщений */
+ const IK=()=>'monera_inbox_'+((me&&me.id)||'admin');
+ const loadIn=()=>{try{const a=JSON.parse(store.get(IK()));return Array.isArray(a)?a:[]}catch(e){return[]}};
+ const saveIn=a=>store.set(IK(),JSON.stringify(a.slice(0,50)));
+ const bells=[];
+ const paintBells=()=>{const n=loadIn().filter(x=>!x.read).length;bells.forEach(b=>{const s=b.querySelector('b');s.textContent=n>9?'9+':n;s.style.display=n?'':'none'})};
+ const reply=async(kind,uid)=>{
+  panel.hidden=true;
+  if(kind==='user'){
+   if(!document.body.classList.contains('admin'))await openAdmin();
+   const tab=document.querySelector('.adm-tabs');if(tab)tab.children[1].click();
+   if($('tgSendTo')){$('tgSendTo').value=uid;$('tgSendText').scrollIntoView({block:'center'});$('tgSendText').focus()}
+  }else{
+   $('openSettings').click();
+   setTimeout(()=>{const t=$('tgMsgText');if(t&&$('tgMsgBox').style.display!=='none'){t.scrollIntoView({block:'center'});t.focus()}},450);
+  }
+ };
+ const panel=document.createElement('div');panel.className='npanel';panel.hidden=true;
+ document.body.appendChild(panel);
+ const fmtT=ts=>new Date(ts*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(' ',', ');
+ const drawPanel=()=>{
+  const a=loadIn(),unread=a.filter(x=>!x.read).length;
+  panel.textContent='';
+  const head=document.createElement('div');head.className='nh';
+  const t=document.createElement('h3');t.textContent='Уведомления';
+  const c=document.createElement('span');c.className='nc';c.textContent=unread;
+  head.append(t,c);panel.appendChild(head);
+  if(!a.length){const e=document.createElement('p');e.className='ne';e.textContent='Пока нет уведомлений';panel.appendChild(e)}
+  a.forEach(x=>{
+   const row=document.createElement('div');row.className='ni'+(x.read?'':' new');
+   const ic=document.createElement('i');ic.textContent='✉';
+   const body=document.createElement('div');body.className='nb';
+   const top=document.createElement('div');top.className='nt';
+   const tt=document.createElement('b');tt.textContent=x.title;
+   const tm=document.createElement('time');tm.textContent=fmtT(x.ts);
+   top.append(tt,tm);
+   const tx=document.createElement('p');tx.textContent=x.text;
+   body.append(top,tx);
+   if(x.kind==='admin'||x.uid){
+    const rb=document.createElement('button');rb.type='button';rb.textContent='Ответить';
+    rb.addEventListener('click',()=>reply(x.kind,x.uid));body.appendChild(rb);
+   }
+   row.append(ic,body);panel.appendChild(row);
+  });
+  if(a.length){const cl=document.createElement('button');cl.type='button';cl.className='ghost nclear';cl.textContent='Очистить список';
+   cl.addEventListener('click',()=>{saveIn([]);paintBells();drawPanel()});panel.appendChild(cl)}
+ };
+ const togglePanel=()=>{
+  if(!panel.hidden){panel.hidden=true;return}
+  drawPanel();panel.hidden=false;
+  saveIn(loadIn().map(x=>Object.assign(x,{read:true})));paintBells();
+ };
+ const makeBell=()=>{
+  const b=document.createElement('button');b.type='button';b.className='iconbtn bell';b.setAttribute('aria-label','Уведомления');
+  b.style.width='44px';b.style.position='relative';
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b style="display:none"></b>';
+  b.addEventListener('click',e=>{e.stopPropagation();togglePanel()});
+  bells.push(b);return b;
+ };
+ $('openSettings').before(makeBell());
+ const ab=document.querySelector('.adm-btns');if(ab)ab.prepend(makeBell());
+ document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target))panel.hidden=true});
+ const push=(kind,title,text,uid)=>{
+  const a=loadIn();a.unshift({ts:now(),kind,title,text,uid:uid||'',read:false});saveIn(a);paintBells();
+  if(!panel.hidden)drawPanel();
+  notify(title,text,'Ответить',()=>reply(kind,uid));
+ };
+ setInterval(paintBells,3000);paintBells();
+
  let busy=false;
  const poll=async()=>{
   if(busy||document.hidden||!tgGlobal||!tgGlobal.adminChat)return;
@@ -2110,25 +2223,19 @@ if(SERVER){
     const key='monera_seen_ping',seen=store.get(key);
     const top=Math.max(0,...Object.values(cur.map).map(e=>e.ping||0));
     if(seen===null||seen===undefined){store.set(key,String(top));return}
-    const fresh=Object.entries(cur.map).filter(([id,e])=>id!=='admin'&&(e.ping||0)>Number(seen)).sort((a,b)=>b[1].ping-a[1].ping);
+    const fresh=Object.entries(cur.map).filter(([id,e])=>id!=='admin'&&(e.ping||0)>Number(seen)).sort((a,b)=>a[1].ping-b[1].ping);
     if(!fresh.length)return;
     store.set(key,String(top));
-    const [uid,e]=fresh[0];
-    notify('Сообщение от '+e.name,fresh.length>1?'и ещё от '+(fresh.length-1)+' чел. Текст в Telegram.':'Текст пришёл в Telegram.','Ответить',async()=>{
-     if(!document.body.classList.contains('admin'))await openAdmin();
-     const tab=document.querySelector('.adm-tabs');if(tab)tab.children[1].click();
-     if($('tgSendTo')){$('tgSendTo').value=uid;$('tgSendText').scrollIntoView({block:'center'});$('tgSendText').focus()}
-    });
+    regUpdate(m=>fresh.forEach(([id])=>{if(m[id])m[id].ptext=''}));
+    fresh.forEach(([uid,e])=>push('user','Сообщение от '+e.name,e.ptext||'(фото или файл)',uid));
    }else{
-    const key='monera_seen_in_'+me.id,e=cur.map[me.id];if(!e)return;
+    const key='monera_seen_in_'+me.id,nt=regNote;
+    if(!nt||(nt.target!=='all'&&nt.target!==me.id)||!cur.map[me.id])return;
     const seen=store.get(key);
-    if(seen===null||seen===undefined){store.set(key,String(e.inbox||0));return}
-    if((e.inbox||0)<=Number(seen))return;
-    store.set(key,String(e.inbox));
-    notify('Сообщение от администратора','Текст пришёл в Telegram.','Ответить',()=>{
-     $('openSettings').click();
-     setTimeout(()=>{const t=$('tgMsgText');if(t&&$('tgMsgBox').style.display!=='none'){t.scrollIntoView({block:'center'});t.focus()}},450);
-    });
+    if(seen===null||seen===undefined){store.set(key,String(nt.ts));return}
+    if(nt.ts<=Number(seen))return;
+    store.set(key,String(nt.ts));
+    push('admin','Сообщение от администратора',nt.text||'(фото или файл)');
    }
   }finally{busy=false}
  };

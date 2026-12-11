@@ -34,14 +34,6 @@
    "canPct": true
   },
   {
-   "id": "u75c4929d",
-   "h": "75c4929d582a5e59100bac7dd0a05eeee97bbb18d0d5339f8d06fde28766d9e9",
-   "first": "Artur",
-   "last": "Hovakanyan",
-   "pct": "6",
-   "canPct": true
-  },
-  {
    "id": "u9667c84f",
    "h": "9667c84f5bbcdcb43d980d9bcc7709e47282f61ff3e0b967b9b3486e5a02eb84",
    "first": "Artur",
@@ -71,6 +63,14 @@
    "first": "Testing",
    "last": "Testovich",
    "pct": "",
+   "canPct": true
+  },
+  {
+   "id": "umxj8mb7qqowd",
+   "h": "75c4929d582a5e59100bac7dd0a05eeee97bbb18d0d5339f8d06fde28766d9e9",
+   "first": "Artur",
+   "last": "Hovakanyan",
+   "pct": "6",
    "canPct": true
   }
  ]

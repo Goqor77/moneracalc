@@ -344,6 +344,7 @@ body.is-admin #toAdm{display:grid}
    <span class="lbl">Telegram</span>
    <p class="hintline" id="tgUserState"></p>
    <button class="ghost" id="tgConnect" type="button" style="margin-top:6px">Подключить Telegram</button>
+   <button class="ghost" id="tgCheck" type="button" style="display:none">Я нажал Start — проверить</button>
    <button class="out" id="tgDisconnect" type="button" style="display:none">Отключить Telegram</button>
   </div>
 
@@ -509,6 +510,7 @@ body.is-admin #toAdm{display:grid}
 <section class="card tgbar" id="tgBanner" hidden>
  <div><b>Заметки в Telegram</b><small id="tgBannerText"></small></div>
  <button id="tgBannerBtn" type="button">Подключиться к Telegram</button>
+ <button class="ghost" id="tgBannerCheck" type="button" style="display:none">Я нажал Start — проверить</button>
 </section>
 
 <section class="pill-wrap stats readout" aria-label="Текущие значения, только просмотр" title="Только просмотр. Значения меняются в полях ниже.">
@@ -1525,10 +1527,12 @@ function renderTgUser(){
  $('tgConnect').textContent=pend?'Открыть Telegram ещё раз':'Подключить Telegram';
  ban.hidden=!!chat;
  $('tgBannerBtn').textContent=pend?'Открыть Telegram ещё раз':'Подключиться к Telegram';
- $('tgBannerText').textContent=pend?'Нажмите Start в Telegram и вернитесь сюда. Подключение завершится само.':'Каждая сохранённая заметка будет приходить вам в чат с ботом.';
+ $('tgBannerText').textContent=pend?('Нажмите Start в Telegram и вернитесь на этот сайт: бот ответит сразу после возвращения.'+(tgStatus?' '+tgStatus:'')):'Каждая сохранённая заметка будет приходить вам в чат с ботом.';
+ $('tgBannerCheck').style.display=pend?'':'none';
+ $('tgCheck').style.display=pend?'':'none';
  const st=$('tgUserState');
  if(chat){st.textContent='Подключено. Новые заметки приходят вам в Telegram.';st.className='hintline ok'}
- else if(pend){st.textContent='Нажмите Start в Telegram и вернитесь сюда. Подключение завершится само.';st.className='hintline'}
+ else if(pend){st.textContent='Нажмите Start в Telegram и вернитесь на этот сайт: бот ответит сразу после возвращения.'+(tgStatus?' '+tgStatus:'');st.className='hintline'}
  else{st.textContent='Не подключено. Нажмите кнопку, откроется бот, там нажмите Start.';st.className='hintline'}
 }
 function tgOpenBot(){
@@ -1543,18 +1547,20 @@ function tgOpenBot(){
  const w=window.open(url,'_blank');
  if(!w)location.href=url;
 }
-let tgBusy=false;
-async function tgPoll(){
+let tgBusy=false,tgStatus='';
+async function tgPoll(manual){
  const pend=tgPending();
  if(!pend||!tgGlobal||tgBusy)return;
  tgBusy=true;
  try{
-  const u=await tgApi(tgGlobal.token,'getUpdates',{offset:'-50',limit:'50'});
-  if(!u.ok||!Array.isArray(u.result))return;
+  const q=()=>tgApi(tgGlobal.token,'getUpdates',{offset:'-50',limit:'50'});
+  let u=await q();
+  if(!u.ok&&/webhook|conflict/i.test(u.description||'')){await tgApi(tgGlobal.token,'deleteWebhook',{});u=await q()}
+  if(!u.ok||!Array.isArray(u.result)){tgStatus='Telegram вернул ошибку: '+(u.description||'нет ответа')+'.';renderTgUser();return}
   for(let i=u.result.length-1;i>=0;i--){
    const m=u.result[i].message;
    if(m&&typeof m.text==='string'&&m.text.trim()==='/start '+pend.code&&m.chat&&m.chat.type==='private'){
-    store.set(tgChatKey(),String(m.chat.id));store.del(TG_PEND);
+    store.set(tgChatKey(),String(m.chat.id));store.del(TG_PEND);tgStatus='';
     renderTgUser();
     const tgu=(m.from&&m.from.username)||'-';
     if(me.id==='admin')tgSetAdminChat(m.chat.id,tgu);else if(tgGlobal.adminChat)tgRegister(tgu).then(ok=>{if(ok)regDone[me.id]=1});
@@ -1563,13 +1569,18 @@ async function tgPoll(){
     return;
    }
   }
+  if(manual){tgStatus='Пока не вижу вашего Start. Откройте бота, нажмите Start (кнопка внизу чата) и вернитесь сюда.';renderTgUser()}
  }finally{tgBusy=false}
 }
-setInterval(()=>{if(!document.hidden&&me&&store.get(TG_PEND))tgPoll()},2500);
+setInterval(()=>{if(!document.hidden&&me&&store.get(TG_PEND))tgPoll()},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&store.get(TG_PEND))tgPoll()});
+window.addEventListener('focus',()=>{if(me&&store.get(TG_PEND))tgPoll()});
+window.addEventListener('pageshow',()=>{if(me&&store.get(TG_PEND))tgPoll()});
 $('tgConnect').addEventListener('click',tgOpenBot);
 $('tgBannerBtn').addEventListener('click',tgOpenBot);
-$('tgDisconnect').addEventListener('click',()=>{if(tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey()))tgUnregister();delete regDone[me.id];store.del(tgChatKey());store.del(TG_PEND);renderTgUser()});
+$('tgBannerCheck').addEventListener('click',()=>tgPoll(true));
+$('tgCheck').addEventListener('click',()=>tgPoll(true));
+$('tgDisconnect').addEventListener('click',()=>{if(tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey()))tgUnregister();delete regDone[me.id];store.del(tgChatKey());store.del(TG_PEND);tgStatus='';renderTgUser()});
 loadTgCfg().then(()=>renderTgUser());
 
 /* --- админ: токен для всех --- */

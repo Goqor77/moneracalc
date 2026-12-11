@@ -19,6 +19,7 @@ const HELP_ADMIN = 'ℹ️ Monera, администратор\n\n• Списо�
   const u = await tg('getUpdates', { offset: -100, limit: 100 });
   if (!u.ok) throw new Error(u.description);
   const fresh = u.result.filter(x => x.update_id > last && x.message && x.message.chat.type === 'private');
+  console.log('Новых сообщений: ' + fresh.length);
   if (!fresh.length) return;
 
   await tg('setMyCommands', { commands: [{ command: 'help', description: 'Как пользоваться' }, { command: 'off', description: 'Отключить Telegram' }] });
@@ -43,10 +44,12 @@ const HELP_ADMIN = 'ℹ️ Monera, администратор\n\n• Списо�
         }
         await send(chat, 'Telegram отключён. Подключить снова можно на сайте Monera.');
       }
-    } else if (i > 0 && chat !== boss && !text.startsWith('/')) {
-      await send(boss, '✉️ Через бота от: ' + lines[i].split('|')[2] + (m.from.username ? ' (@' + m.from.username + ')' : ''));
+    } else if (chat !== boss && !text.startsWith('/')) {
+      const name = i > 0 ? lines[i].split('|')[2] : [m.from.first_name, m.from.last_name].filter(Boolean).join(' ') + ' (нет в списке)';
+      await send(boss, '✉️ Через бота от: ' + name + (m.from.username ? ' (@' + m.from.username + ')' : ''));
       const c = await tg('copyMessage', { chat_id: boss, from_chat_id: chat, message_id: m.message_id });
-      if (c.ok) await send(chat, '✓ Доставлено администратору');
+      await send(chat, c.ok ? '✓ Доставлено администратору' : 'Не удалось доставить сообщение администратору.');
+      console.log(c.ok ? 'Переслано' : 'Ошибка пересылки: ' + c.description);
     }
     fs.writeFileSync('bot-state.json', JSON.stringify({ last: x.update_id }) + '\n');
   }

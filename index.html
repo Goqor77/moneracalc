@@ -311,6 +311,9 @@ body.is-admin #toAdm{display:grid}
 .adm .urow b{font-size:15px}
 .adm .urow button{padding:7px 13px;font-size:13px}
 #admTgUsers #tgUserList{max-height:34vh;overflow:auto}
+.tpls{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tpls button,.urow button.tgw{width:auto;margin:0;padding:7px 12px;border-radius:99px;font-size:13px}
+.urow .tgw{margin-left:auto;background:#229ed9;color:#fff;border:0}
 </style>
 </head>
 <body class="locked">
@@ -1841,6 +1844,59 @@ if(SERVER){
  const sid=store.get('monera_session'),u=sid&&USERS.find(x=>x.id===sid||x.h===sid);
  if(u)enter(u);else $('pw').focus();
 });
+/* значок Telegram, шаблоны, резервная копия */
+(()=>{
+ const make=(tag,props)=>Object.assign(document.createElement(tag),props);
+ const badges=()=>$('admList').querySelectorAll('.urow').forEach((row,i)=>{
+  const old=row.querySelector('.tgw');if(old)old.remove();
+  const u=admList[i];if(!u||!tgRegMap[u.id])return;
+  const b=make('button',{type:'button',className:'tgw',textContent:'✈ Написать'});
+  b.addEventListener('click',()=>{document.querySelector('.adm-tabs').children[1].click();$('tgSendTo').value=u.id;$('tgSendText').scrollIntoView({block:'center'});$('tgSendText').focus()});
+  row.insertBefore(b,row.lastElementChild);
+ });
+ const ra=renderAdmin,rt=renderTgReg;
+ renderAdmin=()=>{ra();badges()};
+ renderTgReg=()=>{rt();badges()};
+
+ const KEY='monera_tpl';
+ const load=()=>{try{const a=JSON.parse(store.get(KEY));if(Array.isArray(a))return a.filter(t=>typeof t==='string')}catch(e){}return ['Хороший курс, давайте за работу','Курс изменился, проверьте калькулятор']};
+ const box=make('div',{className:'tpls'});
+ const draw=()=>{
+  box.textContent='';
+  load().forEach((t,i)=>{
+   const use=make('button',{type:'button',className:'ghost',textContent:t.length>28?t.slice(0,27)+'…':t});
+   use.addEventListener('click',()=>{$('tgSendText').value=t});
+   const del=make('button',{type:'button',className:'ghost',textContent:'✕',title:'Удалить шаблон'});
+   del.addEventListener('click',()=>{if(!confirm('Удалить шаблон «'+t+'»?'))return;const a=load();a.splice(i,1);store.set(KEY,JSON.stringify(a));draw()});
+   box.append(use,del);
+  });
+ };
+ const add=make('button',{type:'button',className:'ghost',textContent:'Сохранить текст как шаблон'});
+ add.addEventListener('click',()=>{const t=$('tgSendText').value.trim(),a=load();if(!t){showToast('Сначала напишите текст');return}if(!a.includes(t)){a.push(t);store.set(KEY,JSON.stringify(a));draw()}showToast('Шаблон сохранён')});
+ $('tgSendText').before(box);$('tgSendBtn').after(add);draw();
+
+ const card=make('div',{className:'card adm-card only-static'});
+ card.innerHTML='<p class="cap">Резервная копия</p><p class="hint">Пользователи, банки и шаблоны в одном файле. Храните его у себя и никому не отправляйте.</p><button type="button">Скачать копию</button><label class="lbl">Восстановить из файла<input class="txt" type="file" accept=".json,application/json"></label>';
+ $('admTgCard').before(card);
+ card.querySelector('button').addEventListener('click',()=>{
+  const data={type:'monera-backup',date:new Date().toISOString(),users:admList,banks:{v:1,ru:BANKS_RU,am:BANKS_AM},templates:load()};
+  const a=make('a',{href:URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'})),download:'monera-backup-'+data.date.slice(0,10)+'.json'});
+  document.body.appendChild(a);a.click();a.remove();
+ });
+ const file=card.querySelector('input');
+ file.addEventListener('change',async()=>{
+  try{
+   const j=JSON.parse(await file.files[0].text()),users=normUsers(j.users),banks=normBanks(j.banks);
+   if(j.type!=='monera-backup'||!users||!users.length)throw 0;
+   if(!confirm('Заменить текущие данные копией? Пользователей в копии: '+users.length+'.'))return;
+   admList=users;saveUsers();
+   if(Array.isArray(j.templates)){store.set(KEY,JSON.stringify(j.templates));draw()}
+   if(banks)setTimeout(()=>{BANKS_RU=banks.ru;BANKS_AM=banks.am;saveBankLists('Восстановление банков из копии')},5000);
+   showToast('Копия восстановлена');
+  }catch(e){showToast('Это не файл копии Monera')}
+  finally{file.value=''}
+ });
+})();
 /* вкладки админки */
 (()=>{
  const cards=[...document.querySelectorAll('#adm .adm-card')];

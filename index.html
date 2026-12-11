@@ -118,8 +118,6 @@ body.srv .only-static{display:none}
 
 /* messages */
 .hbtns{display:flex;align-items:center;gap:8px}
-#openMsgs{display:none;position:relative}
-body.srv #openMsgs{display:grid}
 .nbadge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--gold);color:#1a1405;font:800 12px/20px Inter,system-ui,sans-serif;text-align:center;border:2px solid #0c0c0c}
 .nbadge[hidden]{display:none}
 .nbadge.inl{position:static;display:inline-block;margin-left:8px;vertical-align:middle;border-color:transparent}
@@ -282,6 +280,17 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .bopts{display:grid;gap:8px;margin-top:10px;max-height:52vh;max-height:52dvh;overflow:auto;-webkit-overflow-scrolling:touch}
 .bopts .opt{margin:0}
 .bopts .opt.clear{color:var(--muted)}
+#toAdm{display:none}
+body.is-admin #toAdm{display:grid}
+.adm-btns{display:flex;align-items:center;gap:8px}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin-bottom:6px;border-radius:16px;border:1px solid var(--line);background:#161615}
+.brow span{flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:break-word;word-break:normal}
+.bbtns{display:flex;gap:6px;flex:none}
+.brow button{width:auto;margin:0;flex:none;padding:7px 11px;border-radius:99px;font-size:12.5px}
+.brow button.arm{background:var(--red-bg);border-color:var(--red-line);color:var(--red)}
+.addrow{display:flex;gap:8px;margin:8px 0 6px}
+.addrow .txt{flex:1;min-width:0}
+.addrow button{width:auto;margin:0;flex:none;padding:0 18px;border-radius:99px}
 </style>
 </head>
 <body class="locked">
@@ -345,28 +354,37 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  <div class="adm-in">
   <header class="pill-wrap">
    <h1 class="logo"><span class="m">Monera</span><span class="c">Админка</span></h1>
-   <button class="adm-exit" id="admExit" type="button">Выйти</button>
+   <div class="adm-btns"><button class="adm-exit" id="admCalc" type="button">Калькулятор</button><button class="adm-exit" id="admExit" type="button">Выйти</button></div>
   </header>
   <p class="adm-note only-srv">Режим сервера: любые изменения сразу сохраняются на сервере и действуют у всех устройств.</p>
   <p class="adm-note only-static">Изменения сохраняются на этом устройстве сразу. Чтобы их увидели остальные, скопируйте users.json ниже и вставьте в файл users.json в репозитории рядом со страницей.</p>
-  <div class="card adm-card only-srv" id="admMsgCard">
-   <p class="cap">Сообщения<span class="nbadge inl" id="admMsgBadge" hidden>0</span></p>
-   <label class="lbl" for="admTo">Кому</label>
-   <select class="txt" id="admTo"><option value="all">Все пользователи</option></select>
-   <label class="lbl" for="admText">Сообщение</label>
-   <textarea class="txt" id="admText" rows="3" maxlength="1000" placeholder="Текст сообщения…"></textarea>
-   <button id="admSend" type="button">Отправить</button>
-   <p class="hint" id="admSendMsg" style="margin-top:8px"></p>
-   <p class="lbl">Переписка · хранится 7 дней</p>
-   <div id="admChat"></div>
-   <p class="lbl">Уведомления для админа</p>
-   <p class="hint" id="admPushState"></p>
-   <button class="ghost" id="admPushBtn" type="button">Включить уведомления на этом устройстве</button>
-  </div>
   <div class="card adm-card">
    <p class="cap">Пользователи</p>
    <div id="admList"></div>
    <button id="admAdd" type="button">Добавить пользователя</button>
+  </div>
+  <div class="card adm-card" id="admBanksCard">
+   <p class="cap">Банки</p>
+   <p class="hint" id="bankState">Список для выбора в калькуляторе. Правки сразу действуют на этом устройстве.</p>
+   <p class="lbl">Российские банки</p>
+   <div id="admBanksRu"></div>
+   <div class="addrow"><input class="txt" id="addRu" type="text" maxlength="60" placeholder="Новый банк" autocomplete="off"><button id="addRuBtn" type="button">Добавить</button></div>
+   <p class="lbl">Армянские банки</p>
+   <div id="admBanksAm"></div>
+   <div class="addrow"><input class="txt" id="addAm" type="text" maxlength="60" placeholder="Новый банк" autocomplete="off"><button id="addAmBtn" type="button">Добавить</button></div>
+   <button class="ghost only-static" id="admBanksCopy" type="button">Скопировать banks.json</button>
+   <button class="out" id="admBanksReset" type="button">Вернуть стандартные списки</button>
+  </div>
+  <div class="card adm-card" id="admTgCard">
+   <p class="cap">Telegram</p>
+   <p class="hint" id="tgState">Не подключено.</p>
+   <label class="lbl" for="tgToken">Токен бота (из @BotFather)</label>
+   <input class="txt" id="tgToken" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123456789:AA…">
+   <label class="lbl" for="tgChat">Chat ID (необязательно)</label>
+   <input class="txt" id="tgChat" type="text" inputmode="numeric" autocomplete="off" placeholder="Найдётся сам, если нажали Start у бота">
+   <button id="tgSave" type="button">Сохранить и отправить тест</button>
+   <button class="out" id="tgOff" type="button">Отключить и стереть токен</button>
+   <p class="hint" style="margin-top:10px">Токен хранится только в этом браузере и не попадает в GitHub. Заметки приходят с того устройства, где подключён Telegram.</p>
   </div>
   <div class="card adm-card only-srv">
    <p class="cap">Перенос старого списка</p>
@@ -401,18 +419,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<section class="sheet" id="msgSheet" role="dialog" aria-modal="true" aria-labelledby="msgTitle">
- <div class="card sheet-card">
-  <div class="sheet-head"><h2 id="msgTitle">Сообщения</h2><button class="iconbtn" id="closeMsgs" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="who" style="margin:0 0 8px;color:var(--muted);font-size:13px">Сообщения хранятся 7 дней.</p>
-  <div class="chat" id="chat" aria-live="polite"></div>
-  <div class="composer">
-   <textarea class="txt" id="msgText" rows="2" maxlength="1000" placeholder="Написать админу…"></textarea>
-   <p class="err" id="msgErr" role="alert" style="margin:0"></p>
-   <button id="msgSend" type="button">Отправить админу</button>
-  </div>
- </div>
-</section>
+
 
 <section class="sheet" id="admEdit" role="dialog" aria-modal="true" aria-labelledby="editTitle" style="z-index:70">
  <div class="card sheet-card">
@@ -458,7 +465,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <header class="pill-wrap">
  <h1 class="logo"><span class="m">Monera</span><span class="c">Калькулятор</span></h1>
   <div class="hbtns">
-  <button class="iconbtn" id="openMsgs" type="button" aria-label="Сообщения" style="width:44px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg><span class="nbadge" id="msgBadge" hidden>0</span></button>
+  <button class="iconbtn" id="toAdm" type="button" style="width:auto;padding:0 14px;border-radius:99px;font-size:13px;font-weight:700">Админка</button>
+  
   <button class="iconbtn" id="openSettings" type="button" aria-label="Настройки" style="width:44px">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.63.82 1.04 1.5 1.03H21a2 2 0 1 1 0 4h-.09c-.68 0-1.3.4-1.51 1.03z"/></svg>
  </button>
@@ -649,7 +657,6 @@ function enter(user){
  applyRateLock();
  document.body.classList.remove('locked');
  renderGreeting();renderSettings();render();startRate();
- if(SERVER){startMsgs();if('Notification' in window&&Notification.permission==='granted')enablePush(userToken(),()=>{})}
 }
 const LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const rateLocked=()=>!!me&&me.canPct===false;
@@ -725,7 +732,7 @@ $('openSettings').addEventListener('click',openSheet);
 $('closeSheet').addEventListener('click',closeSheet);
 $('doneSettings').addEventListener('click',closeSheet);
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheet.classList.contains('open'))closeSheet();else if(msgSheet.classList.contains('open'))closeMsgs()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheet.classList.contains('open'))closeSheet();}});
 $('nick').addEventListener('input',()=>{
  const p=myPref();p.nick=$('nick').value.trim().slice(0,24);
  if(!p.nick&&p.mode==='nick')p.mode='first';
@@ -738,10 +745,12 @@ document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
  p.mode=m;savePrefs();renderSettings();renderGreeting();
 }));
 function doLogout(){
+ const wasAdm=!!(me&&me.id==='admin');
  const tk=userToken();
  if(SERVER&&tk)unsubscribeServer(tk);
- clearInterval(msgTimer);msgData=[];msgUnread=0;updateBadge();
- store.del('monera_session');store.del('monera_token');me=null;sheet.classList.remove('open');msgSheet.classList.remove('open');
+ store.del('monera_session');store.del('monera_token');me=null;
+ if(wasAdm){document.body.classList.remove('is-admin');admToken=null;admList=[];closeHist&&closeHist()}
+ sheet.classList.remove('open');
  document.body.classList.add('locked');$('pw').focus();
 }
 $('logout').addEventListener('click',doLogout);
@@ -755,10 +764,9 @@ async function openAdmin(){
   if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера.';admToken=null;return}
   admList=r.data.users.map(u=>({...u}));
  }else admList=USERS.map(u=>({...u}));
- document.body.classList.add('admin');renderAdmin();renderGh();$('adm').scrollTop=0;
- if(SERVER){fillAdmTo();refreshAdmMsgs(true);refreshPushState($('admPushState'),'hint');clearInterval(admMsgTimer);admMsgTimer=setInterval(()=>{if(!document.hidden)refreshAdmMsgs(false)},20000)}
+ document.body.classList.add('admin');renderAdmin();renderGh();renderAdmBanks();renderTg();$('adm').scrollTop=0;
 }
-function closeAdmin(){clearInterval(admMsgTimer);document.body.classList.remove('admin');admList=[];admToken=null;closeEdit();$('pw').focus()}
+function closeAdmin(){document.body.classList.remove('admin','is-admin');admList=[];admToken=null;closeEdit();if(me&&me.id==='admin')doLogout();$('pw').focus()}
 function saveUsers(){
  USERS=admList.map(u=>({...u}));
  store.set('monera_users_local',JSON.stringify({v:1,users:USERS}));
@@ -766,7 +774,6 @@ function saveUsers(){
  ghPush('Обновление списка пользователей');
 }
 function renderAdmin(){
- if(SERVER&&typeof fillAdmTo==='function')fillAdmTo();
  const box=$('admList');box.textContent='';
  if(!admList.length){const p=document.createElement('p');p.className='hint';p.textContent='Пользователей нет. Добавьте первого.';box.appendChild(p)}
  admList.forEach(u=>{
@@ -883,26 +890,38 @@ function ghError(status){
 async function ghRequest(url,opts){
  try{return await fetch(url,opts)}catch(e){return {ok:false,status:0,json:async()=>null}}
 }
-async function ghDoPush(msg){
- const c=loadGh();
- if(!c||!c.token)return;
- setGhState('Сохраняю в GitHub…');
- const base='https://api.github.com/repos/'+c.repo+'/contents/'+c.path.split('/').map(encodeURIComponent).join('/');
+async function ghPutFile(c,path,obj,msg,say){
+ const base='https://api.github.com/repos/'+c.repo+'/contents/'+path.split('/').map(encodeURIComponent).join('/');
  const hdr={authorization:'Bearer '+c.token,accept:'application/vnd.github+json','x-github-api-version':'2022-11-28'};
- const content=b64utf8(JSON.stringify({v:1,users:USERS},null,1));
+ const content=b64utf8(JSON.stringify(obj,null,1));
  for(let attempt=0;attempt<2;attempt++){
   const g=await ghRequest(base+'?ref='+encodeURIComponent(c.branch)+'&t='+Date.now(),{headers:hdr,cache:'no-store'});
   let sha;
   if(g.ok){try{sha=(await g.json()).sha}catch(e){}}
-  else if(g.status!==404){setGhState(ghError(g.status),'bad');return}
+  else if(g.status!==404){say(ghError(g.status),'bad');return}
   const body={message:msg,content,branch:c.branch};
   if(sha)body.sha=sha;
   const p=await ghRequest(base,{method:'PUT',headers:{...hdr,'content-type':'application/json'},body:JSON.stringify(body)});
-  if(p.ok){setGhState('Сохранено в GitHub · '+hhmm(new Date())+'. Остальные увидят изменения примерно через минуту.','ok');return}
+  if(p.ok){say('Сохранено в GitHub · '+hhmm(new Date())+'. Остальные увидят изменения примерно через минуту.','ok');return}
   if((p.status===409||p.status===422)&&attempt===0)continue;
-  setGhState(ghError(p.status),'bad');return;
+  say(ghError(p.status),'bad');return;
  }
- setGhState('Не удалось сохранить: файл изменили параллельно. Нажмите «Сохранить и проверить» ещё раз.','bad');
+ say('Не удалось сохранить: файл изменили параллельно. Попробуйте ещё раз.','bad');
+}
+async function ghDoPush(msg){
+ const c=loadGh();
+ if(!c||!c.token)return;
+ setGhState('Сохраняю в GitHub…');
+ await ghPutFile(c,c.path,{v:1,users:USERS},msg,setGhState);
+}
+const bankFilePath=c=>{const i=c.path.lastIndexOf('/');return (i>=0?c.path.slice(0,i+1):'')+'banks.json'};
+function ghPushBanks(msg){
+ ghChain=ghChain.then(async()=>{
+  const c=loadGh();if(!c||!c.token)return;
+  setBankState('Сохраняю в GitHub…');
+  await ghPutFile(c,bankFilePath(c),{v:1,ru:BANKS_RU,am:BANKS_AM},msg,setBankState);
+ }).catch(()=>{});
+ return ghChain;
 }
 let ghChain=Promise.resolve();
 function ghPush(msg){ghChain=ghChain.then(()=>ghDoPush(msg)).catch(()=>{});return ghChain}
@@ -997,11 +1016,6 @@ $('pushBtn').addEventListener('click',async()=>{
  await enablePush(userToken(),(t,c)=>{$('pushState').textContent=t;$('pushState').className='hintline '+(c||'')});
  b.disabled=false;
 });
-$('admPushBtn').addEventListener('click',async()=>{
- const b=$('admPushBtn');b.disabled=true;
- await enablePush(admToken,(t,c)=>{$('admPushState').textContent=t;$('admPushState').className='hint '+(c||'')});
- b.disabled=false;
-});
 async function unsubscribeServer(token){
  try{
   const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();
@@ -1015,125 +1029,7 @@ function showToast(text){
  const t=$('toast');t.textContent=text;t.classList.add('show');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),5000);
 }
-$('toast').addEventListener('click',()=>{$('toast').classList.remove('show');if(me)openMsgs()});
-
-/* --- сообщения пользователя --- */
-let msgData=[],msgUnread=0,msgFrom=0,msgTimer=null;
-const msgSheet=$('msgSheet');
-function updateBadge(){const b=$('msgBadge');b.hidden=msgUnread<=0;b.textContent=msgUnread>99?'99+':String(msgUnread)}
-function renderChat(){
- const box=$('chat');box.textContent='';
- if(!msgData.length){const p=document.createElement('p');p.className='empty';p.textContent='Сообщений пока нет.';box.appendChild(p);return}
- msgData.forEach(m=>{
-  const d=document.createElement('div');d.className='bub '+m.dir+(m.dir==='in'&&m.ts>msgFrom?' new':'');
-  d.appendChild(document.createTextNode(m.text));
-  const sm=document.createElement('small');
-  sm.textContent=(m.dir==='in'?(m.all?'Админ, всем':'Админ'):'Вы')+' · '+fmtWhen(m.ts);
-  d.appendChild(sm);box.appendChild(d);
- });
- box.scrollTop=box.scrollHeight;
-}
-async function pollMsgs(opts={}){
- const tk=userToken();
- if(!SERVER||!me||!tk)return;
- const r=await api('/messages',{token:tk});
- if(r.status===401){doLogout();return}
- if(!r.ok||!r.data)return;
- const prev=msgUnread;
- msgData=r.data.messages;msgUnread=r.data.unread;
- if(opts.open)msgFrom=r.data.seen||0;
- updateBadge();
- if(msgSheet.classList.contains('open')){renderChat();if(msgUnread>0)markSeen()}
- else if(msgUnread>prev&&!opts.silent)showToast('Новое сообщение от админа');
-}
-async function markSeen(){
- const r=await api('/messages/seen',{method:'POST',token:userToken()});
- if(r.ok&&r.data){msgUnread=0;updateBadge()}
-}
-async function openMsgs(){
- $('msgErr').textContent='';
- msgSheet.classList.add('open');
- await pollMsgs({open:true,silent:true});
- $('chat').scrollTop=$('chat').scrollHeight;
-}
-function closeMsgs(){msgSheet.classList.remove('open')}
-$('openMsgs').addEventListener('click',openMsgs);
-$('closeMsgs').addEventListener('click',closeMsgs);
-msgSheet.addEventListener('click',e=>{if(e.target===msgSheet)closeMsgs()});
-$('msgSend').addEventListener('click',async()=>{
- const text=$('msgText').value.trim(),err=$('msgErr');
- if(!text){err.textContent='Напишите сообщение.';return}
- const b=$('msgSend');b.disabled=true;err.textContent='';
- const r=await api('/messages',{method:'POST',token:userToken(),body:{text}});
- b.disabled=false;
- if(r.status===429){err.textContent='Подождите пару секунд перед следующим сообщением.';return}
- if(r.status===401){err.textContent='Сессия истекла. Войдите заново.';return}
- if(r.status===0){err.textContent='Нет связи с сервером. Сообщение не отправлено.';return}
- if(!r.ok||!r.data){err.textContent='Не удалось отправить. Попробуйте ещё раз.';return}
- $('msgText').value='';msgData=r.data.messages;renderChat();
-});
-function startMsgs(){
- pollMsgs({silent:true});
- clearInterval(msgTimer);msgTimer=setInterval(()=>{if(!document.hidden)pollMsgs()},30000);
- if(new URLSearchParams(location.search).get('m')==='1'){history.replaceState(null,'',location.pathname);openMsgs()}
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SERVER&&me)pollMsgs()});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='open-messages'&&me)openMsgs()});
-
-/* --- админ: сообщения --- */
-let admMsgs=[],admMsgFrom=0,admMsgTimer=null;
-function fillAdmTo(){
- const sel=$('admTo'),cur=sel.value||'all';sel.textContent='';
- const o=document.createElement('option');o.value='all';o.textContent='Все пользователи';sel.appendChild(o);
- admList.forEach(u=>{const x=document.createElement('option');x.value=u.id;x.textContent=u.first+' '+u.last;sel.appendChild(x)});
- sel.value=[...sel.options].some(x=>x.value===cur)?cur:'all';
-}
-function renderAdmChat(){
- const box=$('admChat');box.textContent='';
- const list=admMsgs.slice().reverse();
- if(!list.length){const p=document.createElement('p');p.className='empty';p.textContent='Сообщений пока нет.';box.appendChild(p);return}
- list.forEach(m=>{
-  const d=document.createElement('div');d.className='amsg'+(m.dir==='in'&&m.ts>admMsgFrom?' new':'');
-  const meta=document.createElement('div');meta.className='meta';
-  const who=document.createElement('span');
-  const b=document.createElement('b');b.textContent=m.fromName;
-  who.appendChild(b);who.appendChild(document.createTextNode(' → '+m.toName));
-  const when=document.createElement('span');when.textContent=fmtWhen(m.ts);
-  meta.appendChild(who);meta.appendChild(when);
-  const p=document.createElement('p');p.textContent=m.text;
-  const del=document.createElement('button');del.type='button';del.textContent='Удалить';
-  del.addEventListener('click',async()=>{
-   const r=await api('/admin/messages/'+encodeURIComponent(m.id),{method:'DELETE',token:admToken});
-   if(r.ok&&r.data){admMsgs=r.data.messages;renderAdmChat()}
-  });
-  d.appendChild(meta);d.appendChild(p);d.appendChild(del);box.appendChild(d);
- });
-}
-async function refreshAdmMsgs(first){
- if(!admToken)return;
- const r=await api('/admin/messages',{token:admToken});
- if(!r.ok||!r.data)return;
- admMsgs=r.data.messages;
- if(first)admMsgFrom=r.data.seen||0;
- renderAdmChat();
- const unread=r.data.unread;
- $('admMsgBadge').hidden=unread<=0;$('admMsgBadge').textContent=String(unread);
- if(unread>0){
-  const s=await api('/admin/messages/seen',{method:'POST',token:admToken});
-  if(s.ok){$('admMsgBadge').hidden=true}
- }
-}
-$('admSend').addEventListener('click',async()=>{
- const text=$('admText').value.trim(),to=$('admTo').value,msg=$('admSendMsg');
- if(!text){msg.textContent='Напишите сообщение.';msg.className='hint bad';return}
- const b=$('admSend');b.disabled=true;
- const r=await api('/admin/messages',{method:'POST',token:admToken,body:{to,text}});
- b.disabled=false;
- if(r.status===401){msg.textContent='Сессия админа истекла. Выйдите и войдите снова.';msg.className='hint bad';return}
- if(!r.ok||!r.data){msg.textContent=r.status===0?'Нет связи с сервером.':'Не удалось отправить.';msg.className='hint bad';return}
- $('admText').value='';admMsgs=r.data.messages;renderAdmChat();
- msg.textContent='Отправлено. Уведомление ушло на устройств: '+r.data.delivered+'.';msg.className='hint ok';
-});
+$('toast').addEventListener('click',()=>$('toast').classList.remove('show'));
 
 setInterval(renderGreeting,60000);
 
@@ -1236,8 +1132,125 @@ $('copy').addEventListener('click',async()=>{
 });
 
 /* ---------- банки (необязательно) ---------- */
-const BANKS_AM=['Acba Bank','Альфа Банк (Беларусь) (ARM)','AmeriaBank','Amio','AraratBank','Ardshinbank','Armeconombank','ArmSwissBank','Artsakhbank','Беларусбанк (ARM)','Белгазпромбанк (ARM)','Белорусский банк (ARM)','Byblos Bank Armenia','Converse Bank','EasyWallet','Evocabank','Fast Bank','Fast Shift','ID Bank','Inecobank','Mellat Bank','Mobidram','Monet','Tellcell Wallet','Unibank','ВТБ Банк'];
-const BANKS_RU=['Сбербанк','Т-Банк','Альфа-Банк','ВТБ','Газпромбанк','Райффайзен','Совкомбанк','Россельхозбанк','Банк Открытие','Промсвязьбанк','МТС Банк'];
+const DEF_BANKS_AM=['Acba Bank','Альфа Банк (Беларусь) (ARM)','AmeriaBank','Amio','AraratBank','Ardshinbank','Armeconombank','ArmSwissBank','Artsakhbank','Беларусбанк (ARM)','Белгазпромбанк (ARM)','Белорусский банк (ARM)','Byblos Bank Armenia','Converse Bank','EasyWallet','Evocabank','Fast Bank','Fast Shift','ID Bank','Inecobank','Mellat Bank','Mobidram','Monet','Tellcell Wallet','Unibank','ВТБ Банк'];
+const DEF_BANKS_RU=['Сбербанк','Т-Банк','Альфа-Банк','ВТБ','Газпромбанк','Райффайзен','Совкомбанк','Россельхозбанк','Банк Открытие','Промсвязьбанк','МТС Банк'];
+let BANKS_AM=DEF_BANKS_AM.slice(),BANKS_RU=DEF_BANKS_RU.slice();
+const normBanks=j=>{
+ if(!j||!Array.isArray(j.ru)||!Array.isArray(j.am))return null;
+ const c=a=>[...new Set(a.map(x=>String(x).trim().slice(0,60)).filter(Boolean))];
+ return {ru:c(j.ru),am:c(j.am)};
+};
+async function loadBanks(){
+ try{const l=normBanks(JSON.parse(store.get('monera_banklist_local')||'null'));if(l){BANKS_RU=l.ru;BANKS_AM=l.am;return}}catch(e){}
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),4000);
+ try{
+  const r=await fetch('banks.json?t='+Date.now(),{signal:ac.signal,cache:'no-store'});
+  if(r.ok){const n=normBanks(await r.json());if(n){BANKS_RU=n.ru;BANKS_AM=n.am}}
+ }catch(e){}finally{clearTimeout(t)}
+}
+loadBanks();
+
+/* ---------- админка: банки ---------- */
+let armedBank=null,armTimer=null,banksResetArmed=false;
+const bankArr=k=>k==='ru'?BANKS_RU:BANKS_AM;
+function setBankState(text,cls){const e=$('bankState');if(!e)return;e.textContent=text;e.className='hint '+(cls||'')}
+let editBank=null;
+const mkBtn=(t,c)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(c)b.className=c;return b};
+function renderAdmBanks(){
+ let focusEl=null;
+ [['ru','admBanksRu'],['am','admBanksAm']].forEach(([k,id])=>{
+  const box=$(id);box.textContent='';
+  const arr=bankArr(k);
+  if(!arr.length){const p=document.createElement('p');p.className='hint';p.textContent='Список пуст. Добавьте банк ниже.';box.appendChild(p)}
+  arr.forEach(name=>{
+   const key=k+'|'+name,row=document.createElement('div');row.className='brow';
+   if(editBank===key){
+    const inp=document.createElement('input');inp.className='txt';inp.type='text';inp.maxLength=60;inp.value=name;inp.autocomplete='off';
+    inp.style.cssText='flex:1;min-width:0;padding:8px 12px;font-size:16px;border-radius:14px';
+    const ok=mkBtn('Сохранить'),no=mkBtn('Отмена','out');
+    const cancel=()=>{editBank=null;renderAdmBanks()};
+    const commit=()=>{
+     const v=inp.value.trim().slice(0,60);
+     if(!v){setBankState('Название не может быть пустым.','bad');return}
+     if(v!==name&&arr.some(x=>x!==name&&x.toLowerCase()===v.toLowerCase())){setBankState('Такой банк уже есть в списке.','bad');return}
+     editBank=null;
+     if(v===name){renderAdmBanks();return}
+     arr[arr.indexOf(name)]=v;
+     saveBankLists('Переименован банк: '+name+' → '+v);
+    };
+    ok.addEventListener('click',commit);no.addEventListener('click',cancel);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')commit();else if(e.key==='Escape')cancel()});
+    row.append(inp,ok,no);box.appendChild(row);focusEl=inp;
+    return;
+   }
+   const sp=document.createElement('span');sp.textContent=name;
+   const grp=document.createElement('div');grp.className='bbtns';
+   const ed=mkBtn('Изменить','ghost');
+   ed.addEventListener('click',()=>{editBank=key;armedBank=null;clearTimeout(armTimer);renderAdmBanks()});
+   const armed=armedBank===key;
+   const del=mkBtn(armed?'Точно?':'Удалить','out'+(armed?' arm':''));
+   del.addEventListener('click',()=>{
+    if(!armed){armedBank=key;clearTimeout(armTimer);armTimer=setTimeout(()=>{armedBank=null;renderAdmBanks()},3000);renderAdmBanks();return}
+    clearTimeout(armTimer);armedBank=null;
+    const a=bankArr(k),ix=a.indexOf(name);if(ix>=0)a.splice(ix,1);
+    saveBankLists('Удалён банк: '+name);
+   });
+   grp.append(ed,del);row.append(sp,grp);box.appendChild(row);
+  });
+ });
+ $('admBanksReset').textContent=banksResetArmed?'Точно вернуть? Нажмите ещё раз':'Вернуть стандартные списки';
+ if(focusEl){focusEl.focus();focusEl.select()}
+}
+function saveBankLists(msg){
+ store.set('monera_banklist_local',JSON.stringify({v:1,ru:BANKS_RU,am:BANKS_AM}));
+ banksResetArmed=false;
+ renderAdmBanks();
+ const c=loadGh();
+ if(c&&c.token)ghPushBanks(msg);
+ else setBankState('Сохранено на этом устройстве. Чтобы увидели остальные, подключите GitHub ниже или скопируйте banks.json в репозиторий.','ok');
+}
+function addBank(k){
+ const inp=$(k==='ru'?'addRu':'addAm'),v=inp.value.trim().slice(0,60);
+ if(!v)return;
+ const a=bankArr(k);
+ if(a.some(x=>x.toLowerCase()===v.toLowerCase())){setBankState('Такой банк уже есть в списке.','bad');return}
+ a.push(v);inp.value='';
+ saveBankLists('Добавлен банк: '+v);
+}
+$('addRuBtn').addEventListener('click',()=>addBank('ru'));
+$('addAmBtn').addEventListener('click',()=>addBank('am'));
+$('addRu').addEventListener('keydown',e=>{if(e.key==='Enter')addBank('ru')});
+$('addAm').addEventListener('keydown',e=>{if(e.key==='Enter')addBank('am')});
+$('admBanksReset').addEventListener('click',()=>{
+ if(!banksResetArmed){banksResetArmed=true;renderAdmBanks();return}
+ BANKS_RU=DEF_BANKS_RU.slice();BANKS_AM=DEF_BANKS_AM.slice();
+ saveBankLists('Стандартные списки банков');
+});
+$('admBanksCopy').addEventListener('click',async()=>{
+ const b=$('admBanksCopy');
+ try{await copyText(JSON.stringify({v:1,ru:BANKS_RU,am:BANKS_AM},null,1));b.textContent='Скопировано ✓'}catch(e){b.textContent='Не удалось скопировать'}
+ setTimeout(()=>b.textContent='Скопировать banks.json',2200);
+});
+
+/* ---------- админ тоже пользуется калькулятором ---------- */
+const ADMIN_USER={id:'admin',h:ADMIN_H,first:'Админ',last:'Админ',pct:'',canPct:true};
+function adminCalc(){
+ document.body.classList.remove('admin');
+ document.body.classList.add('is-admin');
+ if(!me||me.id!=='admin'){
+  me=ADMIN_USER;loadPrefs();applyRateLock();
+  document.body.classList.remove('locked');
+  renderGreeting();renderSettings();render();startRate();
+ }
+ window.scrollTo(0,0);
+}
+function backToAdmin(){
+ document.body.classList.add('admin');
+ renderAdmin();renderAdmBanks();$('adm').scrollTop=0;
+}
+$('admCalc').addEventListener('click',adminCalc);
+$('toAdm').addEventListener('click',backToAdmin);
+
 const bankSheet=$('bankSheet');
 let bankCb=null,bankList=[],bankCur='';
 function renderBankList(){
@@ -1311,7 +1324,7 @@ function renderHist(){
   const saveBanks=()=>{
    it.from=fi.value.trim();it.to=ti.value.trim();
    const all=histLoad(),x=all.find(y=>y.id===it.id);
-   if(x){x.from=it.from;x.to=it.to;histSave(all)}
+   if(x){x.from=it.from;x.to=it.to;histSave(all);tgSync(x)}
    paint();
   };
   fi.addEventListener('input',saveBanks);ti.addEventListener('input',saveBanks);
@@ -1343,17 +1356,78 @@ function histAuto(){
  const sig=histSigOf(r),from=$('bankFrom').value.trim(),to=$('bankTo').value.trim();
  const a=histLoad();
  if(a.length&&a[0].sig===sig){
-  if((a[0].from||'')!==from||(a[0].to||'')!==to){a[0].from=from;a[0].to=to;histSave(a);if(histSheet.classList.contains('open'))renderHist()}
+  if((a[0].from||'')!==from||(a[0].to||'')!==to){a[0].from=from;a[0].to=to;histSave(a);tgSync(a[0]);if(histSheet.classList.contains('open'))renderHist()}
   return;
  }
  const ts=Date.now();
- a.unshift({id:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,sig,from,to,title:histTitle(r),profit:r.profit,pct:r.pct,text:report(r)});
- histSave(a);
+ const entry={id:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,sig,from,to,who:me.id==='admin'?'Админ':me.first+' '+me.last,title:histTitle(r),profit:r.profit,pct:r.pct,text:report(r)};
+ a.unshift(entry);
+ histSave(a);tgNotify(entry);
  if(histSheet.classList.contains('open'))renderHist();
 }
 ['platform','rub','bank','fact','usd','rate','bankFrom','bankTo'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(histTimer);histTimer=setTimeout(histAuto,4000)}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&histTimer)histAuto()});
 window.addEventListener('pagehide',()=>{if(histTimer)histAuto()});
+/* ---------- Telegram: каждая новая заметка уходит в чат ---------- */
+const TG_KEY='monera_tg';
+const tgLoad=()=>{try{const c=JSON.parse(store.get(TG_KEY)||'null');return c&&c.token&&c.chat?c:null}catch(e){return null}};
+async function tgApi(token,method,params){
+ try{
+  const r=await fetch('https://api.telegram.org/bot'+token+'/'+method,{method:'POST',body:new URLSearchParams(params)});
+  const j=await r.json();
+  return j&&typeof j==='object'?j:{ok:false,description:'Пустой ответ'};
+ }catch(e){return {ok:false,description:'Нет связи с Telegram'}}
+}
+function tgText(it){
+ return histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+'\n\n'+it.text;
+}
+async function tgNotify(it){
+ const c=tgLoad();if(!c)return;
+ const r=await tgApi(c.token,'sendMessage',{chat_id:c.chat,text:tgText(it).slice(0,4000)});
+ if(!r.ok){showToast('Telegram: заметка не отправлена');return}
+ const all=histLoad(),x=all.find(y=>y.id===it.id);
+ if(x){x.tg=r.result.message_id;histSave(all)}
+ it.tg=r.result.message_id;
+}
+function tgSync(it){
+ const c=tgLoad();
+ if(!c||!it||!it.tg)return;
+ tgApi(c.token,'editMessageText',{chat_id:c.chat,message_id:String(it.tg),text:tgText(it).slice(0,4000)});
+}
+function setTgState(t,cls){const e=$('tgState');if(e){e.textContent=t;e.className='hint '+(cls||'')}}
+function renderTg(){
+ const c=tgLoad();
+ $('tgToken').value='';
+ $('tgToken').placeholder=c?'Токен сохранён. Введите новый, чтобы заменить':'123456789:AA…';
+ $('tgChat').value=c?c.chat:'';
+ $('tgOff').style.display=c?'':'none';
+ setTgState(c?'Подключено. Каждая новая заметка приходит в Telegram.':'Не подключено.',c?'ok':'');
+}
+$('tgSave').addEventListener('click',async()=>{
+ const old=tgLoad(),token=$('tgToken').value.trim()||(old&&old.token)||'';
+ let chat=$('tgChat').value.trim();
+ if(!/^\d{5,}:[\w-]{20,}$/.test(token)){setTgState('Токен выглядит неверно. Он такой: 123456789:AAH… (выдаёт @BotFather).','bad');return}
+ const btn=$('tgSave');btn.disabled=true;setTgState('Проверяю…');
+ try{
+  const who=await tgApi(token,'getMe',{});
+  if(!who.ok){setTgState('Telegram не принял токен: '+(who.description||'ошибка')+'.','bad');return}
+  if(!chat){
+   const u=await tgApi(token,'getUpdates',{limit:'30'});
+   const list=(u.ok&&u.result)||[];
+   for(let i=list.length-1;i>=0&&!chat;i--){
+    const m=list[i].message||list[i].edited_message||list[i].channel_post||list[i].my_chat_member;
+    if(m&&m.chat&&m.chat.id)chat=String(m.chat.id);
+   }
+   if(!chat){setTgState('Откройте бота @'+who.result.username+' в Telegram, нажмите Start и повторите.','bad');return}
+  }
+  const t=await tgApi(token,'sendMessage',{chat_id:chat,text:'✅ Monera подключена. Сюда будут приходить новые заметки.'});
+  if(!t.ok){setTgState('Не отправилось: '+(t.description||'ошибка')+'. Проверьте Chat ID и что вы нажали Start у бота.','bad');return}
+  store.set(TG_KEY,JSON.stringify({token,chat:String(chat)}));
+  renderTg();setTgState('Подключено. Тестовое сообщение отправлено.','ok');
+ }finally{btn.disabled=false}
+});
+$('tgOff').addEventListener('click',()=>{store.del(TG_KEY);renderTg();setTgState('Отключено, токен стёрт с этого устройства.')});
+
 /* ---------- авто-курс Rapira (USDT/RUB, последняя цена) ---------- */
 const RATE_DIRECT='https://api.rapira.net/open/market/rates';
 const RATE_PROXY=(typeof API_BASE!=='undefined'&&API_BASE)?API_BASE.replace(/\/$/,'')+'/rate':''; /* курс через сервер, если он подключён */

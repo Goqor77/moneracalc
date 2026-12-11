@@ -340,17 +340,21 @@ body.is-admin #toAdm{display:grid}
 .sheet.open .sheet-card{animation:fxUp .42s cubic-bezier(.2,1.1,.3,1)}
 #openSettings svg{transition:transform .6s cubic-bezier(.2,1.3,.4,1)}
 #openSettings.spin svg{transform:rotate(180deg)}
-.fx{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden;--c:52,211,127;box-shadow:inset 0 0 90px rgba(var(--c),.55);animation:fxGlow 1.5s ease forwards}
+.fx{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden;--c:52,211,127;box-shadow:inset 0 0 90px rgba(var(--c),.55);animation:fxGlow 2s ease forwards}
 .fx.bad{--c:255,82,82}
-.fx i{position:absolute;bottom:-30px;font-style:normal;font-weight:800;color:rgb(var(--c));animation:fxRise 1.2s ease-out forwards}
+.fx i{position:absolute;bottom:-30px;font-style:normal;font-weight:800;color:rgb(var(--c));opacity:0;text-shadow:0 0 12px rgba(var(--c),.9);animation:fxRise 1.5s ease-out forwards}
 .fx.bad i{bottom:auto;top:-30px;animation-name:fxFall}
-#profit.pop{display:inline-block;animation:fxPop .6s ease}
-#profit.shake{display:inline-block;animation:fxShake .55s ease}
+#profit.pop{display:inline-block;animation:fxPop .9s ease 2}
+#profit.shake{display:inline-block;animation:fxShake .7s ease 2}
 @keyframes fxFade{from{opacity:0}}
 @keyframes fxUp{from{transform:translateY(100%)}}
-@keyframes fxGlow{0%,100%{opacity:0}25%{opacity:1}}
-@keyframes fxRise{to{transform:translateY(-65vh);opacity:0}}
-@keyframes fxFall{to{transform:translateY(65vh);opacity:0}}
+@keyframes fxGlow{0%,100%{opacity:0}15%,45%,75%{opacity:1}30%,60%{opacity:.6}}
+@keyframes fxRise{0%{opacity:0}12%,65%{opacity:1}100%{transform:translate(var(--x),-82vh) rotate(var(--r));opacity:0}}
+@keyframes fxFall{0%{opacity:0}12%,65%{opacity:1}100%{transform:translate(var(--x),82vh) rotate(var(--r));opacity:0}}
+.fx s{position:absolute;width:90px;height:90px;margin:-45px;border-radius:50%;border:3px solid rgb(var(--c));box-shadow:0 0 24px rgba(var(--c),.7);opacity:0;animation:fxRing 1.2s ease-out forwards}
+.fx em{position:absolute;left:50%;top:18%;padding:12px 24px;border-radius:99px;white-space:nowrap;font-style:normal;font-weight:800;font-size:18px;background:rgb(var(--c));color:#0b0f0c;box-shadow:0 0 34px rgba(var(--c),.8);animation:fxBadge 2s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes fxRing{0%{opacity:.9;transform:scale(.2)}100%{opacity:0;transform:scale(4.5)}}
+@keyframes fxBadge{0%{opacity:0;transform:translateX(-50%) scale(.4)}18%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-24px)}}
 @keyframes fxPop{40%{transform:scale(1.14);text-shadow:0 0 24px rgba(52,211,127,.8)}}
 @keyframes fxShake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 @media (prefers-reduced-motion:reduce){.fx{display:none}.sheet.open,.sheet.open .sheet-card,#profit.pop,#profit.shake{animation:none}}
@@ -361,6 +365,28 @@ body.is-admin #toAdm{display:grid}
 @keyframes sentFly{0%{transform:translate(-30vw,20vh) scale(.5);opacity:0}30%{transform:none;opacity:1}100%{transform:translate(55vw,-45vh) scale(.6);opacity:0}}
 @keyframes sentOk{0%{opacity:0;transform:scale(.5)}20%,75%{opacity:1;transform:scale(1)}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sent i{display:none}}
+.fx u{position:absolute;left:50%;top:44%;text-decoration:none;font-size:110px;line-height:1;filter:drop-shadow(0 0 22px rgb(var(--c)));animation:fxBull 2s cubic-bezier(.2,1.2,.4,1) forwards}
+.fx.bad u{animation-name:fxBear}
+@keyframes fxBull{0%{opacity:0;transform:translate(-160%,40%) scale(.5)}25%,75%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(40%,-90%) scale(1.15)}}
+@keyframes fxBear{0%{opacity:0;transform:translate(-50%,-110%) scale(.6)}25%,75%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,90%) scale(.85)}}
+.door{position:fixed;left:0;right:0;height:50%;z-index:90;pointer-events:none;background:#0c0c0c;border:0 solid #e3bb68;animation:doorUp .8s ease-in-out .1s forwards}
+.door.t{top:0;border-bottom-width:2px}
+.door.b{bottom:0;border-top-width:2px;animation-name:doorDown}
+@keyframes doorUp{to{transform:translateY(-101%)}}
+@keyframes doorDown{to{transform:translateY(101%)}}
+#pw.wrong{animation:fxShake .5s ease;border-color:#ff5252;box-shadow:0 0 18px rgba(255,82,82,.6)}
+.fly{position:fixed;left:50%;top:50%;z-index:60;pointer-events:none;font-size:70px;animation:noteFly 1s ease-in forwards}
+@keyframes noteFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){.door,.fly{display:none}#pw.wrong{animation:none}}
+.fx u{top:34%;width:min(80vw,320px);font-size:0;padding:10px;border-radius:22px;border:1px solid rgba(var(--c),.6);background:rgba(9,12,11,.92);box-shadow:0 0 40px rgba(var(--c),.45);filter:none}
+.fx u svg{display:block;width:100%;fill:none;stroke:rgb(var(--c));stroke-linejoin:round;stroke-linecap:round}
+.fx .grid{stroke:rgba(255,255,255,.08);stroke-width:1}
+.fx .candle{opacity:0;animation:cdl .35s ease forwards}
+.fx .candle rect{fill:rgb(var(--c));stroke:none}
+.fx .trend{stroke-width:2.5;stroke-dasharray:100;stroke-dashoffset:100;animation:trd 1s ease .25s forwards}
+.fx .head{stroke-width:2.5;fill:rgba(var(--c),.16);filter:drop-shadow(0 0 6px rgb(var(--c)))}
+@keyframes cdl{from{opacity:0;transform:translateY(14px)}to{opacity:.75;transform:none}}
+@keyframes trd{to{stroke-dashoffset:0}}
 </style>
 </head>
 <body class="locked">
@@ -1206,9 +1232,15 @@ function syncFact(){
  }
  $('bank').disabled=manualBank!==null;
 }
+/* расчёт по кнопке: результат фиксируется в момент нажатия */
+let shot=null;
+const manualOn=()=>store.get('monera_manual')==='on';
+const shotKey=()=>['rub','bank','fact','usd','rate'].map(i=>$(i).value).concat(me?me.id:'').join('|');
+const shown=()=>!manualOn()?calc():shot&&shot.key===shotKey()?shot.r:null;
+$('platform').addEventListener('input',()=>{shot=null});
 function render(){
  syncFact();
- const r=calc();
+ const r=shown();
  const rn=val('rate')||0;
  const rEmpty=$('rate').value.trim()==='',rs=rateStr(rn);
  $('l-profit').textContent=rEmpty?'Результат':'Результат по ставке '+rs+' %';
@@ -1251,7 +1283,7 @@ function copyText(t){
  });
 }
 $('copy').addEventListener('click',async()=>{
- const r=calc(),b=$('copy');
+ const r=shown(),b=$('copy');
  if(!r)return;
  try{await copyText(report(r));b.textContent='Скопировано ✓'}
  catch(e){b.textContent='Не удалось скопировать'}
@@ -1479,7 +1511,7 @@ let histTimer=null;
 const histSigOf=r=>[r.p,r.rub,r.bank,r.usd,r.rate,r.amd].join('|');
 function histAuto(){
  clearTimeout(histTimer);histTimer=null;
- const r=calc();if(!r||!me)return;
+ const r=shown();if(!r||!me)return;
  const sig=histSigOf(r),from=$('bankFrom').value.trim(),to=$('bankTo').value.trim();
  const a=histLoad();
  if(a.length&&a[0].sig===sig){
@@ -2011,6 +2043,18 @@ if(SERVER){
  ['Люди','Telegram','Банки','Настройки'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('role','tab');b.addEventListener('click',()=>show(i));bar.appendChild(b)});
  cards[0].before(bar);show(0);
 })();
+/* бык или медведь на свечном графике */
+function tradeArt(good){
+ let s='<svg viewBox="0 0 300 200">';
+ for(let y=40;y<200;y+=40)s+='<path class="grid" d="M0 '+y+'H300"/>';
+ const mid=[168,150,158,126,134,100,76,48].map(y=>good?y:216-y);
+ mid.forEach((y,i)=>{const x=22+i*36;s+='<g class="candle" style="animation-delay:'+i*.09+'s"><path d="M'+x+' '+(y-24)+'v48" stroke-width="1.5"/><rect x="'+(x-8)+'" y="'+(y-14)+'" width="16" height="28" rx="2"/></g>'});
+ s+='<path class="trend" pathLength="100" d="M'+mid.map((y,i)=>(22+i*36)+' '+y).join('L')+'"/>';
+ const head=good
+  ?'<path d="M42 28C22 30 6 20 12 4C18 18 30 18 46 18M78 28C98 30 114 20 108 4C102 18 90 18 74 18"/><path d="M46 18H74L86 36L102 36L86 48L76 52L72 80L60 90L48 80L44 52L34 48L18 36L34 36Z"/><path d="M45 42l10 5M75 42l-10 5M53 76v4M67 76v4"/>'
+  :'<path d="M32 28C14 28 16 4 36 8L46 16M88 28C106 28 104 4 84 8L74 16"/><path d="M46 16H74L92 30L102 56L84 78L60 90L36 78L18 56L28 30Z"/><path d="M40 42l12 6M80 42l-12 6M46 60H74L68 78H52ZM54 62h12l-6 7ZM60 69v9"/>';
+ return s+'<g class="head" transform="translate('+(good?8:180)+' 8)">'+head+'</g></svg>';
+}
 /* анимация шестерёнки и результата расчёта */
 (()=>{
  $('openSettings').addEventListener('click',e=>{const b=e.currentTarget;b.classList.add('spin');setTimeout(()=>b.classList.remove('spin'),700)});
@@ -2020,19 +2064,73 @@ if(SERVER){
   if(!good&&!out.classList.contains('negative'))return;
   document.querySelectorAll('.fx').forEach(x=>x.remove());
   const fx=document.createElement('div');fx.className='fx'+(good?'':' bad');fx.setAttribute('aria-hidden','true');
-  for(let n=0;n<18;n++){
+  for(let n=0;n<34;n++){
    const i=document.createElement('i');i.textContent=good?['▲','$','+'][n%3]:['▼','−'][n%2];
-   i.style.cssText='left:'+Math.random()*95+'%;font-size:'+(14+Math.random()*18)+'px;animation-delay:'+Math.random()*.35+'s';
+   i.style.cssText='left:'+Math.random()*95+'%;font-size:'+(14+Math.random()*18)+'px;animation-delay:'+Math.random()*.5+'s;--x:'+(Math.random()*90-45)+'px;--r:'+(Math.random()*120-60)+'deg';
    fx.appendChild(i);
   }
-  document.body.appendChild(fx);setTimeout(()=>fx.remove(),1700);
+  const box=out.getBoundingClientRect();
+  for(let n=0;n<3;n++){
+   const ring=document.createElement('s');
+   ring.style.cssText='left:'+(box.left+box.width/2)+'px;top:'+(box.top+box.height/2)+'px;animation-delay:'+n*.3+'s';
+   fx.appendChild(ring);
+  }
+  const badge=document.createElement('em');badge.textContent=good?'▲ В плюсе':'▼ В минусе';fx.appendChild(badge);
+  document.body.appendChild(fx);if(store.get('monera_animals')!=='off'){
+   const beast=document.createElement('u');beast.innerHTML=tradeArt(good);fx.appendChild(beast);
+  }
+  setTimeout(()=>fx.remove(),2100);
   out.classList.remove('pop','shake');void out.offsetWidth;out.classList.add(good?'pop':'shake');
  };
+ window.fxPlay=play;
  /* запускаем, когда пользователь закончил ввод */
  document.addEventListener('input',e=>{
   if(e.target.closest('.sheet,#adm')||e.target.id==='pw')return;
   clearTimeout(timer);timer=setTimeout(play,900);
  });
+})();
+/* вход, сохранение заметки, бык и медведь */
+(()=>{
+ const add=(cls,ms,text)=>{const d=document.createElement('div');d.className=cls;d.textContent=text||'';d.setAttribute('aria-hidden','true');document.body.appendChild(d);setTimeout(()=>d.remove(),ms);return d};
+ let locked=document.body.classList.contains('locked');
+ new MutationObserver(()=>{
+  const now=document.body.classList.contains('locked');
+  if(locked&&!now){add('door t',1000);add('door b',1000)}
+  locked=now;
+ }).observe(document.body,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{
+  const pw=$('pw');pw.classList.remove('wrong');
+  if(!$('err').textContent)return;
+  void pw.offsetWidth;pw.classList.add('wrong');
+ }).observe($('err'),{childList:true,characterData:true,subtree:true});
+ const notify=tgNotify;
+ tgNotify=it=>{
+  const to=$('openHist').getBoundingClientRect(),n=add('fly',1100,'📝');
+  n.style.setProperty('--dx',(to.left+to.width/2-innerWidth/2)+'px');
+  n.style.setProperty('--dy',(to.top+to.height/2-innerHeight/2)+'px');
+  return notify(it);
+ };
+ const b=document.createElement('button');b.type='button';b.className='ghost';b.style.marginTop='12px';
+ const label=()=>{b.textContent='🐂🐻 Бык и медведь: '+(store.get('monera_animals')==='off'?'выключены':'включены')};
+ b.addEventListener('click',()=>{if(store.get('monera_animals')==='off')store.del('monera_animals');else store.set('monera_animals','off');label()});
+ label();$('tgBox').before(b);
+})();
+/* кнопка «Считать» и переключатель в настройках */
+(()=>{
+ const go=document.createElement('button');go.type='button';go.textContent='Считать';
+ go.style.cssText='width:100%;margin:12px 0';
+ $('profit').parentElement.before(go);
+ const sw=document.createElement('button');sw.type='button';sw.className='ghost';sw.style.marginTop='12px';
+ const paint=()=>{go.style.display=manualOn()?'':'none';sw.textContent='🧮 Считать по кнопке: '+(manualOn()?'включено':'выключено')};
+ go.addEventListener('click',()=>{
+  syncFact();
+  const r=calc();
+  if(!r){showToast('Заполните все поля для расчёта');return}
+  document.activeElement.blur();
+  shot={key:shotKey(),r};render();histAuto();window.fxPlay();
+ });
+ sw.addEventListener('click',()=>{if(manualOn())store.del('monera_manual');else store.set('monera_manual','on');shot=null;paint();render()});
+ $('tgBox').before(sw);paint();
 })();
 </script>
 </body>

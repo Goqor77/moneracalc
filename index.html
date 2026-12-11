@@ -301,6 +301,16 @@ body.is-admin #toAdm{display:grid}
 .tgbar b{display:block;font-size:15.5px}
 .tgbar small{display:block;margin-top:3px;color:var(--muted);font-size:13.5px;line-height:1.45}
 .tgbar button{margin:0}
+/* компактная админка */
+.adm-tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:#141310}
+.adm-tabs button{margin:0;padding:10px 2px;border:0;border-radius:12px;font-size:13px;background:transparent;color:var(--muted);box-shadow:none}
+.adm-tabs button[aria-selected=true]{background:#e3bb68;color:#14110a;font-weight:700}
+.adm .tab-off{display:none!important}
+.adm .adm-card{margin-bottom:10px;padding:14px 12px 12px;border-radius:18px}
+.adm .urow{padding:8px 12px;margin-bottom:6px;border-radius:14px}
+.adm .urow b{font-size:15px}
+.adm .urow button{padding:7px 13px;font-size:13px}
+#admTgUsers #tgUserList{max-height:34vh;overflow:auto}
 </style>
 </head>
 <body class="locked">
@@ -1439,22 +1449,7 @@ async function tgApi(token,method,params){
 function tgText(it){
  return histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+'\n\n'+it.text;
 }
-async function tgCheckOff(){
- if(!me||!tgGlobal)return;
- const uid=me.id,key=tgChatKey(),chat=store.get(key);
- if(!chat)return;
- const u=await tgApi(tgGlobal.token,'getUpdates',{offset:'-50',limit:'50'});
- if(!u.ok||!Array.isArray(u.result)||!me||me.id!==uid||!store.get(key))return;
- const since=Number(store.get('monera_tgsince_'+uid)||0);
- const off=u.result.some(x=>{const m=x.message;return m&&String(m.chat.id)===chat&&m.date>since&&/^\/off(@\w+)?$/i.test((m.text||'').trim())});
- if(!off)return;
- store.del(key);delete regDone[uid];
- if(tgGlobal.adminChat)tgUnregister();
- renderTgUser();
- tgApi(tgGlobal.token,'sendMessage',{chat_id:chat,text:'Telegram отключён. Подключить снова можно на сайте Monera.'});
-}
 async function tgNotify(it){
- await tgCheckOff();
  const c=tgLoad();if(!c)return;
  const r=await tgApi(c.token,'sendMessage',{chat_id:c.chat,text:tgText(it).slice(0,4000)});
  if(!r.ok){showToast('Telegram: заметка не отправлена');return}
@@ -1514,8 +1509,13 @@ function tgUnregister(){const uid=me.id;return regUpdate(m=>{delete m[uid]})}
 const regDone={};
 function tgEnsureReg(){
  if(!me||!tgGlobal||!tgGlobal.adminChat||regDone[me.id]||!store.get(tgChatKey()))return;
- regDone[me.id]=1;
- tgRegister().then(ok=>{if(!ok)delete regDone[me.id]});
+ const uid=me.id,key=tgChatKey(),flag='monera_tgreg_'+uid;
+ regDone[uid]=1;
+ regRead().then(async cur=>{
+  if(!cur||!me||me.id!==uid){delete regDone[uid];return}
+  if(cur.id&&store.get(flag)&&!cur.map[uid]){store.del(flag);store.del(key);delete regDone[uid];renderTgUser();return}
+  if(await tgRegister())store.set(flag,'1');else delete regDone[uid];
+ });
 }
 async function tgSetAdminChat(chat,tgu){
  tgGlobal={...tgGlobal,adminChat:String(chat)};
@@ -1557,7 +1557,7 @@ function renderTgUser(){
  const st=$('tgUserState');
  const help=pend?' Если бот молчит, нажмите на этот текст (код скопируется), отправьте код боту и вернитесь. Код: '+pend.code:'';
  if(help)$('tgBannerText').textContent+=help;
- if(chat){st.textContent='Подключено. Новые заметки приходят вам в Telegram. Чтобы отключить, отправьте боту /off и откройте сайт.';st.className='hintline ok'}
+ if(chat){st.textContent='Подключено. Новые заметки приходят вам в Telegram. Чтобы отключить, отправьте боту /off.';st.className='hintline ok'}
  else if(pend){st.textContent='Нажмите Start в Telegram и вернитесь на этот сайт: бот ответит сразу после возвращения.'+(tgStatus?' '+tgStatus:'')+help;st.className='hintline'}
  else{st.textContent='Не подключено. Нажмите кнопку, откроется бот, там нажмите Start.';st.className='hintline'}
 }
@@ -1586,7 +1586,7 @@ async function tgPoll(manual){
   for(let i=u.result.length-1;i>=0;i--){
    const m=u.result[i].message;
    if(m&&typeof m.text==='string'&&m.text.includes(pend.code)&&m.chat&&m.chat.type==='private'){
-    store.set(tgChatKey(),String(m.chat.id));store.set('monera_tgsince_'+me.id,String(m.date));store.del(TG_PEND);tgStatus='';
+    store.set(tgChatKey(),String(m.chat.id));store.del('monera_tgreg_'+me.id);delete regDone[me.id];store.del(TG_PEND);tgStatus='';
     renderTgUser();
     const tgu=(m.from&&m.from.username)||'-';
     if(me.id==='admin')tgSetAdminChat(m.chat.id,tgu);else{if(!tgGlobal.adminChat)await loadTgCfg();if(tgGlobal.adminChat)tgRegister(tgu).then(ok=>{if(ok)regDone[me.id]=1})}
@@ -1627,42 +1627,7 @@ $('tgBannerBtn').addEventListener('click',tgOpenBot);
 $('tgBannerCheck').addEventListener('click',()=>tgPoll(true));
 $('tgCheck').addEventListener('click',()=>tgPoll(true));
 $('tgDisconnect').addEventListener('click',()=>{if(tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey()))tgUnregister();delete regDone[me.id];store.del(tgChatKey());store.del(TG_PEND);tgStatus='';renderTgUser()});
-/* пересылка сообщений из бота админу: работает на устройстве админа, пока сайт открыт */
-const HELP_USER='ℹ️ Monera: как пользоваться ботом\n\n• Подключение: на сайте откройте настройки → «Подключить Telegram», нажмите Start и вернитесь на сайт.\n• Заметки: новые сохранённые заметки приходят сюда.\n• Администратору: напишите текст или отправьте фото прямо в этот чат, либо через «Написать администратору» в настройках сайта.\n• /off: отключить Telegram (сработает, когда вы откроете сайт).\n• /help: эта справка.\n\nОтветы бота на сообщения и /help приходят, когда у администратора открыт сайт.';
-const HELP_ADMIN='ℹ️ Monera: справка администратора\n\n• Список подключённых: админка на сайте → «Обновить список».\n• Написать: в поле «Кому» выберите всех или одного пользователя → «Отправить через бота».\n• Сообщения пользователей приходят сюда, пока на этом устройстве открыт сайт. Ответ в этом чате до них не дойдёт, отвечайте из админки.\n• Не удаляйте и не открепляйте сообщение со списком подключённых.';
-const isHelp=m=>/^\/help(@\w+)?$/i.test((m.text||'').trim());
-let tgMenuSet=false;
-let tgFwdBusy=false;
-async function tgForward(){
- if(tgFwdBusy||!tgGlobal||!tgGlobal.adminChat||!store.get(TG_CFG))return;
- tgFwdBusy=true;
- try{
-  const tok=tgGlobal.token,boss=tgGlobal.adminChat;
-  if(!tgMenuSet){const s=await tgApi(tok,'setMyCommands',{commands:JSON.stringify([{command:'help',description:'Как пользоваться'},{command:'off',description:'Отключить Telegram'}])});tgMenuSet=s.ok}
-  const u=await tgApi(tok,'getUpdates',{offset:'-50',limit:'50'});
-  if(!u.ok||!Array.isArray(u.result))return;
-  const last=Number(store.get('monera_tg_fwd')||0);
-  const fresh=u.result.filter(x=>{const m=x.message;return x.update_id>last&&m&&m.chat.type==='private'&&(isHelp(m)||(String(m.chat.id)!==boss&&!(m.text||'').startsWith('/')))});
-  if(!fresh.length)return;
-  const reg=await regRead();if(!reg)return;
-  for(const x of fresh){
-   const m=x.message,who=!isHelp(m)&&Object.values(reg.map).find(e=>e.chat===String(m.chat.id));
-   if(isHelp(m)){const s=await tgApi(tok,'sendMessage',{chat_id:String(m.chat.id),text:String(m.chat.id)===boss?HELP_ADMIN:HELP_USER});if(!s.ok&&!/blocked/i.test(s.description||''))return}
-   if(who){
-    const nick=m.from&&m.from.username?' (@'+m.from.username+')':'';
-    const head=await tgApi(tok,'sendMessage',{chat_id:boss,text:'✉️ Через бота от: '+who.name+nick});
-    if(!head.ok)return;
-    const c=await tgApi(tok,'copyMessage',{chat_id:boss,from_chat_id:String(m.chat.id),message_id:String(m.message_id)});
-    if(c.ok)await tgApi(tok,'sendMessage',{chat_id:String(m.chat.id),text:'✓ Доставлено администратору'});
-   }
-   store.set('monera_tg_fwd',String(x.update_id));
-  }
- }finally{tgFwdBusy=false}
-}
-setInterval(()=>{if(!document.hidden)tgForward()},5000);
-setInterval(()=>{if(!document.hidden)tgCheckOff()},15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tgCheckOff()});
-loadTgCfg().then(()=>{renderTgUser();tgCheckOff()});
+loadTgCfg().then(()=>renderTgUser());
 
 /* --- админ: токен для всех --- */
 const tgFilePath=c=>{const i=c.path.lastIndexOf('/');return (i>=0?c.path.slice(0,i+1):'')+'tg.json'};
@@ -1876,6 +1841,15 @@ if(SERVER){
  const sid=store.get('monera_session'),u=sid&&USERS.find(x=>x.id===sid||x.h===sid);
  if(u)enter(u);else $('pw').focus();
 });
+/* вкладки админки */
+(()=>{
+ const cards=[...document.querySelectorAll('#adm .adm-card')];
+ const tabOf=c=>c.id==='admBanksCard'?2:c.id==='admTgUsers'?1:c.id!=='admTgCard'&&c.querySelector('#admList')?0:3;
+ const bar=document.createElement('div');bar.className='adm-tabs';bar.setAttribute('role','tablist');
+ const show=n=>{cards.forEach(c=>c.classList.toggle('tab-off',tabOf(c)!==n));[...bar.children].forEach((b,i)=>b.setAttribute('aria-selected',i===n));$('adm').scrollTop=0};
+ ['Люди','Telegram','Банки','Настройки'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('role','tab');b.addEventListener('click',()=>show(i));bar.appendChild(b)});
+ cards[0].before(bar);show(0);
+})();
 </script>
 </body>
 </html>

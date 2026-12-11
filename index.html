@@ -2240,6 +2240,8 @@ if(SERVER){
   }finally{busy=false}
  };
  setInterval(poll,8000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(poll,500)});
+ setTimeout(poll,2500);
 })();
 /* вкладки админки */
 (()=>{

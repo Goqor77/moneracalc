@@ -35,7 +35,7 @@ pre{white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
 <body>
 <main>
  <h1>Binance P2P · USDT / AMD</h1>
- <p class="sub">Тестовая страница. К сайту калькулятора пока не подключена.</p>
+ <p class="sub">Тест. Курсы раз в несколько минут обновляет GitHub Actions. К калькулятору пока не подключено.</p>
  <div class="card">
   <div class="seg" id="seg"><button class="on" data-t="BUY">Купить USDT за AMD</button><button data-t="SELL">Продать USDT за AMD</button></div>
   <label for="amt">Сумма в AMD (необязательно)</label>
@@ -45,7 +45,7 @@ pre{white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
  <div class="card best" id="best" hidden></div>
  <div class="card" id="list" hidden></div>
  <p class="sub err" id="err"></p>
- <details id="rawBox" hidden><summary>Ответ Binance (для проверки)</summary><pre id="raw"></pre></details>
+ <details id="rawBox" hidden><summary>Содержимое p2p.json (для проверки)</summary><pre id="raw"></pre></details>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -60,26 +60,25 @@ async function load(){
  const body={fiat:'AMD',asset:'USDT',tradeType:type,page:1,rows:10,payTypes:[],countries:[],publisherType:null,proMerchantAds:false,shieldMerchantAds:false};
  const a=Number($('amt').value);if(a>0)body.transAmount=String(a);
  try{
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
-  const r=await fetch('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
-  clearTimeout(t);
+  const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('файл p2p.json ещё не создан: запустите «Monera P2P rates» во вкладке Actions');
   const text=await r.text();$('raw').textContent=text.slice(0,4000);$('rawBox').hidden=false;
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const j=JSON.parse(text),ads=Array.isArray(j.data)?j.data:[];
-  if(!ads.length)throw new Error('Binance не вернул объявлений');
-  const best=ads[0].adv;
-  $('best').innerHTML='<small>'+(type==='BUY'?'Лучшая цена покупки USDT':'Лучшая цена продажи USDT')+'</small><b>'+fmt(best.price)+' AMD</b><small>за 1 USDT · обновлено '+new Date().toLocaleTimeString('ru-RU')+'</small>';
+  const j=JSON.parse(text);
+  let ads=(type==='BUY'?j.buy:j.sell)||[];
+  if(a>0)ads=ads.filter(v=>a>=v.min&&a<=v.max);
+  if(!ads.length)throw new Error(a>0?'нет объявлений под эту сумму':'в файле нет объявлений');
+  const best=ads[0],age=Math.max(0,Math.round((Date.now()-j.updated)/60000));
+  $('best').innerHTML='<small>'+(type==='BUY'?'Лучшая цена покупки USDT':'Лучшая цена продажи USDT')+'</small><b>'+fmt(best.price)+' AMD</b><small>за 1 USDT · данные '+age+' мин назад</small>';
   $('best').hidden=false;
   $('list').innerHTML=ads.map(x=>{
-   const v=x.adv,u=x.advertiser||{},m=(v.tradeMethods||[]).map(k=>k.tradeMethodName||k.identifier).filter(Boolean).join(', ');
+   const v=x,u={nickName:x.name,monthFinishRate:x.rate,monthOrderCount:x.orders},m=(x.pay||[]).join(', ');
    return '<div class="row"><div class="top"><b>'+fmt(v.price)+' AMD</b><span>'+esc(u.nickName||'—')+'</span></div>'
-   +'<div class="meta">Лимит: '+fmt(v.minSingleTransAmount,0)+' – '+fmt(v.maxSingleTransAmount,0)+' AMD · доступно '+fmt(v.tradableQuantity)+' USDT</div>'
+   +'<div class="meta">Лимит: '+fmt(v.min,0)+' – '+fmt(v.max,0)+' AMD · доступно '+fmt(v.qty)+' USDT</div>'
    +'<div class="meta">'+esc(m||'способ оплаты не указан')+(u.monthFinishRate!=null?' · исполнение '+fmt(u.monthFinishRate*100,0)+'%':'')+(u.monthOrderCount!=null?' · '+u.monthOrderCount+' сделок/мес':'')+'</div></div>';
   }).join('');
   $('list').hidden=false;
  }catch(e){
-  const blocked=e.name==='TypeError';
-  $('err').textContent=blocked?'Браузер заблокировал запрос к Binance (CORS) или нет сети. Напишите об этом в чат, подберём другой способ.':e.name==='AbortError'?'Binance не ответил за 12 секунд.':'Ошибка: '+e.message;
+  $('err').textContent='Ошибка: '+e.message;
  }finally{btn.disabled=false;btn.textContent='Показать курсы'}
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

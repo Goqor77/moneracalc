@@ -117,7 +117,7 @@ body.srv .only-static{display:none}
 
 
 /* messages */
-.hbtns{display:flex;align-items:center;gap:8px}
+.hbtns{display:flex;align-items:center;gap:6px;flex:none}
 .nbadge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--gold);color:#1a1405;font:800 12px/20px Inter,system-ui,sans-serif;text-align:center;border:2px solid #0c0c0c}
 .nbadge[hidden]{display:none}
 .nbadge.inl{position:static;display:inline-block;margin-left:8px;vertical-align:middle;border-color:transparent}
@@ -296,6 +296,11 @@ body.is-admin #toAdm{display:grid}
 .addrow{display:flex;gap:8px;margin:8px 0 6px}
 .addrow .txt{flex:1;min-width:0}
 .addrow button{width:auto;margin:0;flex:none;padding:0 18px;border-radius:99px}
+.tgbar{display:flex;flex-direction:column;gap:10px;padding:16px;margin-bottom:14px}
+.tgbar[hidden]{display:none}
+.tgbar b{display:block;font-size:15.5px}
+.tgbar small{display:block;margin-top:3px;color:var(--muted);font-size:13.5px;line-height:1.45}
+.tgbar button{margin:0}
 </style>
 </head>
 <body class="locked">
@@ -390,10 +395,12 @@ body.is-admin #toAdm{display:grid}
   <div class="card adm-card" id="admTgCard">
    <p class="cap">Telegram для всех</p>
    <p class="hint" id="tgState">Не подключено.</p>
+   <p class="hint" id="tgPubState"></p>
    <label class="lbl" for="tgToken">Токен бота (из @BotFather)</label>
    <input class="txt" id="tgToken" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123456789:AA…">
    <button id="tgSave" type="button">Сохранить и включить для всех</button>
    <button class="ghost" id="tgCopy" type="button">Скопировать tg.json</button>
+   <button class="ghost" id="tgPubCheck" type="button">Проверить, видят ли пользователи</button>
    <button class="out" id="tgOff" type="button">Выключить для всех</button>
    <p class="hint" style="margin-top:10px">Каждый пользователь сам нажимает «Подключить Telegram» в настройках, и заметки приходят ему в личный чат с ботом. Токен записывается в файл tg.json в репозитории, и его может прочитать любой, у кого есть ссылка на файл. Заведите для этого отдельного бота. Если токен утёк, перевыпустите его в @BotFather командой /revoke.</p>
   </div>
@@ -489,7 +496,7 @@ body.is-admin #toAdm{display:grid}
 <header class="pill-wrap">
  <h1 class="logo"><span class="m">Monera</span><span class="c">Калькулятор</span></h1>
   <div class="hbtns">
-  <button class="iconbtn" id="toAdm" type="button" style="width:auto;padding:0 14px;border-radius:99px;font-size:13px;font-weight:700">Админка</button>
+  <button class="iconbtn" id="toAdm" type="button" style="width:auto;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700">Админка</button>
   
   <button class="iconbtn" id="openSettings" type="button" aria-label="Настройки" style="width:44px">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.63.82 1.04 1.5 1.03H21a2 2 0 1 1 0 4h-.09c-.68 0-1.3.4-1.51 1.03z"/></svg>
@@ -498,6 +505,11 @@ body.is-admin #toAdm{display:grid}
 </header>
 
 <section class="greet" aria-live="polite"><p id="greetHi">Добрый день,</p><h2 id="greetName"><span>—</span></h2></section>
+
+<section class="card tgbar" id="tgBanner" hidden>
+ <div><b>Заметки в Telegram</b><small id="tgBannerText"></small></div>
+ <button id="tgBannerBtn" type="button">Подключиться к Telegram</button>
+</section>
 
 <section class="pill-wrap stats readout" aria-label="Текущие значения, только просмотр" title="Только просмотр. Значения меняются в полях ниже.">
  <span class="ro-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Только просмотр</span>
@@ -789,7 +801,7 @@ async function openAdmin(){
   if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера.';admToken=null;return}
   admList=r.data.users.map(u=>({...u}));
  }else admList=USERS.map(u=>({...u}));
- document.body.classList.add('admin');renderAdmin();renderGh();renderAdmBanks();renderTg();refreshTgReg();$('adm').scrollTop=0;
+ document.body.classList.add('admin');renderAdmin();renderGh();renderAdmBanks();renderTg();refreshTgReg();tgCheckPublished();$('adm').scrollTop=0;
 }
 function closeAdmin(){document.body.classList.remove('admin','is-admin');admList=[];admToken=null;closeEdit();if(me&&me.id==='admin')doLogout();$('pw').focus()}
 function saveUsers(){
@@ -1271,7 +1283,7 @@ function adminCalc(){
 }
 function backToAdmin(){
  document.body.classList.add('admin');
- renderAdmin();renderAdmBanks();renderTg();refreshTgReg();$('adm').scrollTop=0;
+ renderAdmin();renderAdmBanks();renderTg();refreshTgReg();tgCheckPublished();$('adm').scrollTop=0;
 }
 $('admCalc').addEventListener('click',adminCalc);
 $('toAdm').addEventListener('click',backToAdmin);
@@ -1395,7 +1407,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&histTimer)
 window.addEventListener('pagehide',()=>{if(histTimer)histAuto()});
 /* ---------- Telegram: каждый подключает себя, заметки приходят ему в личный чат ---------- */
 const TG_CFG='monera_tg_cfg',TG_PEND='monera_tg_pending';
-let tgGlobal=null;
+let tgGlobal=null,tgLastFetch=0;
 const normTg=j=>(j&&typeof j.token==='string'&&/^\d{5,}:[\w-]{20,}$/.test(j.token)&&typeof j.bot==='string'&&/^[A-Za-z0-9_]{3,}$/.test(j.bot))?{token:j.token,bot:j.bot,adminChat:/^-?\d{4,}$/.test(String(j.adminChat))?String(j.adminChat):''}:null;
 async function loadTgCfg(){
  try{const l=normTg(JSON.parse(store.get(TG_CFG)||'null'));if(l){tgGlobal=l;return}}catch(e){}
@@ -1493,13 +1505,27 @@ async function tgSetAdminChat(chat,tgu){
 const tgPending=()=>{try{const p=JSON.parse(store.get(TG_PEND)||'null');return p&&me&&p.uid===me.id&&Date.now()-p.ts<10*60*1000?p:null}catch(e){return null}};
 function renderTgUser(){
  const box=$('tgBox');if(!box)return;
- if(!tgGlobal||!me){box.hidden=true;return}
+ const ban=$('tgBanner');
+ if(!me){box.hidden=true;ban.hidden=true;return}
  box.hidden=false;
+ if(!tgGlobal){
+  ban.hidden=true;
+  $('tgConnect').disabled=true;$('tgConnect').style.display='';$('tgConnect').textContent='Подключить Telegram';
+  $('tgDisconnect').style.display='none';
+  const st0=$('tgUserState');
+  st0.textContent='Бот ещё не включён администратором. Как только он его включит, здесь можно будет подключиться.';st0.className='hintline';
+  if(Date.now()-tgLastFetch>15000){tgLastFetch=Date.now();loadTgCfg().then(()=>{if(tgGlobal)renderTgUser()})}
+  return;
+ }
+ $('tgConnect').disabled=false;
  tgEnsureReg();
  const chat=store.get(tgChatKey()),pend=tgPending();
  $('tgConnect').style.display=chat?'none':'';
  $('tgDisconnect').style.display=chat?'':'none';
  $('tgConnect').textContent=pend?'Открыть Telegram ещё раз':'Подключить Telegram';
+ ban.hidden=!!chat;
+ $('tgBannerBtn').textContent=pend?'Открыть Telegram ещё раз':'Подключиться к Telegram';
+ $('tgBannerText').textContent=pend?'Нажмите Start в Telegram и вернитесь сюда. Подключение завершится само.':'Каждая сохранённая заметка будет приходить вам в чат с ботом.';
  const st=$('tgUserState');
  if(chat){st.textContent='Подключено. Новые заметки приходят вам в Telegram.';st.className='hintline ok'}
  else if(pend){st.textContent='Нажмите Start в Telegram и вернитесь сюда. Подключение завершится само.';st.className='hintline'}
@@ -1542,6 +1568,7 @@ async function tgPoll(){
 setInterval(()=>{if(!document.hidden&&me&&store.get(TG_PEND))tgPoll()},2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&store.get(TG_PEND))tgPoll()});
 $('tgConnect').addEventListener('click',tgOpenBot);
+$('tgBannerBtn').addEventListener('click',tgOpenBot);
 $('tgDisconnect').addEventListener('click',()=>{if(tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey()))tgUnregister();delete regDone[me.id];store.del(tgChatKey());store.del(TG_PEND);renderTgUser()});
 loadTgCfg().then(()=>renderTgUser());
 
@@ -1642,6 +1669,23 @@ $('tgSendBtn').addEventListener('click',async()=>{
  st.className='hint '+(bad.length?'bad':'ok');
  if(!bad.length)$('tgSendText').value='';
 });
+async function tgCheckPublished(){
+ const el=$('tgPubState');if(!el)return;
+ if(!tgGlobal){el.textContent='';el.className='hint';return}
+ el.textContent='Проверяю, видят ли пользователи файл tg.json…';el.className='hint';
+ try{
+  const r=await fetch('tg.json?t='+Date.now(),{cache:'no-store'});
+  const n=r.ok?normTg(await r.json()):null;
+  if(n&&n.token===tgGlobal.token&&(n.adminChat||'')===(tgGlobal.adminChat||'')){
+   el.textContent='✓ Файл tg.json опубликован на сайте. Пользователи видят подключение в настройках.';el.className='hint ok';
+  }else if(n&&n.token===tgGlobal.token){
+   el.textContent='Файл tg.json на сайте есть, но в нём нет вашего чата для списка подключённых. Подключите Telegram себе и обновите файл.';el.className='hint bad';
+  }else{
+   el.textContent='Файла tg.json на сайте пока нет, поэтому у пользователей подключение не появится. Нажмите «Скопировать tg.json», создайте файл tg.json в репозитории рядом со страницей и вставьте. С подключённым GitHub файл записывается сам, на сайте он появляется примерно через минуту.';el.className='hint bad';
+  }
+ }catch(e){el.textContent='Не удалось проверить: нет связи с сайтом.';el.className='hint bad'}
+}
+$('tgPubCheck').addEventListener('click',tgCheckPublished);
 $('tgOff').addEventListener('click',async()=>{
  store.del(TG_CFG);tgGlobal=null;
  const pushed=await tgPublish({v:1,token:'',bot:''},'Отключение Telegram-бота');

@@ -1504,7 +1504,7 @@ async function tgSetAdminChat(chat,tgu){
 }
 
 /* --- пользователь: подключение по ссылке-приглашению --- */
-const tgPending=()=>{try{const p=JSON.parse(store.get(TG_PEND)||'null');return p&&me&&p.uid===me.id&&Date.now()-p.ts<10*60*1000?p:null}catch(e){return null}};
+const tgPending=()=>{try{const p=JSON.parse(store.get(TG_PEND)||'null');return p&&me&&p.uid===me.id&&Date.now()-p.ts<24*60*60*1000?p:null}catch(e){return null}};
 function renderTgUser(){
  const box=$('tgBox');if(!box)return;
  const ban=$('tgBanner');
@@ -1531,8 +1531,10 @@ function renderTgUser(){
  $('tgBannerCheck').style.display=pend?'':'none';
  $('tgCheck').style.display=pend?'':'none';
  const st=$('tgUserState');
+ const help=pend?' Если бот молчит, нажмите на этот текст (код скопируется), отправьте код боту и вернитесь. Код: '+pend.code:'';
+ if(help)$('tgBannerText').textContent+=help;
  if(chat){st.textContent='Подключено. Новые заметки приходят вам в Telegram.';st.className='hintline ok'}
- else if(pend){st.textContent='Нажмите Start в Telegram и вернитесь на этот сайт: бот ответит сразу после возвращения.'+(tgStatus?' '+tgStatus:'');st.className='hintline'}
+ else if(pend){st.textContent='Нажмите Start в Telegram и вернитесь на этот сайт: бот ответит сразу после возвращения.'+(tgStatus?' '+tgStatus:'')+help;st.className='hintline'}
  else{st.textContent='Не подключено. Нажмите кнопку, откроется бот, там нажмите Start.';st.className='hintline'}
 }
 function tgOpenBot(){
@@ -1559,11 +1561,11 @@ async function tgPoll(manual){
   if(!u.ok||!Array.isArray(u.result)){tgStatus='Telegram вернул ошибку: '+(u.description||'нет ответа')+'.';renderTgUser();return}
   for(let i=u.result.length-1;i>=0;i--){
    const m=u.result[i].message;
-   if(m&&typeof m.text==='string'&&m.text.trim()==='/start '+pend.code&&m.chat&&m.chat.type==='private'){
+   if(m&&typeof m.text==='string'&&m.text.includes(pend.code)&&m.chat&&m.chat.type==='private'){
     store.set(tgChatKey(),String(m.chat.id));store.del(TG_PEND);tgStatus='';
     renderTgUser();
     const tgu=(m.from&&m.from.username)||'-';
-    if(me.id==='admin')tgSetAdminChat(m.chat.id,tgu);else if(tgGlobal.adminChat)tgRegister(tgu).then(ok=>{if(ok)regDone[me.id]=1});
+    if(me.id==='admin')tgSetAdminChat(m.chat.id,tgu);else{if(!tgGlobal.adminChat)await loadTgCfg();if(tgGlobal.adminChat)tgRegister(tgu).then(ok=>{if(ok)regDone[me.id]=1})}
     tgApi(tgGlobal.token,'sendMessage',{chat_id:String(m.chat.id),text:'✅ Telegram подключён. Сюда будут приходить ваши новые заметки из Monera.'});
     showToast('Telegram подключён');
     return;
@@ -1577,6 +1579,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&store
 window.addEventListener('focus',()=>{if(me&&store.get(TG_PEND))tgPoll()});
 window.addEventListener('pageshow',()=>{if(me&&store.get(TG_PEND))tgPoll()});
 $('tgConnect').addEventListener('click',tgOpenBot);
+['tgUserState','tgBannerText'].forEach(i=>$(i).addEventListener('click',()=>{const p=tgPending();if(p)copyText(p.code).then(()=>showToast('Код скопирован'))}));
 $('tgBannerBtn').addEventListener('click',tgOpenBot);
 $('tgBannerCheck').addEventListener('click',()=>tgPoll(true));
 $('tgCheck').addEventListener('click',()=>tgPoll(true));

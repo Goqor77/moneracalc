@@ -387,6 +387,26 @@ body.is-admin #toAdm{display:grid}
 .fx .head{stroke-width:2.5;fill:rgba(var(--c),.16);filter:drop-shadow(0 0 6px rgb(var(--c)))}
 @keyframes cdl{from{opacity:0;transform:translateY(14px)}to{opacity:.75;transform:none}}
 @keyframes trd{to{stroke-dashoffset:0}}
+.welcome{position:fixed;inset:0;z-index:80;display:grid;place-content:center;gap:6px;text-align:center;background:radial-gradient(600px 400px at 50% 40%,rgba(227,187,104,.22),transparent 70%),#0c0c0c;animation:wOut .5s ease 1.9s forwards}
+.welcome p{margin:0;color:#e3bb68;font-size:20px;letter-spacing:.04em;opacity:0;animation:wIn .7s ease .3s forwards}
+.welcome h2{margin:0;color:#f3e3b6;font-size:clamp(34px,10vw,52px);opacity:0;transform:translateY(14px);animation:wUp .8s cubic-bezier(.2,1.2,.4,1) .55s forwards}
+.welcome h2:after{content:"";display:block;height:3px;margin:14px auto 0;width:0;border-radius:3px;background:#e3bb68;box-shadow:0 0 18px #e3bb68;animation:wLine 1s ease .9s forwards}
+@keyframes wIn{to{opacity:1}}
+@keyframes wUp{to{opacity:1;transform:none}}
+@keyframes wLine{to{width:120px}}
+@keyframes wOut{to{opacity:0;visibility:hidden}}
+.notif{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:300;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#17150f;border:1px solid rgba(227,187,104,.6);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 28px rgba(227,187,104,.35);animation:nIn .55s cubic-bezier(.2,1.3,.4,1),nGlow 1.6s ease .5s 2}
+.notif i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#e3bb68;color:#14110a;font-style:normal;font-size:20px;animation:nRing 1.2s ease .5s 2}
+.notif span{flex:1;min-width:0;color:#f3e3b6;font-size:14px}
+.notif b{display:block;font-size:15px;color:#fff}
+.notif button{flex:none;width:auto;margin:0;padding:9px 14px;border-radius:99px;font-size:13px}
+.notif .x{background:transparent;border:0;color:#9d968a;padding:6px;font-size:18px}
+.notif.out{animation:nOut .35s ease forwards}
+@keyframes nIn{from{opacity:0;transform:translateY(-120%)}}
+@keyframes nOut{to{opacity:0;transform:translateY(-120%)}}
+@keyframes nGlow{50%{box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 46px rgba(227,187,104,.8)}}
+@keyframes nRing{0%{transform:rotate(0)}15%{transform:rotate(-14deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-8deg)}60%,100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.welcome,.welcome *,.notif,.notif i{animation-duration:.01s!important;animation-delay:0s!important}.welcome{animation-delay:1.5s!important}}
 </style>
 </head>
 <body class="locked">
@@ -1450,8 +1470,8 @@ function histTitle(r){
 }
 const hasBanks=it=>!!((it.from||'').trim()||(it.to||'').trim());
 function histHead(it){return hasBanks(it)?((it.from||'').trim()||'—')+' → '+((it.to||'').trim()||'—'):it.title}
-function histSub(it){return hasBanks(it)?it.title:''}
-function histFull(it){return (hasBanks(it)?'🏦 '+histHead(it)+'\n\n':'')+it.text}
+function histSub(it){const a=hasBanks(it)?it.title:'',n=(it.note||'').trim();return a+(a&&n?' · ':'')+(n?'📝 '+n:'')}
+function histFull(it){return (hasBanks(it)?'🏦 '+histHead(it)+'\n\n':'')+((it.note||'').trim()?'📝 '+it.note.trim()+'\n\n':'')+it.text}
 function fmtSec(ts){
  const d=new Date(ts);
  return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -1476,6 +1496,15 @@ function renderHist(){
   const fi=document.createElement('input'),ti=document.createElement('input');
   [[fi,'Из банка (РФ)',BANKS_RU,it.from],[ti,'В банк (Армения)',BANKS_AM,it.to]].forEach(([el,ph,list,v])=>{el.type='text';el.className='txt';el.placeholder=ph;el.readOnly=true;el.setAttribute('inputmode','none');el.autocomplete='off';el.value=v||'';el.addEventListener('click',()=>openBankPicker(ph,list,el.value,x=>{el.value=x;saveBanks()}))});
   bk.append(fi,ti);
+  const nt=document.createElement('input');nt.type='text';nt.className='txt';nt.maxLength=300;nt.placeholder='📝 Описание операции (необязательно)';nt.value=it.note||'';
+  let noteTimer;
+  nt.addEventListener('input',()=>{
+   it.note=nt.value.trim();
+   const all=histLoad(),x=all.find(y=>y.id===it.id);
+   if(x){x.note=it.note;histSave(all);clearTimeout(noteTimer);noteTimer=setTimeout(()=>tgSync(x),900)}
+   paint();
+  });
+  bk.append(nt);
   bk.addEventListener('click',e=>e.stopPropagation());
   const pre=document.createElement('pre');
   const paint=()=>{b.textContent=histHead(it);sub.textContent=histSub(it);sub.style.display=histSub(it)?'':'none';pre.textContent=histFull(it)};
@@ -1549,7 +1578,7 @@ async function tgApi(token,method,params){
  }catch(e){return {ok:false,description:'Нет связи с Telegram'}}
 }
 function tgText(it){
- return histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+'\n\n'+it.text;
+ return histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
 }
 async function tgNotify(it){
  const c=tgLoad();if(!c)return;
@@ -1572,11 +1601,11 @@ function regParse(text){
  const m={};
  String(text||'').split('\n').slice(1).forEach(l=>{
   const q=l.split('|');
-  if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim()};
+  if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim(),ping:Number(q[4])||0,inbox:Number(q[5])||0};
  });
  return m;
 }
-const regText=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg?'|'+m[k].tg:'')).join('\n');
+const regText=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0):'')).join('\n');
 async function regRead(){
  if(!tgGlobal||!tgGlobal.adminChat)return null;
  const r=await tgApi(tgGlobal.token,'getChat',{chat_id:tgGlobal.adminChat});
@@ -1605,7 +1634,7 @@ const meFullName=()=>regClean(me.id==='admin'?'Админ':me.first+' '+me.last)
 function tgRegister(tgu){
  const uid=me.id,chat=store.get(tgChatKey()),name=meFullName();
  if(!chat)return Promise.resolve(false);
- return regUpdate(m=>{m[uid]={chat,name,tg:tgu||(m[uid]&&m[uid].tg)||''}});
+ return regUpdate(m=>{const o=m[uid]||{};m[uid]={chat,name,tg:tgu||o.tg||'',ping:o.ping||0,inbox:o.inbox||0}});
 }
 function tgUnregister(){const uid=me.id;return regUpdate(m=>{delete m[uid]})}
 const regDone={};
@@ -1721,7 +1750,7 @@ $('tgMsgSend').addEventListener('click',async()=>{
  if(!file)r=await tgApi(tgGlobal.token,'sendMessage',{chat_id:tgGlobal.adminChat,text:body});
  else{r=await upload('sendPhoto','photo');if(!r.ok)r=await upload('sendDocument','document')}
  btn.disabled=false;
- if(r.ok){$('tgMsgText').value='';$('tgMsgPhoto').value='';say('Отправлено администратору ✓','ok');fxSent()}
+ if(r.ok){tgMark([me.id],'ping');$('tgMsgText').value='';$('tgMsgPhoto').value='';say('Отправлено администратору ✓','ok');fxSent()}
  else say('Не отправилось. Проверьте интернет и попробуйте ещё раз.','bad');
 });
 ['tgUserState','tgBannerText'].forEach(i=>$(i).addEventListener('click',()=>{const p=tgPending();if(p)copyText(p.code).then(()=>showToast('Код скопирован'))}));
@@ -1843,7 +1872,7 @@ $('tgSendBtn').addEventListener('click',async()=>{
  btn.disabled=false;
  st.textContent='Отправлено: '+ok+' из '+targets.length+'.'+(bad.length?' Не дошло: '+bad.join(', ')+' (возможно, закрыли бота).':'');
  st.className='hint '+(bad.length?'bad':'ok');
- if(ok)fxSent();
+ if(ok){fxSent();tgMark(to==='all'?Object.keys(tgRegMap).filter(k=>k!=='admin'):[to],'inbox')}
  if(!bad.length){$('tgSendText').value='';$('tgSendPhoto').value=''}
 });
 async function tgCheckPublished(){
@@ -2033,6 +2062,77 @@ if(SERVER){
  const card=document.createElement('div');card.className='card adm-card';
  const b=make();b.style.margin='0';card.appendChild(b);
  $('admTgCard').before(card);
+})();
+/* приветствие после входа, уведомления о сообщениях */
+(()=>{
+ let wasLocked=document.body.classList.contains('locked');
+ new MutationObserver(()=>{
+  const now=document.body.classList.contains('locked');
+  if(wasLocked&&!now&&!document.body.classList.contains('admin'))setTimeout(()=>{
+   let hi='Здравствуйте',name='';
+   try{hi=greeting();name=me?displayName():''}catch(e){}
+   const w=document.createElement('div');w.className='welcome';w.setAttribute('aria-hidden','true');
+   const a=document.createElement('p'),b=document.createElement('h2');
+   a.textContent=hi+',';b.textContent=name||'добро пожаловать';
+   w.append(a,b);w.addEventListener('click',()=>w.remove());
+   document.body.appendChild(w);setTimeout(()=>w.remove(),2500);
+  },0);
+  wasLocked=now;
+ }).observe(document.body,{attributes:true,attributeFilter:['class']});
+
+ const notify=(title,sub,btn,onClick)=>{
+  document.querySelectorAll('.notif').forEach(n=>n.remove());
+  const n=document.createElement('div');n.className='notif';n.setAttribute('role','status');
+  const ic=document.createElement('i');ic.textContent='✉';
+  const t=document.createElement('span'),bb=document.createElement('b');bb.textContent=title;t.append(bb,sub);
+  const go=document.createElement('button');go.type='button';go.textContent=btn;
+  const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','Закрыть');
+  const close=()=>{n.classList.add('out');setTimeout(()=>n.remove(),400)};
+  go.addEventListener('click',()=>{close();onClick()});x.addEventListener('click',close);
+  n.append(ic,t,go,x);document.body.appendChild(n);setTimeout(close,12000);
+  try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+ };
+ const now=()=>Math.floor(Date.now()/1000);
+ /* метка «есть новое сообщение» хранится в закреплённом списке бота */
+ window.tgMark=(ids,field)=>{
+  if(!tgGlobal||!tgGlobal.adminChat)return;
+  regUpdate(m=>ids.forEach(id=>{if(m[id])m[id][field]=now()}));
+ };
+ let busy=false;
+ const poll=async()=>{
+  if(busy||document.hidden||!tgGlobal||!tgGlobal.adminChat)return;
+  const adm=document.body.classList.contains('admin')||(me&&me.id==='admin');
+  if(!adm&&!(me&&document.body.classList.contains('locked')===false))return;
+  busy=true;
+  try{
+   const cur=await regRead();if(!cur)return;
+   if(adm){
+    const key='monera_seen_ping',seen=store.get(key);
+    const top=Math.max(0,...Object.values(cur.map).map(e=>e.ping||0));
+    if(seen===null||seen===undefined){store.set(key,String(top));return}
+    const fresh=Object.entries(cur.map).filter(([id,e])=>id!=='admin'&&(e.ping||0)>Number(seen)).sort((a,b)=>b[1].ping-a[1].ping);
+    if(!fresh.length)return;
+    store.set(key,String(top));
+    const [uid,e]=fresh[0];
+    notify('Сообщение от '+e.name,fresh.length>1?'и ещё от '+(fresh.length-1)+' чел. Текст в Telegram.':'Текст пришёл в Telegram.','Ответить',async()=>{
+     if(!document.body.classList.contains('admin'))await openAdmin();
+     const tab=document.querySelector('.adm-tabs');if(tab)tab.children[1].click();
+     if($('tgSendTo')){$('tgSendTo').value=uid;$('tgSendText').scrollIntoView({block:'center'});$('tgSendText').focus()}
+    });
+   }else{
+    const key='monera_seen_in_'+me.id,e=cur.map[me.id];if(!e)return;
+    const seen=store.get(key);
+    if(seen===null||seen===undefined){store.set(key,String(e.inbox||0));return}
+    if((e.inbox||0)<=Number(seen))return;
+    store.set(key,String(e.inbox));
+    notify('Сообщение от администратора','Текст пришёл в Telegram.','Ответить',()=>{
+     $('openSettings').click();
+     setTimeout(()=>{const t=$('tgMsgText');if(t&&$('tgMsgBox').style.display!=='none'){t.scrollIntoView({block:'center'});t.focus()}},450);
+    });
+   }
+  }finally{busy=false}
+ };
+ setInterval(poll,8000);
 })();
 /* вкладки админки */
 (()=>{

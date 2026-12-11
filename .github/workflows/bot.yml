@@ -1,0 +1,26 @@
+name: Monera bot
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: monera-bot
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node bot.js
+      - name: Сохранить позицию
+        if: always()
+        run: |
+          [ -f bot-state.json ] || exit 0
+          git config user.name "monera-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add bot-state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "bot state"
+          git pull --rebase
+          git push

@@ -284,6 +284,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 body.is-admin #toAdm{display:grid}
 .adm-btns{display:flex;align-items:center;gap:8px}
 .brow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin-bottom:6px;border-radius:16px;border:1px solid var(--line);background:#161615}
+.brow .who{flex:1;min-width:0}
+.brow .who span{display:block}
+.brow .who small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;font-weight:500;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .brow .st{flex:none;font-size:12.5px;font-weight:700;color:var(--muted)}
 .brow .st.on{color:var(--green,#5fd38a)}
 .brow span{flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:break-word;word-break:normal}
@@ -1435,11 +1438,11 @@ function regParse(text){
  const m={};
  String(text||'').split('\n').slice(1).forEach(l=>{
   const q=l.split('|');
-  if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q.slice(2).join(' ').trim()};
+  if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim()};
  });
  return m;
 }
-const regText=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name).join('\n');
+const regText=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg?'|'+m[k].tg:'')).join('\n');
 async function regRead(){
  if(!tgGlobal||!tgGlobal.adminChat)return null;
  const r=await tgApi(tgGlobal.token,'getChat',{chat_id:tgGlobal.adminChat});
@@ -1465,10 +1468,10 @@ function regUpdate(fn){
  return regChain;
 }
 const meFullName=()=>regClean(me.id==='admin'?'Админ':me.first+' '+me.last);
-function tgRegister(){
+function tgRegister(tgu){
  const uid=me.id,chat=store.get(tgChatKey()),name=meFullName();
  if(!chat)return Promise.resolve(false);
- return regUpdate(m=>{m[uid]={chat,name}});
+ return regUpdate(m=>{m[uid]={chat,name,tg:tgu||(m[uid]&&m[uid].tg)||''}});
 }
 function tgUnregister(){const uid=me.id;return regUpdate(m=>{delete m[uid]})}
 const regDone={};
@@ -1477,12 +1480,12 @@ function tgEnsureReg(){
  regDone[me.id]=1;
  tgRegister().then(ok=>{if(!ok)delete regDone[me.id]});
 }
-async function tgSetAdminChat(chat){
+async function tgSetAdminChat(chat,tgu){
  tgGlobal={...tgGlobal,adminChat:String(chat)};
  store.set(TG_CFG,JSON.stringify({v:1,...tgGlobal}));
  await tgPublish({v:1,...tgGlobal},'Telegram: чат админа для списка подключённых');
  renderTg();
- await tgRegister();
+ await tgRegister(tgu);
  refreshTgReg();
 }
 
@@ -1527,7 +1530,8 @@ async function tgPoll(){
    if(m&&typeof m.text==='string'&&m.text.trim()==='/start '+pend.code&&m.chat&&m.chat.type==='private'){
     store.set(tgChatKey(),String(m.chat.id));store.del(TG_PEND);
     renderTgUser();
-    if(me.id==='admin')tgSetAdminChat(m.chat.id);else if(tgGlobal.adminChat)tgRegister().then(ok=>{if(ok)regDone[me.id]=1});
+    const tgu=(m.from&&m.from.username)||'-';
+    if(me.id==='admin')tgSetAdminChat(m.chat.id,tgu);else if(tgGlobal.adminChat)tgRegister(tgu).then(ok=>{if(ok)regDone[me.id]=1});
     tgApi(tgGlobal.token,'sendMessage',{chat_id:String(m.chat.id),text:'✅ Telegram подключён. Сюда будут приходить ваши новые заметки из Monera.'});
     showToast('Telegram подключён');
     return;
@@ -1581,6 +1585,7 @@ $('tgCopy').addEventListener('click',async()=>{
 });
 /* --- админ: кто подключён и рассылка --- */
 let tgRegMap={};
+const tgNick=e=>e&&e.tg&&e.tg!=='-'?'@'+e.tg:'без никнейма';
 function renderTgReg(){
  const box=$('tgUserList');box.textContent='';
  const rows=admList.map(u=>({id:u.id,name:u.first+' '+u.last,e:tgRegMap[u.id]}));
@@ -1588,17 +1593,19 @@ function renderTgReg(){
  let n=0;
  rows.forEach(r=>{
   const row=document.createElement('div');row.className='brow';
-  const sp=document.createElement('span');sp.textContent=r.name;
+  const who=document.createElement('div');who.className='who';
+  const sp=document.createElement('span');sp.textContent=r.name;who.appendChild(sp);
+  if(r.e){const sm=document.createElement('small');sm.textContent='ID '+r.e.chat+' · '+tgNick(r.e);who.appendChild(sm)}
   const st=document.createElement('b');st.className='st'+(r.e?' on':'');st.textContent=r.e?'✓ подключён':'не подключён';
   if(r.e&&r.id!=='admin')n++;
-  row.append(sp,st);box.appendChild(row);
+  row.append(who,st);box.appendChild(row);
  });
  const total=admList.length;
  $('tgRegState').textContent='Подключено пользователей: '+n+' из '+total+'.';
  $('tgRegState').className='hint'+(n?' ok':'');
  const sel=$('tgSendTo'),cur=sel.value||'all';sel.textContent='';
  const all=document.createElement('option');all.value='all';all.textContent='Всем подключённым ('+n+')';sel.appendChild(all);
- admList.forEach(u=>{if(tgRegMap[u.id]){const o=document.createElement('option');o.value=u.id;o.textContent=u.first+' '+u.last;sel.appendChild(o)}});
+ admList.forEach(u=>{if(tgRegMap[u.id]){const o=document.createElement('option');o.value=u.id;o.textContent=u.first+' '+u.last+(tgRegMap[u.id].tg&&tgRegMap[u.id].tg!=='-'?' (@'+tgRegMap[u.id].tg+')':'');sel.appendChild(o)}});
  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'all';
 }
 async function refreshTgReg(){
@@ -1609,6 +1616,12 @@ async function refreshTgReg(){
  const cur=await regRead();
  if(!cur){st.textContent='Не удалось прочитать список из Telegram. Проверьте связь и обновите.';st.className='hint bad';return}
  tgRegMap=cur.map;renderTgReg();
+ /* актуальные никнеймы: спрашиваем у Telegram и, если что-то изменилось, обновляем список */
+ const keys=Object.keys(cur.map);
+ const infos=await Promise.all(keys.map(async k=>{const r=await tgApi(tgGlobal.token,'getChat',{chat_id:cur.map[k].chat});return r.ok&&r.result?(r.result.username||'-'):null}));
+ const diff={};
+ keys.forEach((k,i)=>{if(infos[i]&&cur.map[k].tg!==infos[i]){cur.map[k].tg=infos[i];diff[k]=infos[i]}});
+ if(Object.keys(diff).length){renderTgReg();regUpdate(m=>{Object.keys(diff).forEach(k=>{if(m[k])m[k].tg=diff[k]})})}
 }
 $('tgRegRefresh').addEventListener('click',refreshTgReg);
 $('tgSendBtn').addEventListener('click',async()=>{

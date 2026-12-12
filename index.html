@@ -479,6 +479,25 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
 .altest-r em.wait{background:rgba(227,187,104,.16);color:#e3bb68}
 .altest-r p{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 @keyframes testIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+/* окно курсов Binance */
+.rates-card{max-height:88dvh;overflow:auto}
+.rseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:#141413}
+.rseg button{margin:0;padding:10px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:14px;font-weight:700;box-shadow:none}
+.rseg button.on{background:var(--gold);color:#14110a}
+.rbest{padding:14px;margin-bottom:10px;border-radius:20px;border:1px solid rgba(227,187,104,.45);background:linear-gradient(135deg,rgba(227,187,104,.18),rgba(227,187,104,.04));text-align:center}
+.rbest small{display:block;color:var(--muted);font-size:12.5px}
+.rbest b{display:block;margin:2px 0;font-size:38px;color:var(--cream);animation:testIn .5s cubic-bezier(.2,1.3,.4,1)}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.rchips button{width:auto;margin:0;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#141413;color:var(--muted);font-size:13px;box-shadow:none}
+.rchips button.on{background:var(--gold);border-color:var(--gold);color:#14110a;font-weight:700}
+.rrow{padding:11px 0;border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow div:first-child{display:flex;justify-content:space-between;gap:10px}
+.rrow b{color:var(--cream);font-size:16px}
+.rrow span{color:var(--ink);font-size:14px;overflow-wrap:anywhere;text-align:right}
+.rrow small{display:block;margin-top:3px;color:var(--muted);font-size:12.5px}
+.rfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--muted);font-size:12.5px}
+.rfoot button{width:auto;margin:0;padding:9px 16px;font-size:13px}
 </style>
 </head>
 <body class="locked">
@@ -2403,6 +2422,56 @@ if(SERVER){
    out.hidden=false;
   }finally{btn.disabled=false;btn.textContent='🧪 Тестовая проверка сигнала'}
  });
+})();
+/* кнопка с графиком: окно с лучшими курсами Binance P2P */
+(()=>{
+ const btn=document.createElement('button');btn.type='button';btn.className='iconbtn';btn.id='openRates';btn.setAttribute('aria-label','Курсы Binance');
+ btn.style.width='44px';
+ btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L19 7"/><path d="M15.5 7H19v3.5"/></svg>';
+ const anchor=document.querySelector('#openSettings').previousElementSibling&&document.querySelector('#openSettings').previousElementSibling.classList.contains('bell')?document.querySelector('.bell'):$('openSettings');
+ anchor.before(btn);
+
+ const sec=document.createElement('section');sec.className='sheet';sec.setAttribute('role','dialog');sec.setAttribute('aria-modal','true');sec.setAttribute('aria-label','Курсы Binance');
+ sec.innerHTML='<div class="card sheet-card rates-card"><div class="sheet-head"><h2>Курсы Binance P2P</h2><button class="iconbtn" id="rClose" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hintline" style="margin-top:0">USDT / AMD</p><div class="rseg"><button type="button" data-t="buy" class="on">Купить USDT</button><button type="button" data-t="sell">Продать USDT</button></div><div id="rBody"></div></div>';
+ document.body.appendChild(sec);
+
+ const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let type='buy',data=null,bank='';
+ const body=sec.querySelector('#rBody');
+ const draw=()=>{
+  if(!data){return}
+  const all=(type==='buy'?data.buy:data.sell)||[];
+  const cnt={};all.forEach(v=>(v.pay||[]).forEach(n=>cnt[n]=(cnt[n]||0)+1));
+  const names=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,7);
+  if(bank&&!cnt[bank])bank='';
+  const ads=bank?all.filter(v=>(v.pay||[]).includes(bank)):all;
+  const age=Math.max(0,Math.round((Date.now()-data.updated)/60000));
+  let s='';
+  if(!ads.length){s='<p class="hintline">Нет объявлений.</p>'}
+  else{
+   s+='<div class="rbest"><small>'+(type==='buy'?'Лучшая цена покупки':'Лучшая цена продажи')+(bank?' · '+esc(bank):'')+'</small><b>'+fmt(ads[0].price)+' AMD</b><small>за 1 USDT</small></div>';
+  }
+  s+='<div class="rchips"><button type="button" data-b=""'+(bank?'':' class="on"')+'>Все банки</button>'+names.map(n=>'<button type="button" data-b="'+esc(n)+'"'+(bank===n?' class="on"':'')+'>'+esc(n)+'</button>').join('')+'</div>';
+  s+=ads.slice(0,6).map(v=>'<div class="rrow"><div><b>'+fmt(v.price)+' AMD</b><span>'+esc(v.name||'—')+'</span></div><small>'+fmt(v.min,0)+' – '+fmt(v.max,0)+' AMD · '+esc((v.pay||[]).slice(0,3).join(', ')||'способ не указан')+'</small></div>').join('');
+  s+='<div class="rfoot"><span>Данные '+age+' мин назад</span><button type="button" class="ghost" id="rRefresh">Обновить</button></div>';
+  body.innerHTML=s;
+  body.querySelectorAll('.rchips button').forEach(b=>b.addEventListener('click',()=>{bank=b.dataset.b;draw()}));
+  const rf=body.querySelector('#rRefresh');if(rf)rf.addEventListener('click',()=>load(true));
+ };
+ const load=async force=>{
+  if(!data||force)body.innerHTML='<p class="hintline">Загружаю курсы…</p>';
+  try{
+   const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw 0;
+   data=await r.json();draw();
+  }catch(e){body.innerHTML='<p class="hintline bad">Курсы пока недоступны. Попробуйте позже.</p>'}
+ };
+ const close=()=>sec.classList.remove('open');
+ btn.addEventListener('click',()=>{sec.classList.add('open');load(false)});
+ sec.querySelector('#rClose').addEventListener('click',close);
+ sec.addEventListener('click',e=>{if(e.target===sec)close()});
+ sec.querySelectorAll('.rseg button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.t;bank='';sec.querySelectorAll('.rseg button').forEach(x=>x.classList.toggle('on',x===b));draw()}));
 })();
 /* вкладки админки */
 (()=>{

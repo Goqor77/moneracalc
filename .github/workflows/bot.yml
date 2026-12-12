@@ -10,6 +10,7 @@ concurrency:
 jobs:
   bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - run: node bot.js
@@ -22,5 +23,4 @@ jobs:
           git add bot-state.json
           git diff --cached --quiet && exit 0
           git commit -m "bot state"
-          git pull --rebase
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep $((i*3)); done

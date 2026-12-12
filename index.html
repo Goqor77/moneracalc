@@ -2538,21 +2538,44 @@ function tradeArt(good){
  const panel=document.createElement('div');panel.className='npanel rpanel';panel.hidden=true;
  panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Курсы Binance P2P');
  document.body.appendChild(panel);
- let data=null,side='buy',busy=false,failed='';
+ let data=null,side='buy',busy=false,failed='',note='';
  const parseAmt=v=>{v=String(v||'').replace(/\s/g,'').replace(',','.');const n=Number(v);return v!==''&&isFinite(n)&&n>0?n:0};
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
- async function load(){
-  if(busy)return;busy=true;failed='';draw();
+ const BIN='https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search';
+ const mapAds=j=>j.data.map(x=>({price:Number(x.adv.price),min:Number(x.adv.minSingleTransAmount),max:Number(x.adv.maxSingleTransAmount),qty:Number(x.adv.tradableQuantity),pay:(x.adv.tradeMethods||[]).map(m=>m.tradeMethodName||m.identifier).filter(Boolean),name:(x.advertiser&&x.advertiser.nickName)||'',rate:x.advertiser?x.advertiser.monthFinishRate:null,orders:x.advertiser?x.advertiser.monthOrderCount:null}));
+ async function direct(tradeType){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);
   try{
-   const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
-   if(!r.ok)throw new Error('nofile');
+   const r=await fetch(BIN,{method:'POST',headers:{'content-type':'application/json'},signal:ac.signal,body:JSON.stringify({fiat:'AMD',asset:'USDT',tradeType,page:1,rows:20,payTypes:[],countries:[],publisherType:null,proMerchantAds:false,shieldMerchantAds:false})});
+   if(!r.ok)throw new Error('http');
    const j=await r.json();
-   if(!j||!Array.isArray(j.buy)||!Array.isArray(j.sell))throw new Error('nodata');
-   data={updated:Number(j.updated)||0,
-    buy:j.buy.slice().sort((a,b)=>a.price-b.price),
-    sell:j.sell.slice().sort((a,b)=>b.price-a.price)};
-  }catch(e){failed=e.message==='nofile'?'Файл курсов ещё не создан. Запустите «Monera P2P rates» во вкладке Actions на GitHub.':'Не удалось получить курсы. Попробуйте позже.'}
+   if(!j||!Array.isArray(j.data)||!j.data.length)throw new Error('empty');
+   return mapAds(j);
+  }finally{clearTimeout(t)}
+ }
+ async function load(manual){
+  if(busy)return;busy=true;failed='';note='';draw();
+  const prevUpdated=data?data.updated:0;
+  let got=null;
+  if(manual===true){
+   try{
+    const [buy,sell]=await Promise.all([direct('BUY'),direct('SELL')]);
+    got={updated:Date.now(),live:true,buy:buy.sort((a,b)=>a.price-b.price),sell:sell.sort((a,b)=>b.price-a.price)};
+    note='Курсы получены напрямую с Binance.';
+   }catch(e){got=null}
+  }
+  if(!got){
+   try{
+    const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('nofile');
+    const j=await r.json();
+    if(!j||!Array.isArray(j.buy)||!Array.isArray(j.sell))throw new Error('nodata');
+    got={updated:Number(j.updated)||0,live:false,buy:j.buy.slice().sort((a,b)=>a.price-b.price),sell:j.sell.slice().sort((a,b)=>b.price-a.price)};
+    if(manual===true)note=got.updated&&got.updated!==prevUpdated?'Файл обновился, показаны новые данные.':'Проверено только что: новых данных пока нет. GitHub обновляет файл примерно раз в 5 минут, иногда дольше.';
+   }catch(e){failed=data?'':(e.message==='nofile'?'Файл курсов ещё не создан. Запустите «Monera P2P rates» во вкладке Actions на GitHub.':'Не удалось получить курсы. Попробуйте позже.');if(data&&manual===true)note='Не удалось проверить обновление. Показаны прежние данные.'}
+  }
+  if(got)data=got;
   busy=false;draw();
  }
 
@@ -2563,15 +2586,16 @@ function tradeArt(good){
   panel.textContent='';
   const head=el('div','nh');
   head.append(el('h3',null,'Курсы Binance'));
-  const rf=el('button',null,busy?'…':'Обновить');rf.type='button';rf.disabled=busy;rf.addEventListener('click',load);
+  const rf=el('button',null,busy?'…':'Обновить');rf.type='button';rf.disabled=busy;rf.addEventListener('click',()=>load(true));
   head.appendChild(rf);panel.appendChild(head);
 
   if(failed){panel.appendChild(el('p','rp-empty',failed));return}
   if(!data){panel.appendChild(el('p','rp-empty','Загрузка курсов…'));return}
 
   const age=data.updated?Math.max(0,Math.round((Date.now()-data.updated)/60000)):null;
-  const old=age!==null&&age>20;
-  panel.appendChild(el('p','rp-meta'+(old?' old':''),'USDT / AMD · '+(age===null?'время обновления неизвестно':(old?'данные устарели: '+age+' мин назад. Проверьте вкладку Actions на GitHub.':'обновлено '+age+' мин назад'))));
+  const old=!data.live&&age!==null&&age>20;
+  panel.appendChild(el('p','rp-meta'+(old?' old':''),'USDT / AMD · '+(data.live?'получено напрямую с Binance, только что':age===null?'время обновления неизвестно':old?'данные устарели: '+age+' мин назад. Проверьте вкладку Actions на GitHub.':'в файле данные '+age+' мин назад')));
+  if(note)panel.appendChild(el('p','rp-meta',note));
 
   const seg=el('div','rp-seg');seg.setAttribute('role','tablist');
   [['buy','Купить USDT'],['sell','Продать USDT']].forEach(([k,t])=>{
@@ -2616,7 +2640,7 @@ function tradeArt(good){
  }
 
  const btns=[];
- const open=()=>{panel.hidden=false;draw();load()};
+ const open=()=>{panel.hidden=false;draw();load(false)};
  const toggle=e=>{
   if(!panel.hidden){panel.hidden=true;return}
   open();

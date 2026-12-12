@@ -38,7 +38,9 @@ const HELP_ADMIN = 'ℹ️ Monera, администратор\n\n• Списо�
       const again = u.result.some(y => y.update_id > x.update_id && y.message && String(y.message.chat.id) === chat && (y.message.text || '').startsWith('/start '));
       if (!again) {
         if (i > 0) {
+          const uid = lines[i].split('|')[0];
           lines.splice(i, 1);
+          for (let n = lines.length - 1; n > 0; n--) { const q = lines[n].split('|'); if (q[0] === '!' && q[2] === uid) lines.splice(n, 1); }
           const e = await tg('editMessageText', { chat_id: boss, message_id: pin.message_id, text: lines.join('\n') });
           if (!e.ok) throw new Error(e.description);
         }

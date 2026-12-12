@@ -1678,7 +1678,7 @@ async function tgApi(token,method,params){
  }catch(e){return {ok:false,description:'Нет связи с Telegram'}}
 }
 function tgText(it){
- return histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
+ return '#заметки\n'+histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
 }
 async function tgNotify(it){
  const c=tgLoad();if(!c)return;
@@ -1702,13 +1702,13 @@ function regParse(text){
  const m={};regNote=null;regAlerts={};
  String(text||'').split('\n').slice(1).forEach(l=>{
   const q=l.split('|');
-  if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,fired:q[4]==='1'};return}
+  if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,last:q[4]==='1'?(Number(q[3])||0):(Number(q[4])||0)};return}
   if(q[0]==='@'&&q.length>=5){regNote={ts:Number(q[2])||0,target:q[3],text:q.slice(4).join('|')};return}
   if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim(),ping:Number(q[4])||0,inbox:Number(q[5])||0,ptext:q.slice(6).join('|').trim()};
  });
  return m;
 }
-const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(regAlerts[k].fired?1:0)).join('');
+const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(Number(regAlerts[k].last)||0)).join('');
 const regText=m=>{let s=regText0(m);if(s.length>3900){const c={};Object.keys(m).forEach(k=>c[k]=Object.assign({},m[k],{ptext:''}));s=regText0(c)}return s};
 async function regRead(){
  if(!tgGlobal||!tgGlobal.adminChat)return null;
@@ -2318,7 +2318,7 @@ if(SERVER){
 /* сигнал по курсу P2P: порог хранится в закреплённом списке бота, проверяет GitHub Actions */
 (()=>{
  const box=document.createElement('div');box.style.display='none';
- box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
+ box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут. Если цена упадёт ещё ниже, придёт новое уведомление. Когда цена вернётся выше порога, всё начнётся заново.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
  $('tgMsgBox').after(box);
  const say=(t,c)=>{$('alState').textContent=t;$('alState').className='hintline '+(c||'')};
  const connected=()=>me&&tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey());
@@ -2335,7 +2335,7 @@ if(SERVER){
   if(on&&!(v>0)){say('Введите цену, например 366.','bad');return}
   say('Сохраняю…');
   try{
-   if(!await regUpdate(()=>{if(on)regAlerts[me.id]={price:v,fired:false};else delete regAlerts[me.id]}))throw 0;
+   if(!await regUpdate(()=>{if(on)regAlerts[me.id]={price:v,last:0};else delete regAlerts[me.id]}))throw 0;
    $('alOff').style.display=on?'':'none';
    say(on?'Сигнал включён: цена не выше '+v+' AMD.':'Сигнал выключен.','ok');
   }catch(e){say('Не удалось сохранить. Попробуйте ещё раз.','bad')}

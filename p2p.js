@@ -23,7 +23,12 @@ async function ads(tradeType) {
   }));
 }
 
-// Сигналы: пользователи задают порог в настройках сайта, он хранится в закреплённом сообщении бота.
+// Сигналы: пользователь задаёт порог в настройках сайта, он хранится в закреплённом сообщении бота.
+// Строка порога: !|x|<uid>|<порог>|<последняя цена, о которой сообщили; 0 = ещё не сообщали>
+// Правила:
+//  1) цена упала до порога или ниже: присылаем уведомление и запоминаем эту цену;
+//  2) цена стала ещё ниже последнего уведомления: присылаем новое и запоминаем её;
+//  3) цена поднялась выше порога: сбрасываем и начинаем сначала.
 async function alerts(buy) {
   const cfg = JSON.parse(fs.readFileSync('tg.json', 'utf8'));
   if (!cfg.token || !cfg.adminChat) return;
@@ -31,28 +36,35 @@ async function alerts(buy) {
   const c = await tg('getChat', { chat_id: cfg.adminChat });
   const pin = c.ok && c.result.pinned_message;
   if (!pin || !pin.text || !pin.text.startsWith('📋 Monera')) return;
-  const lines = pin.text.split('\n'), best = buy[0].price;
+  const lines = pin.text.split('\n'), best = Math.min.apply(null, buy.map(x => x.price));
   let changed = false;
   for (let n = 1; n < lines.length; n++) {
     const q = lines[n].split('|');
     if (q[0] !== '!' || q.length < 5) continue;
-    const uid = q[2], limit = Number(q[3]), fired = q[4] === '1';
-    if (best <= limit && !fired) {
+    const uid = q[2], limit = Number(q[3]);
+    let last = q[4] === '1' ? limit : (Number(q[4]) || 0);      // '1' — старый формат: уже сообщали на пороге
+    if (!(limit > 0)) continue;
+    if (best <= limit && (last === 0 || best < last)) {
       const row = lines.find(l => { const p = l.split('|'); return p[0] === uid && /^-?\d+$/.test(p[1]); });
       const chat = row ? row.split('|')[1] : (uid === 'admin' ? cfg.adminChat : '');
       if (!chat) continue;
-      const s = await tg('sendMessage', { chat_id: chat, text: '📉 USDT/AMD: в Binance P2P можно купить по ' + best + ' AMD. Это не выше вашего порога ' + limit + ' AMD.' });
-      if (s.ok) { lines[n] = '!|x|' + uid + '|' + limit + '|1'; changed = true; }
-    } else if (best > limit && fired) {
-      lines[n] = '!|x|' + uid + '|' + limit + '|0'; changed = true;
+      const text = last === 0
+        ? '📉 USDT/AMD: в Binance P2P можно купить по ' + best + ' AMD. Это не выше вашего порога ' + limit + ' AMD.'
+        : '📉 USDT/AMD: курс стал ещё ниже: ' + best + ' AMD (прошлое уведомление: ' + last + ' AMD). Ваш порог: ' + limit + ' AMD.';
+      const s = await tg('sendMessage', { chat_id: chat, text });
+      if (s.ok) { lines[n] = '!|x|' + uid + '|' + limit + '|' + best; changed = true; }
+    } else if (best > limit && last !== 0) {
+      lines[n] = '!|x|' + uid + '|' + limit + '|0'; changed = true;     // цена выше порога: начинаем сначала
     }
   }
   if (changed) await tg('editMessageText', { chat_id: cfg.adminChat, message_id: pin.message_id, text: lines.join('\n') });
 }
 
-(async () => {
+async function main() {
   const [buy, sell] = await Promise.all([ads('BUY'), ads('SELL')]);
   fs.writeFileSync('p2p.json', JSON.stringify({ updated: Date.now(), buy, sell }) + '\n');
   try { await alerts(buy); } catch (e) { console.error('Сигналы: ' + e.message); }
   console.log('Покупка USDT от', buy[0].price, 'AMD; продажа до', sell[0].price, 'AMD');
-})().catch(e => { console.error(e.message); process.exit(1); });
+}
+if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
+module.exports = { alerts, ads };

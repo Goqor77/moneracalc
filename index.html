@@ -425,6 +425,34 @@ body.is-admin #toAdm{display:grid}
 .nb button{width:auto;margin:10px 0 0;padding:8px 16px;border-radius:99px;font-size:13px}
 .ne{margin:0;padding:34px 20px;text-align:center;color:#8d8d99}
 .nclear{margin:12px 20px 18px;width:calc(100% - 40px)}
+
+/* лучшие курсы Binance P2P */
+.rpanel{padding-bottom:14px}
+.rpanel .nh button{width:auto;margin:0;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line,#2a2a33);background:#1b1b22;color:var(--gold,#e3bb68);cursor:pointer}
+.rp-meta{margin:10px 22px 0;color:#9a968c;font-size:13px;line-height:1.4}
+.rp-meta.old{color:#ff9f6b}
+.rp-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 18px 0;padding:4px;border:1px solid #2a2a33;border-radius:16px;background:#101015}
+.rp-seg button{width:auto;margin:0;padding:11px 8px;border:0;border-radius:12px;background:none;color:#9a968c;font:700 14px/1 inherit;cursor:pointer}
+.rp-seg button[aria-selected="true"]{background:#e3bb68;color:#14110a}
+.rp-amt{display:block;margin:12px 18px 0;width:calc(100% - 36px);padding:12px 14px;border-radius:14px;border:1px solid #2a2a33;background:#0f0f14;color:#f5f3ee;font:600 16px/1.2 inherit}
+.rp-amt:focus{outline:none;border-color:#e3bb68}
+.rp-best{margin:14px 22px 4px}
+.rp-best small{display:block;color:#9a968c;font-size:12.5px}
+.rp-best b{display:block;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#f3e3b6;font-variant-numeric:tabular-nums}
+.rp-best b span{font-size:16px;font-weight:700;color:#9a968c;margin-left:4px}
+.rp-list{margin:8px 14px 0}
+.rp-row{padding:12px 12px;border-top:1px solid #23232b}
+.rp-row:first-child{border-top:0}
+.rp-row .p{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rp-row .p b{font-size:19px;font-variant-numeric:tabular-nums;color:#f5f3ee}
+.rp-row .p em{font-style:normal;color:#9a968c;font-size:12.5px;text-align:right;overflow-wrap:anywhere}
+.rp-row .l{margin-top:3px;color:#b8b4a8;font-size:13px;line-height:1.4}
+.rp-row .t{margin-top:2px;color:#8b877c;font-size:12.5px;overflow-wrap:anywhere}
+.rp-row.top .p b{color:#5fd37a}
+.rp-empty{margin:18px 22px;color:#9a968c;font-size:14px;line-height:1.5}
+.rp-foot{margin:12px 22px 0;color:#7d7a70;font-size:12px;line-height:1.5}
+.rp-foot a{color:#e3bb68}
+
 /* исправления: пустая плашка сверху и шапка на узких экранах */
 .toast:not(.show){opacity:0;visibility:hidden;pointer-events:none}
 .toast:empty{display:none}
@@ -479,25 +507,6 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
 .altest-r em.wait{background:rgba(227,187,104,.16);color:#e3bb68}
 .altest-r p{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 @keyframes testIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
-/* окно курсов Binance */
-.rates-card{max-height:88dvh;overflow:auto}
-.rseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:#141413}
-.rseg button{margin:0;padding:10px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:14px;font-weight:700;box-shadow:none}
-.rseg button.on{background:var(--gold);color:#14110a}
-.rbest{padding:14px;margin-bottom:10px;border-radius:20px;border:1px solid rgba(227,187,104,.45);background:linear-gradient(135deg,rgba(227,187,104,.18),rgba(227,187,104,.04));text-align:center}
-.rbest small{display:block;color:var(--muted);font-size:12.5px}
-.rbest b{display:block;margin:2px 0;font-size:38px;color:var(--cream);animation:testIn .5s cubic-bezier(.2,1.3,.4,1)}
-.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.rchips button{width:auto;margin:0;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#141413;color:var(--muted);font-size:13px;box-shadow:none}
-.rchips button.on{background:var(--gold);border-color:var(--gold);color:#14110a;font-weight:700}
-.rrow{padding:11px 0;border-top:1px solid var(--line)}
-.rrow:first-child{border-top:0}
-.rrow div:first-child{display:flex;justify-content:space-between;gap:10px}
-.rrow b{color:var(--cream);font-size:16px}
-.rrow span{color:var(--ink);font-size:14px;overflow-wrap:anywhere;text-align:right}
-.rrow small{display:block;margin-top:3px;color:var(--muted);font-size:12.5px}
-.rfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--muted);font-size:12.5px}
-.rfoot button{width:auto;margin:0;padding:9px 16px;font-size:13px}
 </style>
 </head>
 <body class="locked">
@@ -2423,56 +2432,6 @@ if(SERVER){
   }finally{btn.disabled=false;btn.textContent='🧪 Тестовая проверка сигнала'}
  });
 })();
-/* кнопка с графиком: окно с лучшими курсами Binance P2P */
-(()=>{
- const btn=document.createElement('button');btn.type='button';btn.className='iconbtn';btn.id='openRates';btn.setAttribute('aria-label','Курсы Binance');
- btn.style.width='44px';
- btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L19 7"/><path d="M15.5 7H19v3.5"/></svg>';
- const anchor=document.querySelector('#openSettings').previousElementSibling&&document.querySelector('#openSettings').previousElementSibling.classList.contains('bell')?document.querySelector('.bell'):$('openSettings');
- anchor.before(btn);
-
- const sec=document.createElement('section');sec.className='sheet';sec.setAttribute('role','dialog');sec.setAttribute('aria-modal','true');sec.setAttribute('aria-label','Курсы Binance');
- sec.innerHTML='<div class="card sheet-card rates-card"><div class="sheet-head"><h2>Курсы Binance P2P</h2><button class="iconbtn" id="rClose" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hintline" style="margin-top:0">USDT / AMD</p><div class="rseg"><button type="button" data-t="buy" class="on">Купить USDT</button><button type="button" data-t="sell">Продать USDT</button></div><div id="rBody"></div></div>';
- document.body.appendChild(sec);
-
- const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
- const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- let type='buy',data=null,bank='';
- const body=sec.querySelector('#rBody');
- const draw=()=>{
-  if(!data){return}
-  const all=(type==='buy'?data.buy:data.sell)||[];
-  const cnt={};all.forEach(v=>(v.pay||[]).forEach(n=>cnt[n]=(cnt[n]||0)+1));
-  const names=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,7);
-  if(bank&&!cnt[bank])bank='';
-  const ads=bank?all.filter(v=>(v.pay||[]).includes(bank)):all;
-  const age=Math.max(0,Math.round((Date.now()-data.updated)/60000));
-  let s='';
-  if(!ads.length){s='<p class="hintline">Нет объявлений.</p>'}
-  else{
-   s+='<div class="rbest"><small>'+(type==='buy'?'Лучшая цена покупки':'Лучшая цена продажи')+(bank?' · '+esc(bank):'')+'</small><b>'+fmt(ads[0].price)+' AMD</b><small>за 1 USDT</small></div>';
-  }
-  s+='<div class="rchips"><button type="button" data-b=""'+(bank?'':' class="on"')+'>Все банки</button>'+names.map(n=>'<button type="button" data-b="'+esc(n)+'"'+(bank===n?' class="on"':'')+'>'+esc(n)+'</button>').join('')+'</div>';
-  s+=ads.slice(0,6).map(v=>'<div class="rrow"><div><b>'+fmt(v.price)+' AMD</b><span>'+esc(v.name||'—')+'</span></div><small>'+fmt(v.min,0)+' – '+fmt(v.max,0)+' AMD · '+esc((v.pay||[]).slice(0,3).join(', ')||'способ не указан')+'</small></div>').join('');
-  s+='<div class="rfoot"><span>Данные '+age+' мин назад</span><button type="button" class="ghost" id="rRefresh">Обновить</button></div>';
-  body.innerHTML=s;
-  body.querySelectorAll('.rchips button').forEach(b=>b.addEventListener('click',()=>{bank=b.dataset.b;draw()}));
-  const rf=body.querySelector('#rRefresh');if(rf)rf.addEventListener('click',()=>load(true));
- };
- const load=async force=>{
-  if(!data||force)body.innerHTML='<p class="hintline">Загружаю курсы…</p>';
-  try{
-   const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
-   if(!r.ok)throw 0;
-   data=await r.json();draw();
-  }catch(e){body.innerHTML='<p class="hintline bad">Курсы пока недоступны. Попробуйте позже.</p>'}
- };
- const close=()=>sec.classList.remove('open');
- btn.addEventListener('click',()=>{sec.classList.add('open');load(false)});
- sec.querySelector('#rClose').addEventListener('click',close);
- sec.addEventListener('click',e=>{if(e.target===sec)close()});
- sec.querySelectorAll('.rseg button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.t;bank='';sec.querySelectorAll('.rseg button').forEach(x=>x.classList.toggle('on',x===b));draw()}));
-})();
 /* вкладки админки */
 (()=>{
  const cards=[...document.querySelectorAll('#adm .adm-card')];
@@ -2570,6 +2529,115 @@ function tradeArt(good){
  });
  sw.addEventListener('click',()=>{if(manualOn())store.set('monera_manual','off');else store.del('monera_manual');shot=null;paint();render()});
  $('tgBox').before(sw);paint();
+})();
+
+/* кнопка «Лучшие курсы Binance P2P» рядом с колокольчиком */
+(()=>{
+ const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d});
+ const AK='monera_p2p_amount';
+ const panel=document.createElement('div');panel.className='npanel rpanel';panel.hidden=true;
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Курсы Binance P2P');
+ document.body.appendChild(panel);
+ let data=null,side='buy',busy=false,failed='';
+ const parseAmt=v=>{v=String(v||'').replace(/\s/g,'').replace(',','.');const n=Number(v);return v!==''&&isFinite(n)&&n>0?n:0};
+ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+ async function load(){
+  if(busy)return;busy=true;failed='';draw();
+  try{
+   const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw new Error('nofile');
+   const j=await r.json();
+   if(!j||!Array.isArray(j.buy)||!Array.isArray(j.sell))throw new Error('nodata');
+   data={updated:Number(j.updated)||0,
+    buy:j.buy.slice().sort((a,b)=>a.price-b.price),
+    sell:j.sell.slice().sort((a,b)=>b.price-a.price)};
+  }catch(e){failed=e.message==='nofile'?'Файл курсов ещё не создан. Запустите «Monera P2P rates» во вкладке Actions на GitHub.':'Не удалось получить курсы. Попробуйте позже.'}
+  busy=false;draw();
+ }
+
+ function draw(){
+  const keep=panel.querySelector('.rp-amt');
+  const amtVal=keep?keep.value:(localStorage.getItem(AK)||'');
+  const hadFocus=keep&&document.activeElement===keep;
+  panel.textContent='';
+  const head=el('div','nh');
+  head.append(el('h3',null,'Курсы Binance'));
+  const rf=el('button',null,busy?'…':'Обновить');rf.type='button';rf.disabled=busy;rf.addEventListener('click',load);
+  head.appendChild(rf);panel.appendChild(head);
+
+  if(failed){panel.appendChild(el('p','rp-empty',failed));return}
+  if(!data){panel.appendChild(el('p','rp-empty','Загрузка курсов…'));return}
+
+  const age=data.updated?Math.max(0,Math.round((Date.now()-data.updated)/60000)):null;
+  const old=age!==null&&age>20;
+  panel.appendChild(el('p','rp-meta'+(old?' old':''),'USDT / AMD · '+(age===null?'время обновления неизвестно':(old?'данные устарели: '+age+' мин назад. Проверьте вкладку Actions на GitHub.':'обновлено '+age+' мин назад'))));
+
+  const seg=el('div','rp-seg');seg.setAttribute('role','tablist');
+  [['buy','Купить USDT'],['sell','Продать USDT']].forEach(([k,t])=>{
+   const b=el('button',null,t);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(side===k));
+   b.addEventListener('click',()=>{side=k;draw()});seg.appendChild(b);
+  });
+  panel.appendChild(seg);
+
+  const inp=el('input','rp-amt');inp.type='text';inp.inputMode='decimal';inp.placeholder='Ваша сумма в AMD (необязательно)';
+  inp.setAttribute('aria-label','Ваша сумма в AMD');inp.autocomplete='off';inp.value=amtVal;
+  inp.addEventListener('input',()=>{try{localStorage.setItem(AK,inp.value)}catch(e){}drawList()});
+  panel.appendChild(inp);
+
+  const best=el('div','rp-best'),list=el('div','rp-list'),foot=el('p','rp-foot');
+  panel.append(best,list,foot);
+  foot.append('Курсы обновляются на GitHub примерно раз в 5 минут. ');
+  const a=el('a',null,'Открыть Binance P2P');a.target='_blank';a.rel='noopener';
+  a.href='https://p2p.binance.com/ru/trade/'+(side==='buy'?'buy':'sell')+'/USDT?fiat=AMD';foot.appendChild(a);
+
+  function drawList(){
+   const amt=parseAmt(inp.value),all=data[side];
+   const ads=amt?all.filter(x=>x.min<=amt&&amt<=x.max):all;
+   best.textContent='';list.textContent='';
+   if(!ads.length){
+    best.appendChild(el('small',null,side==='buy'?'Лучшая цена покупки':'Лучшая цена продажи'));
+    list.appendChild(el('p','rp-empty','Нет объявлений под сумму '+fmt(amt,0)+' AMD. Очистите поле, чтобы увидеть все.'));return;
+   }
+   best.appendChild(el('small',null,(side==='buy'?'Лучшая цена покупки USDT':'Лучшая цена продажи USDT')+(amt?' для '+fmt(amt,0)+' AMD':'')));
+   const big=el('b',null,fmt(ads[0].price));big.appendChild(el('span',null,'AMD'));best.appendChild(big);
+   ads.slice(0,6).forEach((x,i)=>{
+    const row=el('div','rp-row'+(i===0?' top':''));
+    const p=el('div','p');p.appendChild(el('b',null,fmt(x.price)));
+    p.appendChild(el('em',null,(x.name||'Продавец')+(x.rate!=null?' · '+fmt(x.rate*100,0)+'%':'')+(x.orders?' · '+fmt(x.orders,0)+' сделок':'')));
+    row.appendChild(p);
+    row.appendChild(el('div','l','Лимит: '+fmt(x.min,0)+' – '+fmt(x.max,0)+' AMD · доступно '+fmt(x.qty,0)+' USDT'));
+    if(x.pay&&x.pay.length)row.appendChild(el('div','t',x.pay.join(', ')));
+    list.appendChild(row);
+   });
+  }
+  drawList();
+  if(hadFocus){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}
+ }
+
+ const btns=[];
+ const open=()=>{panel.hidden=false;draw();load()};
+ const toggle=e=>{
+  if(!panel.hidden){panel.hidden=true;return}
+  open();
+ };
+ const mk=()=>{
+  const b=el('button','iconbtn rates');b.type='button';b.setAttribute('aria-label','Лучшие курсы Binance');b.title='Курсы Binance P2P';
+  b.style.position='relative';
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
+  b.addEventListener('click',toggle);btns.push(b);return b;
+ };
+ document.querySelectorAll('.bell').forEach(bell=>{
+  bell.before(mk());
+  bell.addEventListener('click',()=>{panel.hidden=true});
+ });
+ document.addEventListener('click',e=>{
+  if(panel.hidden)return;
+  const path=e.composedPath?e.composedPath():[];
+  if(path.includes(panel)||btns.some(b=>path.includes(b)))return;
+  panel.hidden=true;
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)panel.hidden=true});
 })();
 </script>
 </body>

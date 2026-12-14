@@ -146,6 +146,8 @@ body.srv .only-static{display:none}
 select.txt{background-color:#141413}
 .hintline.ok,.hint.ok{color:var(--green)}.hintline.bad{color:var(--red)}
 
+body.srv #appBox{display:none!important}
+
 /* login gate */
 .gate{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;align-items:center;justify-content:center;padding:20px;background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.12),transparent 65%),var(--bg);overflow:auto}
 body.locked .gate{display:flex}
@@ -614,6 +616,7 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
    <p class="cap">Пользователи</p>
    <div id="admList"></div>
    <button id="admAdd" type="button">Добавить пользователя</button>
+   <button class="ghost only-srv" id="admCopyList" type="button">Скопировать список: имя, пароль, процент</button>
   </div>
   <div class="card adm-card" id="admBanksCard">
    <p class="cap">Банки</p>
@@ -703,6 +706,14 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
   <div class="sw-row">
    <div><b>Разрешить менять процент</b><small id="swHint">Пользователь сможет менять ставку в калькуляторе</small></div>
    <button class="sw-btn" id="ePctAllow" type="button" role="switch" aria-checked="true" aria-label="Разрешить менять процент"><i></i></button>
+  </div>
+  <div id="eTgBox" style="display:none">
+   <span class="lbl">Telegram</span>
+   <p class="hintline" id="eTgState"></p>
+   <input class="txt" id="eTgLink" type="text" readonly style="display:none" aria-label="Ссылка для подключения">
+   <button class="ghost" id="eTgMake" type="button">Создать ссылку для подключения</button>
+   <button class="ghost" id="eTgCopy" type="button" style="display:none">Скопировать ссылку</button>
+   <button class="out" id="eTgOff" type="button" style="display:none">Отключить Telegram у пользователя</button>
   </div>
   <p class="err" id="eErr" role="alert"></p>
   <button id="eSave" type="button">Сохранить</button>
@@ -950,7 +961,7 @@ function applyRateLock(){
 }
 $('rate').addEventListener('input',()=>{if(rateLocked()&&$('rate').value!==me.pct){$('rate').value=me.pct;render()}});
 /* ---------- сервер (Cloudflare Worker). Пусто = работа без сервера ---------- */
-const API_BASE='';
+const API_BASE='https://monera.goqorkurieghyan.workers.dev';
 const SERVER=!!API_BASE;
 if(SERVER)document.body.classList.add('srv');
 async function api(path,opts={}){
@@ -980,18 +991,21 @@ async function tryLogin(){
  const btn=$('login');btn.disabled=true;
  try{
   if(SERVER){
-   const r=await api('/login',{method:'POST',body:{password:v}});
-   if(r.status===0){$('err').textContent='Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';return}
-   if(r.status===429){$('err').textContent='Слишком много попыток. Подождите несколько минут.';return}
-   if(r.status===401){badPw();return}
-   if(!r.ok||!r.data){$('err').textContent='Ошибка сервера. Попробуйте позже.';return}
-   fails=0;$('err').textContent='';$('pw').value='';
-   if(r.data.role==='admin'){admToken=r.data.token;await openAdmin();return}
-   store.set('monera_token',r.data.token);
-   enter(r.data.user);
-   return;
-  }
-  await usersReady;
+    const r=await api('/login',{method:'POST',body:{password:v}});
+    const unavailable=r.status===0||(r.status===500&&r.data&&r.data.error==='not_configured');
+    if(!unavailable){
+     if(r.status===429){$('err').textContent='Слишком много попыток. Подождите несколько минут.';return}
+     if(r.status===401){badPw();return}
+     if(!r.ok||!r.data){$('err').textContent='Ошибка сервера. Попробуйте позже.';return}
+     fails=0;$('err').textContent='';$('pw').value='';
+     if(r.data.role==='admin'){admToken=r.data.token;await openAdmin();return}
+     store.set('monera_token',r.data.token);
+     enter(r.data.user);
+     return;
+    }
+    // сервер недоступен или ещё не настроен: временно входим по списку из users.json
+   }
+   await usersReady;
   const h=hashPw(v);
   if(h===ADMIN_H){fails=0;$('err').textContent='';$('pw').value='';await openAdmin();return}
   const u=USERS.find(x=>x.h===h);
@@ -1036,13 +1050,19 @@ function doLogout(){
 $('logout').addEventListener('click',doLogout);
 
 /* ---------- админка ---------- */
-let admList=[],editId=null,delArmed=false,resetArmed=false;
+let admList=[],editId=null,delArmed=false,resetArmed=false,editOrigPw='';
 const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function openAdmin(){
  if(SERVER){
   const r=await api('/admin/users',{token:admToken});
   if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера.';admToken=null;return}
-  admList=r.data.users.map(u=>({...u}));
+  let list=r.data.users;
+  if(!list.length){
+   await usersReady;
+   const src=USERS.filter(u=>u&&u.h).map(u=>({id:u.id,first:u.first,last:u.last,pct:u.pct,canPct:u.canPct!==false,lh:u.h}));
+   if(src.length){const ir=await api('/admin/import',{method:'POST',token:admToken,body:{users:src}});if(ir.ok&&ir.data)list=ir.data.users}
+  }
+  admList=list.map(u=>({...u}));
  }else admList=USERS.map(u=>({...u}));
  document.body.classList.add('admin');renderAdmin();renderGh();renderAdmBanks();renderTg();refreshTgReg();tgCheckPublished();$('adm').scrollTop=0;
 }
@@ -1062,6 +1082,18 @@ function renderAdmin(){
   const b=document.createElement('b');b.textContent=u.first+' '+u.last;
   const sm=document.createElement('small');sm.textContent='Процент площадки: '+(u.pct===''?'не задан':u.pct+' %')+(u.canPct===false?' · менять нельзя':' · можно менять');
   info.appendChild(b);info.appendChild(sm);
+  if(SERVER){
+   const pl=document.createElement('small');
+   if(u.password){
+    const tg=document.createElement('span');
+    pl.append('Пароль: ');
+    tg.textContent='•••••• (показать)';tg.style.cssText='cursor:pointer;text-decoration:underline;text-underline-offset:2px';
+    let shown=false;
+    tg.addEventListener('click',()=>{shown=!shown;tg.textContent=shown?u.password:'•••••• (показать)'});
+    pl.appendChild(tg);
+   }else pl.textContent='Пароль: пока неизвестен (появится после первого входа человека или задайте новый)';
+   info.appendChild(pl);
+  }
   const btn=document.createElement('button');btn.type='button';btn.textContent='Изменить';
   btn.addEventListener('click',()=>openEdit(u.id));
   row.appendChild(info);row.appendChild(btn);box.appendChild(row);
@@ -1074,15 +1106,51 @@ function openEdit(id){
  const u=id?admList.find(x=>x.id===id):null;
  $('editTitle').textContent=u?'Изменить пользователя':'Новый пользователь';
  $('eFirst').value=u?u.first:'';$('eLast').value=u?u.last:'';
- $('ePw').value='';$('ePw').placeholder=u?'Оставьте пустым, чтобы не менять':'Пароль (от 4 символов)';
+ editOrigPw=SERVER&&u&&u.password?u.password:'';
+ $('ePw').value=editOrigPw;$('ePw').placeholder=u?(SERVER?'Пароль пока неизвестен. Введите новый, чтобы задать':'Оставьте пустым, чтобы не менять'):'Пароль (от 4 символов)';
  $('ePct').value=u?u.pct:'';
  setAllow(u?u.canPct!==false:true);
  $('eErr').textContent='';
  $('eDel').style.display=u?'':'none';$('eDel').textContent='Удалить пользователя';
  $('admEdit').classList.add('open');
+ eTgRefresh();
+ if(tgGlobal&&tgGlobal.adminChat&&typeof refreshTgReg==='function')refreshTgReg().then(eTgRefresh);
 }
 function setAllow(v){$('ePctAllow').setAttribute('aria-checked',String(v));$('swHint').textContent=v?'Пользователь сможет менять ставку в калькуляторе':'Ставка зафиксирована, пользователь её не изменит'}
 $('ePctAllow').addEventListener('click',()=>setAllow($('ePctAllow').getAttribute('aria-checked')!=='true'));
+function eTgRefresh(){
+ const u=editId?admList.find(x=>x.id===editId):null,box=$('eTgBox');
+ if(!u||!tgGlobal||!tgGlobal.adminChat){box.style.display='none';return}
+ box.style.display='';
+ const e=tgRegMap[u.id];
+ $('eTgState').textContent=e?'Подключён: ID '+e.chat+(e.tg&&e.tg!=='-'?' · @'+e.tg:''):'Не подключён. Создайте ссылку и отправьте её человеку: ему нужно открыть её и нажать Start в боте.';
+ $('eTgState').className='hintline'+(e?' ok':'');
+ $('eTgOff').style.display=e?'':'none';$('eTgMake').style.display=e?'none':'';
+ $('eTgLink').style.display='none';$('eTgCopy').style.display='none';
+}
+$('eTgMake').addEventListener('click',async()=>{
+ const u=editId?admList.find(x=>x.id===editId):null;if(!u)return;
+ const b=$('eTgMake');b.disabled=true;
+ const code=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
+ const ok=await regUpdate(()=>{regInv[code]={uid:u.id,name:regClean(u.first+' '+u.last),exp:Date.now()+24*3600e3}});
+ b.disabled=false;
+ if(!ok){$('eTgState').textContent='Не удалось создать ссылку. Проверьте, что Telegram подключён у админа.';$('eTgState').className='hintline bad';return}
+ const link='https://t.me/'+tgGlobal.bot+'?start=inv_'+code;
+ $('eTgLink').value=link;$('eTgLink').style.display='';$('eTgCopy').style.display='';
+ $('eTgState').textContent='Ссылка действует 24 часа и подходит одному человеку. Отправьте её пользователю.';$('eTgState').className='hintline ok';
+});
+$('eTgCopy').addEventListener('click',async()=>{const b=$('eTgCopy');try{await copyText($('eTgLink').value);b.textContent='Скопировано ✓'}catch(e){$('eTgLink').select();b.textContent='Выделите ссылку и скопируйте'}setTimeout(()=>b.textContent='Скопировать ссылку',2000)});
+$('eTgLink').addEventListener('focus',e=>e.target.select());
+$('eTgOff').addEventListener('click',async()=>{
+ const u=editId?admList.find(x=>x.id===editId):null;if(!u)return;
+ const e=tgRegMap[u.id];if(!e)return;
+ const b=$('eTgOff');b.disabled=true;
+ const ok=await regUpdate(m=>{delete m[u.id];delete regAlerts[u.id]});
+ b.disabled=false;
+ if(!ok){$('eTgState').textContent='Не удалось отключить. Попробуйте ещё раз.';$('eTgState').className='hintline bad';return}
+ tgApi(tgGlobal.token,'sendMessage',{chat_id:e.chat,text:'ℹ️ Администратор отключил ваш Telegram от Monera. Чтобы подключить снова, откройте настройки на сайте.'});
+ await refreshTgReg();eTgRefresh();renderAdmin();
+});
 function closeEdit(){$('admEdit').classList.remove('open');editId=null}
 async function saveEdit(){
  const first=$('eFirst').value.trim(),last=$('eLast').value.trim(),pw=$('ePw').value,pctRaw=$('ePct').value.trim().replace(',','.');
@@ -1096,7 +1164,7 @@ async function saveEdit(){
  if(SERVER){
   const body={first,last,pct,canPct};
   if(existing)body.id=existing.id;
-  if(pw.trim()!=='')body.password=pw;
+  if(pw.trim()!==''&&pw!==editOrigPw)body.password=pw;
   const btn=$('eSave');btn.disabled=true;
   const r=await api('/admin/users',{method:'PUT',token:admToken,body});
   btn.disabled=false;
@@ -1220,6 +1288,12 @@ $('ghSave').addEventListener('click',async()=>{
 $('ghOff').addEventListener('click',()=>{store.del(GH_KEY);renderGh();setGhState('Отключено, токен стёрт с этого устройства.')});
 
 $('admAdd').addEventListener('click',()=>openEdit(null));
+$('admCopyList').addEventListener('click',async()=>{
+ const b=$('admCopyList');
+ const txt=admList.map(u=>u.first+' '+u.last+' — пароль: '+(u.password||'неизвестен')+' — процент: '+(u.pct===''?'не задан':u.pct+' %')+(u.canPct===false?' (менять нельзя)':'')).join('\n');
+ try{await copyText(txt);b.textContent='Скопировано ✓'}catch(e){b.textContent='Не удалось скопировать'}
+ setTimeout(()=>b.textContent='Скопировать список: имя, пароль, процент',2000);
+});
 $('eSave').addEventListener('click',saveEdit);
 $('eCancel').addEventListener('click',closeEdit);
 $('eDel').addEventListener('click',deleteEdit);
@@ -1688,6 +1762,7 @@ function tgText(it){
  return '#заметки\n'+histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
 }
 async function tgNotify(it){
+ if(!await tgVerify())return;
  const c=tgLoad();if(!c)return;
  const r=await tgApi(c.token,'sendMessage',{chat_id:c.chat,text:tgText(it).slice(0,4000)});
  if(!r.ok){showToast('Telegram: заметка не отправлена');return}
@@ -1698,24 +1773,25 @@ async function tgNotify(it){
 function tgSync(it){
  const c=tgLoad();
  if(!c||!it||!it.tg)return;
- tgApi(c.token,'editMessageText',{chat_id:c.chat,message_id:String(it.tg),text:tgText(it).slice(0,4000)});
+ tgVerify().then(ok=>{if(ok)tgApi(c.token,'editMessageText',{chat_id:c.chat,message_id:String(it.tg),text:tgText(it).slice(0,4000)})});
 }
 
 /* --- реестр подключённых: закреплённое сообщение в чате админа с ботом --- */
 const REG_HEAD='📋 Monera · подключённые к боту (не удаляйте и не открепляйте это сообщение)';
 const regClean=t=>String(t).replace(/[|\n\r]/g,' ').trim();
-let regNote=null,regAlerts={};
+let regNote=null,regAlerts={},regInv={};
 function regParse(text){
- const m={};regNote=null;regAlerts={};
+ const m={};regNote=null;regAlerts={};regInv={};
  String(text||'').split('\n').slice(1).forEach(l=>{
   const q=l.split('|');
   if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,last:q[4]==='1'?(Number(q[3])||0):(Number(q[4])||0),amount:Number(q[5])||0,banks:(q[6]||'').split(';').map(x=>x.trim()).filter(Boolean)};return}
-  if(q[0]==='@'&&q.length>=5){regNote={ts:Number(q[2])||0,target:q[3],text:q.slice(4).join('|')};return}
+  if(q[0]==='+'&&q.length>=6){regInv[q[2]]={uid:q[3],name:q[4],exp:Number(q[5])||0};return}
+   if(q[0]==='@'&&q.length>=5){regNote={ts:Number(q[2])||0,target:q[3],text:q.slice(4).join('|')};return}
   if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim(),ping:Number(q[4])||0,inbox:Number(q[5])||0,ptext:q.slice(6).join('|').trim()};
  });
  return m;
 }
-const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(Number(regAlerts[k].last)||0)+((Number(regAlerts[k].amount)>0||(regAlerts[k].banks||[]).length)?'|'+(Number(regAlerts[k].amount)||0)+'|'+(regAlerts[k].banks||[]).map(b=>String(b).replace(/[|;\n\r]/g,' ').trim()).filter(Boolean).join(';'):'')).join('');
+const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(Number(regAlerts[k].last)||0)+((Number(regAlerts[k].amount)>0||(regAlerts[k].banks||[]).length)?'|'+(Number(regAlerts[k].amount)||0)+'|'+(regAlerts[k].banks||[]).map(b=>String(b).replace(/[|;\n\r]/g,' ').trim()).filter(Boolean).join(';'):'')).join('')+Object.keys(regInv).filter(k=>regInv[k]&&regInv[k].exp>Date.now()).map(k=>'\n+|x|'+k+'|'+regInv[k].uid+'|'+regClean(regInv[k].name)+'|'+regInv[k].exp).join('');
 const regText=m=>{let s=regText0(m);if(s.length>3900){const c={};Object.keys(m).forEach(k=>c[k]=Object.assign({},m[k],{ptext:''}));s=regText0(c)}return s};
 async function regRead(){
  if(!tgGlobal||!tgGlobal.adminChat)return null;
@@ -1749,6 +1825,22 @@ function tgRegister(tgu){
 }
 function tgUnregister(){const uid=me.id;return regUpdate(m=>{delete m[uid]})}
 const regDone={};
+// Реестр на сервере главный: если человека там нет (он отправил /off боту или админ его отключил), устройство тоже отключается.
+async function tgVerify(){
+ if(!me||!tgGlobal||!tgGlobal.adminChat)return true;
+ const uid=me.id,key=tgChatKey(),flag='monera_tgreg_'+uid;
+ if(!store.get(key))return false;
+ if(!store.get(flag))return true;
+ const cur=await regRead();
+ if(!cur||!me||me.id!==uid)return true;
+ if(cur.id&&!cur.map[uid]){
+  store.del(flag);store.del(key);store.del(TG_PEND);delete regDone[uid];tgStatus='';
+  renderTgUser();
+  showToast('Telegram отключён. Чтобы снова получать уведомления, подключите его в настройках.');
+  return false;
+ }
+ return true;
+}
 function tgEnsureReg(){
  if(!me||!tgGlobal||!tgGlobal.adminChat||regDone[me.id]||!store.get(tgChatKey()))return;
  const uid=me.id,key=tgChatKey(),flag='monera_tgreg_'+uid;
@@ -2441,10 +2533,12 @@ if(SERVER){
    const cur=await regRead();if(!cur)return;
    done=uid;
    const e=cur.map[uid];
-   if(e&&me&&me.id===uid&&!store.get(tgChatKey())){store.set(tgChatKey(),e.chat);store.del('monera_tgreg_'+uid);renderTgUser()}
+   if(e&&me&&me.id===uid&&!store.get(tgChatKey())){store.set(tgChatKey(),e.chat);store.set('monera_tgreg_'+uid,'1');renderTgUser()}
   }finally{busy=false}
  },1500);
 })();
+setInterval(()=>{if(!document.hidden&&me)tgVerify()},40000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)tgVerify()});
 /* тестовая проверка сигнала по курсу */
 (()=>{
  const body=$('alSave').parentElement;
@@ -2471,6 +2565,7 @@ if(SERVER){
     const hit=!!best&&limit>0&&best.price<=limit;
     const verdict=!(limit>0)?'Порог не задан':!best?'⏳ Нет подходящих объявлений под ваши банки и сумму':hit?'✅ Сигнал сработал бы сейчас':'⏳ Пока выше порога на '+fmt(best.price-limit)+' AMD';
     const rules=(want.length?'\nБанки: '+h(f.banks.join(', ')):'')+(f.amount>0?'\nВаша сумма: '+fmt(f.amount)+' AMD':'');
+    await tgVerify();
     const chat=store.get(tgChatKey());
     let sent='';
     if(chat){

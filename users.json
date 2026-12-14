@@ -14,8 +14,8 @@
    "h": "98867393bfade723650ae0da8ec6c02e067aff72df733079bbb1f8d0f59fbaac",
    "first": "Grigor",
    "last": "Kurieghyan",
-   "pct": "1",
-   "canPct": false
+   "pct": "7",
+   "canPct": true
   },
   {
    "id": "u76f78a16",
@@ -81,12 +81,5 @@
    "pct": "7",
    "canPct": true
   }
- {
-  "id": "u10000001",
-  "h": "2705857852bc1d20d129f1bafb29e498819b5af2157542fe03d772a9627b4ebc",
-  "first": "John",
-  "last": "Smith",
-  "pct": "7",
-  "canPct": false
-}]
+ ]
 }

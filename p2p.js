@@ -79,7 +79,33 @@ async function alerts(buy) {
       lines[n] = '!|x|' + uid + '|' + limit + '|0' + keep; changed = true;     // подходящей цены нет: начинаем сначала
     }
   }
-  if (changed) await tg('editMessageText', { chat_id: cfg.adminChat, message_id: pin.message_id, text: lines.join('\n') });
+  if (changed) await commitAlertLines(cfg, tg, lines, pin.message_id);
+}
+
+// Записываем только строки порогов в СВЕЖУЮ версию закреплённого сообщения. Так не потеряются отключения (/off) и подключения,
+// сделанные за время работы проверки, и никто не «воскреснет» из старой копии.
+async function commitAlertLines(cfg, tg, mine, messageId) {
+  const ours = new Map();
+  mine.forEach(l => { const q = l.split('|'); if (q[0] === '!' && q.length >= 5) ours.set(q[2], l); });
+  for (let t = 0; t < 3; t++) {
+    const c = await tg('getChat', { chat_id: cfg.adminChat });
+    const pin = c.ok && c.result.pinned_message;
+    if (!pin || !pin.text || !pin.text.startsWith('📋 Monera')) return;
+    const lines = pin.text.split('\n');
+    let changed = false;
+    ours.forEach((line, uid) => {
+      const k = lines.findIndex(l => l.startsWith('!|x|' + uid + '|'));
+      if (k >= 0 && lines[k] !== line) { lines[k] = line; changed = true; }
+    });
+    if (!changed) return;
+    const text = lines.join('\n');
+    const e = await tg('editMessageText', { chat_id: cfg.adminChat, message_id: pin.message_id || messageId, text });
+    if (e.ok || /not modified/i.test(e.description || '')) {
+      const v = await tg('getChat', { chat_id: cfg.adminChat });
+      if (v.ok && v.result.pinned_message && v.result.pinned_message.text === text) return;
+    }
+    await new Promise(r => setTimeout(r, 600 + t * 400));
+  }
 }
 
 async function main() {

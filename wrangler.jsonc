@@ -1,1 +1,14 @@
 
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "monera",
+  "main": "Worker.js",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "kv_namespaces": [
+    {
+      "binding": "DB",
+      "id": "005dfe87a6bb4eb5bb1acbe8b8445620"
+    }
+  ]
+}

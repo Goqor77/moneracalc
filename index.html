@@ -499,6 +499,35 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
 .rfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--muted);font-size:12.5px}
 .rfoot button{width:auto;margin:0;padding:9px 16px;font-size:13px}
 </style>
+<style>
+/* банки-плашки и анимации кнопок */
+#alBanks{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+#alBanks .bchip{position:relative;cursor:pointer;margin:0}
+#alBanks .bchip input{position:absolute;opacity:0;width:1px;height:1px}
+#alBanks .bchip span{display:block;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#161615;color:var(--muted);font-size:13.5px;transition:background .2s,color .2s,border-color .2s,transform .15s}
+#alBanks .bchip input:checked+span{background:var(--gold);border-color:var(--gold);color:#1b1608;font-weight:700;animation:chipPop .35s cubic-bezier(.2,1.6,.4,1)}
+#alBanks .bchip input:checked+span::before{content:"✓ "}
+#alBanks .bchip input:focus-visible+span{outline:2px solid var(--cream);outline-offset:2px}
+#alBanks .bchip:active span{transform:scale(.93)}
+#alSave,#alOff,#alTest{position:relative;overflow:hidden;transition:transform .15s,box-shadow .25s,filter .25s}
+#alSave:hover,#alTest:hover,#alOff:hover{filter:brightness(1.12)}
+#alSave:active,#alOff:active,#alTest:active{transform:scale(.95)}
+#alSave::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:btnShine 3.2s ease-in-out infinite}
+#alOff:active{box-shadow:0 0 0 4px var(--red-bg)}
+#alTest:disabled{animation:btnPulse 1s ease-in-out infinite}
+.bell svg{transform-origin:50% 10%;animation:bellRing 4s ease-in-out infinite}
+.bell:active svg{animation:bellRing .7s ease}
+#openRates svg path:last-of-type,#openRates svg path:nth-of-type(2){stroke-dasharray:40;animation:rateDraw 3s ease-in-out infinite}
+#openRates{animation:rateGlow 3s ease-in-out infinite}
+#openRates:active{transform:scale(.9)}
+@keyframes chipPop{50%{transform:scale(1.12)}}
+@keyframes btnShine{55%,100%{left:130%}}
+@keyframes btnPulse{50%{box-shadow:0 0 0 5px rgba(217,180,106,.25)}}
+@keyframes bellRing{0%,60%,100%{transform:rotate(0)}64%{transform:rotate(18deg)}68%{transform:rotate(-16deg)}72%{transform:rotate(12deg)}76%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
+@keyframes rateDraw{0%{stroke-dashoffset:40}45%,100%{stroke-dashoffset:0}}
+@keyframes rateGlow{50%{box-shadow:0 0 14px rgba(217,180,106,.55)}}
+@media (prefers-reduced-motion:reduce){#alSave::after,#alTest,.bell svg,#openRates,#openRates svg path,#alBanks span{animation:none!important}}
+</style>
 </head>
 <body class="locked">
 <div class="splash" aria-hidden="true" onclick="this.remove()">
@@ -2308,7 +2337,7 @@ if(SERVER){
 /* сигнал по курсу P2P: порог хранится в закреплённом списке бота, проверяет GitHub Actions */
 (()=>{
  const box=document.createElement('div');box.style.display='none';
- box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><label class="lbl" for="alAmount">Моя сумма в драмах (необязательно)</label><p class="hintline">Придут только объявления, где минимальная сумма продавца не больше вашей.</p><input class="txt" id="alAmount" type="text" inputmode="numeric" placeholder="например, 20 000"><span class="lbl">Банки (необязательно)</span><p class="hintline">Выберите один или несколько. Если не выбрано ничего, подойдёт любой банк.</p><div id="alBanks" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px"></div><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
+ box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><label class="lbl" for="alAmount">Моя сумма в драмах (необязательно)</label><p class="hintline">Придут только объявления, где минимальная сумма продавца не больше вашей.</p><input class="txt" id="alAmount" type="text" inputmode="numeric" placeholder="например, 20 000"><span class="lbl">Банки (необязательно)</span><p class="hintline">Выберите один или несколько. Если не выбрано ничего, подойдёт любой банк.</p><div id="alBanks"></div><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
  $('tgMsgBox').after(box);
  const say=(t,c)=>{$('alState').textContent=t;$('alState').className='hintline '+(c||'')};
  const connected=()=>me&&tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey());
@@ -2317,9 +2346,9 @@ if(SERVER){
  const paintBanks=sel=>{
   const el=$('alBanks');el.textContent='';
   [...new Set([...BANKS,...sel])].forEach(n=>{
-   const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:6px;min-height:32px';
+   const l=document.createElement('label');l.className='bchip';
    const c=document.createElement('input');c.type='checkbox';c.value=n;c.checked=sel.includes(n);
-   l.append(c,n);el.appendChild(l);
+   const t=document.createElement('span');t.textContent=n;l.append(c,t);el.appendChild(l);
   });
  };
  paintBanks([]);

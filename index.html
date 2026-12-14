@@ -146,8 +146,6 @@ body.srv .only-static{display:none}
 select.txt{background-color:#141413}
 .hintline.ok,.hint.ok{color:var(--green)}.hintline.bad{color:var(--red)}
 
-body.srv #appBox{display:none!important}
-
 /* login gate */
 .gate{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;align-items:center;justify-content:center;padding:20px;background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.12),transparent 65%),var(--bg);overflow:auto}
 body.locked .gate{display:flex}
@@ -427,41 +425,6 @@ body.is-admin #toAdm{display:grid}
 .nb button{width:auto;margin:10px 0 0;padding:8px 16px;border-radius:99px;font-size:13px}
 .ne{margin:0;padding:34px 20px;text-align:center;color:#8d8d99}
 .nclear{margin:12px 20px 18px;width:calc(100% - 40px)}
-
-/* лучшие курсы Binance P2P */
-.rpanel{padding-bottom:14px}
-.rpanel .nh button{width:auto;margin:0;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line,#2a2a33);background:#1b1b22;color:var(--gold,#e3bb68);cursor:pointer}
-.rp-meta{margin:10px 22px 0;color:#9a968c;font-size:13px;line-height:1.4}
-.rp-meta.old{color:#ff9f6b}
-.rp-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 18px 0;padding:4px;border:1px solid #2a2a33;border-radius:16px;background:#101015}
-.rp-seg button{width:auto;margin:0;padding:11px 8px;border:0;border-radius:12px;background:none;color:#9a968c;font:700 14px/1 inherit;cursor:pointer}
-.rp-seg button[aria-selected="true"]{background:#e3bb68;color:#14110a}
-.rp-amt{display:block;margin:12px 18px 0;width:calc(100% - 36px);padding:12px 14px;border-radius:14px;border:1px solid #2a2a33;background:#0f0f14;color:#f5f3ee;font:600 16px/1.2 inherit}
-.rp-amt:focus{outline:none;border-color:#e3bb68}
-.rp-best{margin:14px 22px 4px}
-.rp-best small{display:block;color:#9a968c;font-size:12.5px}
-.rp-best b{display:block;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.01em;color:#f3e3b6;font-variant-numeric:tabular-nums}
-.rp-best b span{font-size:16px;font-weight:700;color:#9a968c;margin-left:4px}
-.rp-list{margin:8px 14px 0}
-.rp-row{padding:12px 12px;border-top:1px solid #23232b}
-.rp-row:first-child{border-top:0}
-.rp-row .p{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.rp-row .p b{font-size:19px;font-variant-numeric:tabular-nums;color:#f5f3ee}
-.rp-row .p em{font-style:normal;color:#9a968c;font-size:12.5px;text-align:right;overflow-wrap:anywhere}
-.rp-row .l{margin-top:3px;color:#b8b4a8;font-size:13px;line-height:1.4}
-.rp-row .t{margin-top:2px;color:#8b877c;font-size:12.5px;overflow-wrap:anywhere}
-.rp-row.top .p b{color:#5fd37a}
-.rp-empty{margin:18px 22px;color:#9a968c;font-size:14px;line-height:1.5}
-.rp-foot{margin:12px 22px 0;color:#7d7a70;font-size:12px;line-height:1.5}
-.rp-foot a{color:#e3bb68}
-
-
-/* сигнал по курсу: банки и сумма */
-.al-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.al-chips .al-chip{width:auto;margin:0;padding:9px 14px;border-radius:99px;border:1px solid var(--line,#2a2a33);background:#161615;color:#a9a597;font:600 14px/1 inherit;cursor:pointer}
-.al-chips .al-chip[aria-pressed="true"]{border-color:var(--gold,#e3bb68);background:rgba(227,187,104,.15);color:#f3e3b6}
-.al-chips .al-none{color:#8b877c;font-size:13px}
-
 /* исправления: пустая плашка сверху и шапка на узких экранах */
 .toast:not(.show){opacity:0;visibility:hidden;pointer-events:none}
 .toast:empty{display:none}
@@ -516,6 +479,25 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
 .altest-r em.wait{background:rgba(227,187,104,.16);color:#e3bb68}
 .altest-r p{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 @keyframes testIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+/* окно курсов Binance */
+.rates-card{max-height:88dvh;overflow:auto}
+.rseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:#141413}
+.rseg button{margin:0;padding:10px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:14px;font-weight:700;box-shadow:none}
+.rseg button.on{background:var(--gold);color:#14110a}
+.rbest{padding:14px;margin-bottom:10px;border-radius:20px;border:1px solid rgba(227,187,104,.45);background:linear-gradient(135deg,rgba(227,187,104,.18),rgba(227,187,104,.04));text-align:center}
+.rbest small{display:block;color:var(--muted);font-size:12.5px}
+.rbest b{display:block;margin:2px 0;font-size:38px;color:var(--cream);animation:testIn .5s cubic-bezier(.2,1.3,.4,1)}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.rchips button{width:auto;margin:0;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:#141413;color:var(--muted);font-size:13px;box-shadow:none}
+.rchips button.on{background:var(--gold);border-color:var(--gold);color:#14110a;font-weight:700}
+.rrow{padding:11px 0;border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow div:first-child{display:flex;justify-content:space-between;gap:10px}
+.rrow b{color:var(--cream);font-size:16px}
+.rrow span{color:var(--ink);font-size:14px;overflow-wrap:anywhere;text-align:right}
+.rrow small{display:block;margin-top:3px;color:var(--muted);font-size:12.5px}
+.rfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--muted);font-size:12.5px}
+.rfoot button{width:auto;margin:0;padding:9px 16px;font-size:13px}
 </style>
 </head>
 <body class="locked">
@@ -616,7 +598,6 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
    <p class="cap">Пользователи</p>
    <div id="admList"></div>
    <button id="admAdd" type="button">Добавить пользователя</button>
-   <button class="ghost only-srv" id="admCopyList" type="button">Скопировать список: имя, пароль, процент</button>
   </div>
   <div class="card adm-card" id="admBanksCard">
    <p class="cap">Банки</p>
@@ -706,14 +687,6 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
   <div class="sw-row">
    <div><b>Разрешить менять процент</b><small id="swHint">Пользователь сможет менять ставку в калькуляторе</small></div>
    <button class="sw-btn" id="ePctAllow" type="button" role="switch" aria-checked="true" aria-label="Разрешить менять процент"><i></i></button>
-  </div>
-  <div id="eTgBox" style="display:none">
-   <span class="lbl">Telegram</span>
-   <p class="hintline" id="eTgState"></p>
-   <input class="txt" id="eTgLink" type="text" readonly style="display:none" aria-label="Ссылка для подключения">
-   <button class="ghost" id="eTgMake" type="button">Создать ссылку для подключения</button>
-   <button class="ghost" id="eTgCopy" type="button" style="display:none">Скопировать ссылку</button>
-   <button class="out" id="eTgOff" type="button" style="display:none">Отключить Telegram у пользователя</button>
   </div>
   <p class="err" id="eErr" role="alert"></p>
   <button id="eSave" type="button">Сохранить</button>
@@ -961,8 +934,7 @@ function applyRateLock(){
 }
 $('rate').addEventListener('input',()=>{if(rateLocked()&&$('rate').value!==me.pct){$('rate').value=me.pct;render()}});
 /* ---------- сервер (Cloudflare Worker). Пусто = работа без сервера ---------- */
-const API_BASE='https://monera.goqorkurieghyan.workers.dev';
-const srvWhy=r=>!r||r.status===0?'нет связи с сервером':('код '+r.status+(r.data&&(r.data.error||r.data.detail)?', '+(r.data.error||'')+(r.data.detail?': '+r.data.detail:''):''));
+const API_BASE='';
 const SERVER=!!API_BASE;
 if(SERVER)document.body.classList.add('srv');
 async function api(path,opts={}){
@@ -977,7 +949,7 @@ async function api(path,opts={}){
  finally{clearTimeout(t)}
 }
 let admToken=null;
-let fails=0,lockUntil=0,srvErr='';
+let fails=0,lockUntil=0;
 function badPw(){
  fails++;
  if(fails>=5){fails=0;lockUntil=Date.now()+30000;$('err').textContent='Слишком много попыток. Подождите 30 с.'}
@@ -992,27 +964,20 @@ async function tryLogin(){
  const btn=$('login');btn.disabled=true;
  try{
   if(SERVER){
-    const r=await api('/login',{method:'POST',body:{password:v}});
-    const unavailable=r.status===0||(r.status===500&&r.data&&r.data.error==='not_configured');
-    if(!unavailable){
-     if(r.status===429){$('err').textContent='Слишком много попыток. Подождите несколько минут.';return}
-     if(r.status===401){badPw();return}
-     if(!r.ok||!r.data){$('err').textContent='Ошибка сервера. Попробуйте позже.';return}
-     fails=0;$('err').textContent='';$('pw').value='';
-     if(r.data.role==='admin'){admToken=r.data.token;await openAdmin();return}
-     store.set('monera_token',r.data.token);
-     enter(r.data.user);
-     return;
-    }
-    srvErr=srvWhy(r);
-    // сервер недоступен или ещё не настроен: временно входим по списку из users.json
-   }
-   await usersReady;
-  const h=hashPw(v);
-  if(h===ADMIN_H){
-   if(SERVER){$('err').textContent='Сервер не настроен или недоступен ('+(srvErr||'нет ответа')+'). Откройте адрес воркера и добавьте /health, там видно, что не настроено.';return}
-   fails=0;$('err').textContent='';$('pw').value='';await openAdmin();return
+   const r=await api('/login',{method:'POST',body:{password:v}});
+   if(r.status===0){$('err').textContent='Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';return}
+   if(r.status===429){$('err').textContent='Слишком много попыток. Подождите несколько минут.';return}
+   if(r.status===401){badPw();return}
+   if(!r.ok||!r.data){$('err').textContent='Ошибка сервера. Попробуйте позже.';return}
+   fails=0;$('err').textContent='';$('pw').value='';
+   if(r.data.role==='admin'){admToken=r.data.token;await openAdmin();return}
+   store.set('monera_token',r.data.token);
+   enter(r.data.user);
+   return;
   }
+  await usersReady;
+  const h=hashPw(v);
+  if(h===ADMIN_H){fails=0;$('err').textContent='';$('pw').value='';await openAdmin();return}
   const u=USERS.find(x=>x.h===h);
   if(!u){badPw();return}
   fails=0;$('err').textContent='';$('pw').value='';
@@ -1055,19 +1020,13 @@ function doLogout(){
 $('logout').addEventListener('click',doLogout);
 
 /* ---------- админка ---------- */
-let admList=[],editId=null,delArmed=false,resetArmed=false,editOrigPw='';
+let admList=[],editId=null,delArmed=false,resetArmed=false;
 const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function openAdmin(){
  if(SERVER){
   const r=await api('/admin/users',{token:admToken});
-  if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера ('+srvWhy(r)+'). Откройте адрес воркера и добавьте /health, там видно, что не настроено.';admToken=null;return}
-  let list=r.data.users;
-  if(!list.length){
-   await usersReady;
-   const src=USERS.filter(u=>u&&u.h).map(u=>({id:u.id,first:u.first,last:u.last,pct:u.pct,canPct:u.canPct!==false,lh:u.h}));
-   if(src.length){const ir=await api('/admin/import',{method:'POST',token:admToken,body:{users:src}});if(ir.ok&&ir.data)list=ir.data.users}
-  }
-  admList=list.map(u=>({...u}));
+  if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера.';admToken=null;return}
+  admList=r.data.users.map(u=>({...u}));
  }else admList=USERS.map(u=>({...u}));
  document.body.classList.add('admin');renderAdmin();renderGh();renderAdmBanks();renderTg();refreshTgReg();tgCheckPublished();$('adm').scrollTop=0;
 }
@@ -1087,18 +1046,6 @@ function renderAdmin(){
   const b=document.createElement('b');b.textContent=u.first+' '+u.last;
   const sm=document.createElement('small');sm.textContent='Процент площадки: '+(u.pct===''?'не задан':u.pct+' %')+(u.canPct===false?' · менять нельзя':' · можно менять');
   info.appendChild(b);info.appendChild(sm);
-  if(SERVER){
-   const pl=document.createElement('small');
-   if(u.password){
-    const tg=document.createElement('span');
-    pl.append('Пароль: ');
-    tg.textContent='•••••• (показать)';tg.style.cssText='cursor:pointer;text-decoration:underline;text-underline-offset:2px';
-    let shown=false;
-    tg.addEventListener('click',()=>{shown=!shown;tg.textContent=shown?u.password:'•••••• (показать)'});
-    pl.appendChild(tg);
-   }else pl.textContent='Пароль: пока неизвестен (появится после первого входа человека или задайте новый)';
-   info.appendChild(pl);
-  }
   const btn=document.createElement('button');btn.type='button';btn.textContent='Изменить';
   btn.addEventListener('click',()=>openEdit(u.id));
   row.appendChild(info);row.appendChild(btn);box.appendChild(row);
@@ -1111,51 +1058,15 @@ function openEdit(id){
  const u=id?admList.find(x=>x.id===id):null;
  $('editTitle').textContent=u?'Изменить пользователя':'Новый пользователь';
  $('eFirst').value=u?u.first:'';$('eLast').value=u?u.last:'';
- editOrigPw=SERVER&&u&&u.password?u.password:'';
- $('ePw').value=editOrigPw;$('ePw').placeholder=u?(SERVER?'Пароль пока неизвестен. Введите новый, чтобы задать':'Оставьте пустым, чтобы не менять'):'Пароль (от 4 символов)';
+ $('ePw').value='';$('ePw').placeholder=u?'Оставьте пустым, чтобы не менять':'Пароль (от 4 символов)';
  $('ePct').value=u?u.pct:'';
  setAllow(u?u.canPct!==false:true);
  $('eErr').textContent='';
  $('eDel').style.display=u?'':'none';$('eDel').textContent='Удалить пользователя';
  $('admEdit').classList.add('open');
- eTgRefresh();
- if(tgGlobal&&tgGlobal.adminChat&&typeof refreshTgReg==='function')refreshTgReg().then(eTgRefresh);
 }
 function setAllow(v){$('ePctAllow').setAttribute('aria-checked',String(v));$('swHint').textContent=v?'Пользователь сможет менять ставку в калькуляторе':'Ставка зафиксирована, пользователь её не изменит'}
 $('ePctAllow').addEventListener('click',()=>setAllow($('ePctAllow').getAttribute('aria-checked')!=='true'));
-function eTgRefresh(){
- const u=editId?admList.find(x=>x.id===editId):null,box=$('eTgBox');
- if(!u||!tgGlobal||!tgGlobal.adminChat){box.style.display='none';return}
- box.style.display='';
- const e=tgRegMap[u.id];
- $('eTgState').textContent=e?'Подключён: ID '+e.chat+(e.tg&&e.tg!=='-'?' · @'+e.tg:''):'Не подключён. Создайте ссылку и отправьте её человеку: ему нужно открыть её и нажать Start в боте.';
- $('eTgState').className='hintline'+(e?' ok':'');
- $('eTgOff').style.display=e?'':'none';$('eTgMake').style.display=e?'none':'';
- $('eTgLink').style.display='none';$('eTgCopy').style.display='none';
-}
-$('eTgMake').addEventListener('click',async()=>{
- const u=editId?admList.find(x=>x.id===editId):null;if(!u)return;
- const b=$('eTgMake');b.disabled=true;
- const code=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');
- const ok=await regUpdate(()=>{regInv[code]={uid:u.id,name:regClean(u.first+' '+u.last),exp:Date.now()+24*3600e3}});
- b.disabled=false;
- if(!ok){$('eTgState').textContent='Не удалось создать ссылку. Проверьте, что Telegram подключён у админа.';$('eTgState').className='hintline bad';return}
- const link='https://t.me/'+tgGlobal.bot+'?start=inv_'+code;
- $('eTgLink').value=link;$('eTgLink').style.display='';$('eTgCopy').style.display='';
- $('eTgState').textContent='Ссылка действует 24 часа и подходит одному человеку. Отправьте её пользователю.';$('eTgState').className='hintline ok';
-});
-$('eTgCopy').addEventListener('click',async()=>{const b=$('eTgCopy');try{await copyText($('eTgLink').value);b.textContent='Скопировано ✓'}catch(e){$('eTgLink').select();b.textContent='Выделите ссылку и скопируйте'}setTimeout(()=>b.textContent='Скопировать ссылку',2000)});
-$('eTgLink').addEventListener('focus',e=>e.target.select());
-$('eTgOff').addEventListener('click',async()=>{
- const u=editId?admList.find(x=>x.id===editId):null;if(!u)return;
- const e=tgRegMap[u.id];if(!e)return;
- const b=$('eTgOff');b.disabled=true;
- const ok=await regUpdate(m=>{delete m[u.id];delete regAlerts[u.id]});
- b.disabled=false;
- if(!ok){$('eTgState').textContent='Не удалось отключить. Попробуйте ещё раз.';$('eTgState').className='hintline bad';return}
- tgApi(tgGlobal.token,'sendMessage',{chat_id:e.chat,text:'ℹ️ Администратор отключил ваш Telegram от Monera. Чтобы подключить снова, откройте настройки на сайте.'});
- await refreshTgReg();eTgRefresh();renderAdmin();
-});
 function closeEdit(){$('admEdit').classList.remove('open');editId=null}
 async function saveEdit(){
  const first=$('eFirst').value.trim(),last=$('eLast').value.trim(),pw=$('ePw').value,pctRaw=$('ePct').value.trim().replace(',','.');
@@ -1169,7 +1080,7 @@ async function saveEdit(){
  if(SERVER){
   const body={first,last,pct,canPct};
   if(existing)body.id=existing.id;
-  if(pw.trim()!==''&&pw!==editOrigPw)body.password=pw;
+  if(pw.trim()!=='')body.password=pw;
   const btn=$('eSave');btn.disabled=true;
   const r=await api('/admin/users',{method:'PUT',token:admToken,body});
   btn.disabled=false;
@@ -1293,12 +1204,6 @@ $('ghSave').addEventListener('click',async()=>{
 $('ghOff').addEventListener('click',()=>{store.del(GH_KEY);renderGh();setGhState('Отключено, токен стёрт с этого устройства.')});
 
 $('admAdd').addEventListener('click',()=>openEdit(null));
-$('admCopyList').addEventListener('click',async()=>{
- const b=$('admCopyList');
- const txt=admList.map(u=>u.first+' '+u.last+' — пароль: '+(u.password||'неизвестен')+' — процент: '+(u.pct===''?'не задан':u.pct+' %')+(u.canPct===false?' (менять нельзя)':'')).join('\n');
- try{await copyText(txt);b.textContent='Скопировано ✓'}catch(e){b.textContent='Не удалось скопировать'}
- setTimeout(()=>b.textContent='Скопировать список: имя, пароль, процент',2000);
-});
 $('eSave').addEventListener('click',saveEdit);
 $('eCancel').addEventListener('click',closeEdit);
 $('eDel').addEventListener('click',deleteEdit);
@@ -1764,10 +1669,9 @@ async function tgApi(token,method,params){
  }catch(e){return {ok:false,description:'Нет связи с Telegram'}}
 }
 function tgText(it){
- return '#заметки\n'+histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
+ return histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
 }
 async function tgNotify(it){
- if(!await tgVerify())return;
  const c=tgLoad();if(!c)return;
  const r=await tgApi(c.token,'sendMessage',{chat_id:c.chat,text:tgText(it).slice(0,4000)});
  if(!r.ok){showToast('Telegram: заметка не отправлена');return}
@@ -1778,25 +1682,24 @@ async function tgNotify(it){
 function tgSync(it){
  const c=tgLoad();
  if(!c||!it||!it.tg)return;
- tgVerify().then(ok=>{if(ok)tgApi(c.token,'editMessageText',{chat_id:c.chat,message_id:String(it.tg),text:tgText(it).slice(0,4000)})});
+ tgApi(c.token,'editMessageText',{chat_id:c.chat,message_id:String(it.tg),text:tgText(it).slice(0,4000)});
 }
 
 /* --- реестр подключённых: закреплённое сообщение в чате админа с ботом --- */
 const REG_HEAD='📋 Monera · подключённые к боту (не удаляйте и не открепляйте это сообщение)';
 const regClean=t=>String(t).replace(/[|\n\r]/g,' ').trim();
-let regNote=null,regAlerts={},regInv={};
+let regNote=null,regAlerts={};
 function regParse(text){
- const m={};regNote=null;regAlerts={};regInv={};
+ const m={};regNote=null;regAlerts={};
  String(text||'').split('\n').slice(1).forEach(l=>{
   const q=l.split('|');
-  if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,last:q[4]==='1'?(Number(q[3])||0):(Number(q[4])||0),amount:Number(q[5])||0,banks:(q[6]||'').split(';').map(x=>x.trim()).filter(Boolean)};return}
-  if(q[0]==='+'&&q.length>=6){regInv[q[2]]={uid:q[3],name:q[4],exp:Number(q[5])||0};return}
-   if(q[0]==='@'&&q.length>=5){regNote={ts:Number(q[2])||0,target:q[3],text:q.slice(4).join('|')};return}
+  if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,fired:q[4]==='1'};return}
+  if(q[0]==='@'&&q.length>=5){regNote={ts:Number(q[2])||0,target:q[3],text:q.slice(4).join('|')};return}
   if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim(),ping:Number(q[4])||0,inbox:Number(q[5])||0,ptext:q.slice(6).join('|').trim()};
  });
  return m;
 }
-const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(Number(regAlerts[k].last)||0)+((Number(regAlerts[k].amount)>0||(regAlerts[k].banks||[]).length)?'|'+(Number(regAlerts[k].amount)||0)+'|'+(regAlerts[k].banks||[]).map(b=>String(b).replace(/[|;\n\r]/g,' ').trim()).filter(Boolean).join(';'):'')).join('')+Object.keys(regInv).filter(k=>regInv[k]&&regInv[k].exp>Date.now()).map(k=>'\n+|x|'+k+'|'+regInv[k].uid+'|'+regClean(regInv[k].name)+'|'+regInv[k].exp).join('');
+const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(regAlerts[k].fired?1:0)).join('');
 const regText=m=>{let s=regText0(m);if(s.length>3900){const c={};Object.keys(m).forEach(k=>c[k]=Object.assign({},m[k],{ptext:''}));s=regText0(c)}return s};
 async function regRead(){
  if(!tgGlobal||!tgGlobal.adminChat)return null;
@@ -1830,22 +1733,6 @@ function tgRegister(tgu){
 }
 function tgUnregister(){const uid=me.id;return regUpdate(m=>{delete m[uid]})}
 const regDone={};
-// Реестр на сервере главный: если человека там нет (он отправил /off боту или админ его отключил), устройство тоже отключается.
-async function tgVerify(){
- if(!me||!tgGlobal||!tgGlobal.adminChat)return true;
- const uid=me.id,key=tgChatKey(),flag='monera_tgreg_'+uid;
- if(!store.get(key))return false;
- if(!store.get(flag))return true;
- const cur=await regRead();
- if(!cur||!me||me.id!==uid)return true;
- if(cur.id&&!cur.map[uid]){
-  store.del(flag);store.del(key);store.del(TG_PEND);delete regDone[uid];tgStatus='';
-  renderTgUser();
-  showToast('Telegram отключён. Чтобы снова получать уведомления, подключите его в настройках.');
-  return false;
- }
- return true;
-}
 function tgEnsureReg(){
  if(!me||!tgGlobal||!tgGlobal.adminChat||regDone[me.id]||!store.get(tgChatKey()))return;
  const uid=me.id,key=tgChatKey(),flag='monera_tgreg_'+uid;
@@ -2422,70 +2309,30 @@ if(SERVER){
 /* сигнал по курсу P2P: порог хранится в закреплённом списке бота, проверяет GitHub Actions */
 (()=>{
  const box=document.createElement('div');box.style.display='none';
- box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут. Если цена упадёт ещё ниже, придёт новое уведомление. Когда цена вернётся выше порога, всё начнётся заново.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><label class="lbl" for="alAmount">Сколько AMD у вас есть (необязательно)</label><p class="hintline">Сигнал придёт, только если у продавца минимальная сумма сделки не больше вашей. Например, у вас 20 000: продавец с минимумом 20 000 подойдёт, а с минимумом 25 000 нет.</p><input class="txt" id="alAmount" type="text" inputmode="decimal" placeholder="например, 20 000" autocomplete="off"><span class="lbl">Банки (необязательно)</span><p class="hintline">Можно выбрать один или несколько. Если ничего не выбрано, подойдёт любой банк.</p><div class="al-chips" id="alBanks"></div><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
+ box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
  $('tgMsgBox').after(box);
  const say=(t,c)=>{$('alState').textContent=t;$('alState').className='hintline '+(c||'')};
  const connected=()=>me&&tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey());
  const paint=()=>{box.style.display=connected()?'':'none'};
- let alSel=[],alKnown=[];
- const nb=v=>String(v).trim().toLowerCase();
- const amountOf=()=>Number(String($('alAmount').value).replace(/\s/g,'').replace(',','.'))||0;
- window.alFilters=()=>({amount:amountOf(),banks:alSel.slice()});
- const summary=(v,am,banks)=>'Сигнал включён: цена не выше '+v+' AMD'+(banks&&banks.length?' · банки: '+banks.join(', '):'')+(am>0?' · ваша сумма: '+am.toLocaleString('ru-RU')+' AMD':'')+'.';
- async function loadBanks(){
-  try{
-   const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
-   if(r.ok){
-    const j=await r.json(),m=new Map();
-    [...(j.buy||[]),...(j.sell||[])].forEach(x=>(x.pay||[]).forEach(p=>{const k=nb(p);if(k&&!m.has(k))m.set(k,String(p))}));
-    alKnown=[...m.values()];
-   }
-  }catch(e){}
- }
- function drawChips(){
-  const box=$('alBanks');box.textContent='';
-  const names=alKnown.slice();
-  alSel.forEach(n=>{if(!names.some(x=>nb(x)===nb(n)))names.push(n)});
-  names.sort((x,y)=>x.localeCompare(y));
-  if(!names.length){const p=document.createElement('span');p.className='al-none';p.textContent='Список банков появится после первого обновления курсов.';box.appendChild(p);return}
-  names.forEach(n=>{
-   const b=document.createElement('button');b.type='button';b.className='al-chip';b.textContent=n;
-   b.setAttribute('aria-pressed',String(alSel.some(x=>nb(x)===nb(n))));
-   b.addEventListener('click',()=>{
-    const on=alSel.some(x=>nb(x)===nb(n));
-    alSel=on?alSel.filter(x=>nb(x)!==nb(n)):alSel.concat([n]);
-    b.setAttribute('aria-pressed',String(!on));
-   });
-   box.appendChild(b);
-  });
- }
  const fill=async()=>{
   paint();if(!connected())return;
   const cur=await regRead();if(!cur)return;
   const a=regAlerts[me.id];
-  $('alPrice').value=a?String(a.price):'';
-  $('alAmount').value=a&&a.amount>0?String(a.amount):'';
-  alSel=a&&a.banks?a.banks.slice():[];
-  $('alOff').style.display=a?'':'none';
-  await loadBanks();drawChips();
-  say(a?summary(a.price,a.amount,a.banks):'','ok');
+  $('alPrice').value=a?String(a.price):'';$('alOff').style.display=a?'':'none';
+  say(a?'Сигнал включён: цена не выше '+a.price+' AMD.':'','ok');
  };
  const save=async on=>{
   const v=Number(String($('alPrice').value).replace(',','.'));
   if(on&&!(v>0)){say('Введите цену, например 366.','bad');return}
-  const raw=String($('alAmount').value).replace(/\s/g,'').replace(',','.');
-  const am=amountOf();
-  if(on&&raw!==''&&!(am>0)){say('Сумма указана неверно. Введите число, например 20000, или очистите поле.','bad');return}
-  const banks=alSel.slice();
   say('Сохраняю…');
   try{
-   if(!await regUpdate(()=>{if(on)regAlerts[me.id]={price:v,last:0,amount:am,banks};else delete regAlerts[me.id]}))throw 0;
+   if(!await regUpdate(()=>{if(on)regAlerts[me.id]={price:v,fired:false};else delete regAlerts[me.id]}))throw 0;
    $('alOff').style.display=on?'':'none';
-   say(on?summary(v,am,banks):'Сигнал выключен.','ok');
+   say(on?'Сигнал включён: цена не выше '+v+' AMD.':'Сигнал выключен.','ok');
   }catch(e){say('Не удалось сохранить. Попробуйте ещё раз.','bad')}
  };
  $('alSave').addEventListener('click',()=>save(true));
- $('alOff').addEventListener('click',()=>{$('alPrice').value='';$('alAmount').value='';alSel=[];drawChips();save(false)});
+ $('alOff').addEventListener('click',()=>{$('alPrice').value='';save(false)});
  $('openSettings').addEventListener('click',()=>setTimeout(fill,300));
  const o=renderTgUser;renderTgUser=()=>{o();paint()};
 })();
@@ -2538,12 +2385,10 @@ if(SERVER){
    const cur=await regRead();if(!cur)return;
    done=uid;
    const e=cur.map[uid];
-   if(e&&me&&me.id===uid&&!store.get(tgChatKey())){store.set(tgChatKey(),e.chat);store.set('monera_tgreg_'+uid,'1');renderTgUser()}
+   if(e&&me&&me.id===uid&&!store.get(tgChatKey())){store.set(tgChatKey(),e.chat);store.del('monera_tgreg_'+uid);renderTgUser()}
   }finally{busy=false}
  },1500);
 })();
-setInterval(()=>{if(!document.hidden&&me)tgVerify()},40000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)tgVerify()});
 /* тестовая проверка сигнала по курсу */
 (()=>{
  const body=$('alSave').parentElement;
@@ -2557,33 +2402,76 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)tgVeri
   try{
    const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
    if(!r.ok)throw new Error('nofile');
-   const j=await r.json();
-    if(!j.buy||!j.buy.length)throw new Error('nodata');
-    const f=window.alFilters?window.alFilters():{amount:0,banks:[]};
-    const want=f.banks.map(x=>String(x).trim().toLowerCase());
-    const pool=j.buy.filter(x=>(!(f.amount>0)||x.min<=f.amount)&&(!want.length||(x.pay||[]).some(p=>want.includes(String(p).trim().toLowerCase()))));
-    const best=pool.reduce((m,x)=>!m||x.price<m.price?x:m,null);
-    const h=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const age=Math.max(0,Math.round((Date.now()-j.updated)/60000));
-    let limit=Number(String($('alPrice').value).replace(',','.'));
-    if(!(limit>0)){const cur=await regRead();limit=cur&&regAlerts[me.id]?regAlerts[me.id].price:0}
-    const hit=!!best&&limit>0&&best.price<=limit;
-    const verdict=!(limit>0)?'Порог не задан':!best?'⏳ Нет подходящих объявлений под ваши банки и сумму':hit?'✅ Сигнал сработал бы сейчас':'⏳ Пока выше порога на '+fmt(best.price-limit)+' AMD';
-    const rules=(want.length?'\nБанки: '+h(f.banks.join(', ')):'')+(f.amount>0?'\nВаша сумма: '+fmt(f.amount)+' AMD':'');
-    await tgVerify();
-    const chat=store.get(tgChatKey());
-    let sent='';
-    if(chat){
-     const s=await tgApi(tgGlobal.token,'sendMessage',{chat_id:chat,parse_mode:'HTML',text:'🧪 <b>Тест сигнала по курсу</b>\n\nЛучшая подходящая цена покупки USDT: <b>'+(best?fmt(best.price)+' AMD</b>\nПродавец: '+h(best.name||'—')+'\nЛимит: '+fmt(best.min)+' – '+fmt(best.max)+' AMD':'нет</b>')+'\nВаш порог: '+(limit>0?'<b>'+fmt(limit)+' AMD</b>':'не задан')+rules+'\nРезультат: '+verdict+'\n\nЭто проверка. Настоящий сигнал придёт сам, когда цена достигнет порога.'});
-     sent=s.ok?'Тестовое сообщение отправлено в Telegram ✓':'Не удалось отправить сообщение в Telegram.';
-    }else sent='Подключите Telegram, чтобы получить тестовое сообщение.';
-    out.innerHTML='<small>Лучшая подходящая цена покупки USDT</small><b>'+(best?fmt(best.price)+' AMD':'нет')+'</b>'+(best?'<small>'+h(best.name||'—')+' · лимит '+fmt(best.min)+' – '+fmt(best.max)+' AMD</small>':'')+'<small>данные '+age+' мин назад</small><em class="'+(hit?'ok':'wait')+'">'+verdict+'</em><p>'+sent+'</p>';
-    out.hidden=false;
+   const j=await r.json(),best=j.buy&&j.buy[0];
+   if(!best)throw new Error('nodata');
+   const age=Math.max(0,Math.round((Date.now()-j.updated)/60000));
+   let limit=Number(String($('alPrice').value).replace(',','.'));
+   if(!(limit>0)){const cur=await regRead();limit=cur&&regAlerts[me.id]?regAlerts[me.id].price:0}
+   const hit=limit>0&&best.price<=limit;
+   const verdict=!(limit>0)?'Порог не задан':hit?'✅ Сигнал сработал бы сейчас':'⏳ Пока выше порога на '+fmt(best.price-limit)+' AMD';
+   const chat=store.get(tgChatKey());
+   let sent='';
+   if(chat){
+    const s=await tgApi(tgGlobal.token,'sendMessage',{chat_id:chat,parse_mode:'HTML',text:'🧪 <b>Тест сигнала по курсу</b>\n\nЛучшая цена покупки USDT: <b>'+fmt(best.price)+' AMD</b>\nВаш порог: '+(limit>0?'<b>'+fmt(limit)+' AMD</b>':'не задан')+'\nРезультат: '+verdict+'\n\nЭто проверка. Настоящий сигнал придёт сам, когда цена достигнет порога.'});
+    sent=s.ok?'Тестовое сообщение отправлено в Telegram ✓':'Не удалось отправить сообщение в Telegram.';
+   }else sent='Подключите Telegram, чтобы получить тестовое сообщение.';
+   out.innerHTML='<small>Лучшая цена покупки USDT</small><b>'+fmt(best.price)+' AMD</b><small>данные '+age+' мин назад</small><em class="'+(hit?'ok':'wait')+'">'+verdict+'</em><p>'+sent+'</p>';
+   out.hidden=false;
   }catch(e){
    out.innerHTML='<p style="margin:0;color:var(--red)">'+(e.message==='nofile'?'Файл курсов ещё не создан. Запустите «Monera P2P rates» во вкладке Actions на GitHub.':'Не удалось получить курс. Попробуйте позже.')+'</p>';
    out.hidden=false;
   }finally{btn.disabled=false;btn.textContent='🧪 Тестовая проверка сигнала'}
  });
+})();
+/* кнопка с графиком: окно с лучшими курсами Binance P2P */
+(()=>{
+ const btn=document.createElement('button');btn.type='button';btn.className='iconbtn';btn.id='openRates';btn.setAttribute('aria-label','Курсы Binance');
+ btn.style.width='44px';
+ btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L19 7"/><path d="M15.5 7H19v3.5"/></svg>';
+ const prev=$('openSettings').previousElementSibling,anchor=prev&&prev.classList.contains('bell')?prev:$('openSettings');
+ anchor.before(btn);
+
+ const sec=document.createElement('section');sec.className='sheet';sec.setAttribute('role','dialog');sec.setAttribute('aria-modal','true');sec.setAttribute('aria-label','Курсы Binance');
+ sec.innerHTML='<div class="card sheet-card rates-card"><div class="sheet-head"><h2>Курсы Binance P2P</h2><button class="iconbtn" id="rClose" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hintline" style="margin-top:0">USDT / AMD</p><div class="rseg"><button type="button" data-t="buy" class="on">Купить USDT</button><button type="button" data-t="sell">Продать USDT</button></div><div id="rBody"></div></div>';
+ document.body.appendChild(sec);
+
+ const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let type='buy',data=null,bank='';
+ const body=sec.querySelector('#rBody');
+ const draw=()=>{
+  if(!data){return}
+  const all=(type==='buy'?data.buy:data.sell)||[];
+  const cnt={};all.forEach(v=>(v.pay||[]).forEach(n=>cnt[n]=(cnt[n]||0)+1));
+  const names=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,7);
+  if(bank&&!cnt[bank])bank='';
+  const ads=bank?all.filter(v=>(v.pay||[]).includes(bank)):all;
+  const age=Math.max(0,Math.round((Date.now()-data.updated)/60000));
+  let s='';
+  if(!ads.length){s='<p class="hintline">Нет объявлений.</p>'}
+  else{
+   s+='<div class="rbest"><small>'+(type==='buy'?'Лучшая цена покупки':'Лучшая цена продажи')+(bank?' · '+esc(bank):'')+'</small><b>'+fmt(ads[0].price)+' AMD</b><small>за 1 USDT</small></div>';
+  }
+  s+='<div class="rchips"><button type="button" data-b=""'+(bank?'':' class="on"')+'>Все банки</button>'+names.map(n=>'<button type="button" data-b="'+esc(n)+'"'+(bank===n?' class="on"':'')+'>'+esc(n)+'</button>').join('')+'</div>';
+  s+=ads.slice(0,6).map(v=>'<div class="rrow"><div><b>'+fmt(v.price)+' AMD</b><span>'+esc(v.name||'—')+'</span></div><small>'+fmt(v.min,0)+' – '+fmt(v.max,0)+' AMD · '+esc((v.pay||[]).slice(0,3).join(', ')||'способ не указан')+'</small></div>').join('');
+  s+='<div class="rfoot"><span>Данные '+age+' мин назад</span><button type="button" class="ghost" id="rRefresh">Обновить</button></div>';
+  body.innerHTML=s;
+  body.querySelectorAll('.rchips button').forEach(b=>b.addEventListener('click',()=>{bank=b.dataset.b;draw()}));
+  const rf=body.querySelector('#rRefresh');if(rf)rf.addEventListener('click',()=>load(true));
+ };
+ const load=async force=>{
+  if(!data||force)body.innerHTML='<p class="hintline">Загружаю курсы…</p>';
+  try{
+   const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
+   if(!r.ok)throw 0;
+   data=await r.json();draw();
+  }catch(e){body.innerHTML='<p class="hintline bad">Курсы пока недоступны. Попробуйте позже.</p>'}
+ };
+ const close=()=>sec.classList.remove('open');
+ btn.addEventListener('click',()=>{sec.classList.add('open');load(false)});
+ sec.querySelector('#rClose').addEventListener('click',close);
+ sec.addEventListener('click',e=>{if(e.target===sec)close()});
+ sec.querySelectorAll('.rseg button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.t;bank='';sec.querySelectorAll('.rseg button').forEach(x=>x.classList.toggle('on',x===b));draw()}));
 })();
 /* вкладки админки */
 (()=>{
@@ -2682,164 +2570,6 @@ function tradeArt(good){
  });
  sw.addEventListener('click',()=>{if(manualOn())store.set('monera_manual','off');else store.del('monera_manual');shot=null;paint();render()});
  $('tgBox').before(sw);paint();
-})();
-
-/* кнопка «Лучшие курсы Binance P2P» рядом с колокольчиком */
-(()=>{
- const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d});
- const AK='monera_p2p_amount';
- const panel=document.createElement('div');panel.className='npanel rpanel';panel.hidden=true;
- panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Курсы Binance P2P');
- document.body.appendChild(panel);
- let data=null,side='buy',busy=false,failed='',note='';
- const parseAmt=v=>{v=String(v||'').replace(/\s/g,'').replace(',','.');const n=Number(v);return v!==''&&isFinite(n)&&n>0?n:0};
- const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-
- const P2P_PROXY=''; /* необязательно: адрес воркера прямо здесь. Обычно его читают из файла worker.txt в репозитории */
- let proxyUrl=P2P_PROXY,proxyChecked=false;
- async function resolveProxy(){
-  if(proxyUrl||proxyChecked)return proxyUrl;
-  proxyChecked=true;
-  try{
-   const r=await fetch('worker.txt?t='+Date.now(),{cache:'no-store'});
-   if(r.ok){const t=(await r.text()).trim();if(/^https:\/\/[\w.-]+(\/\S*)?$/.test(t))proxyUrl=t}
-  }catch(e){}
-  return proxyUrl;
- }
- async function viaProxy(url){
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
-  try{
-   const r=await fetch(url,{signal:ac.signal,cache:'no-store'});
-   if(!r.ok)throw new Error('http');
-   const j=await r.json();
-   if(!j||!Array.isArray(j.buy)||!Array.isArray(j.sell)||!j.buy.length||!j.sell.length)throw new Error('empty');
-   return {updated:Number(j.updated)||Date.now(),live:true,buy:j.buy.slice().sort((a,b)=>a.price-b.price),sell:j.sell.slice().sort((a,b)=>b.price-a.price)};
-  }finally{clearTimeout(t)}
- }
- const BIN='https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search';
- const mapAds=j=>j.data.map(x=>({price:Number(x.adv.price),min:Number(x.adv.minSingleTransAmount),max:Number(x.adv.maxSingleTransAmount),qty:Number(x.adv.tradableQuantity),pay:(x.adv.tradeMethods||[]).map(m=>m.tradeMethodName||m.identifier).filter(Boolean),name:(x.advertiser&&x.advertiser.nickName)||'',rate:x.advertiser?x.advertiser.monthFinishRate:null,orders:x.advertiser?x.advertiser.monthOrderCount:null}));
- async function direct(tradeType){
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);
-  try{
-   const r=await fetch(BIN,{method:'POST',headers:{'content-type':'application/json'},signal:ac.signal,body:JSON.stringify({fiat:'AMD',asset:'USDT',tradeType,page:1,rows:20,payTypes:[],countries:[],publisherType:null,proMerchantAds:false,shieldMerchantAds:false})});
-   if(!r.ok)throw new Error('http');
-   const j=await r.json();
-   if(!j||!Array.isArray(j.data)||!j.data.length)throw new Error('empty');
-   return mapAds(j);
-  }finally{clearTimeout(t)}
- }
- async function load(manual){
-  if(busy)return;busy=true;failed='';note='';draw();
-  const prevUpdated=data?data.updated:0;
-  let got=null;
-  const px=await resolveProxy();
-  if(px){
-   try{got=await viaProxy(px);if(manual===true)note='Курсы получены с Binance.'}catch(e){got=null}
-  }
-  if(!got&&manual===true){
-   try{
-    const [buy,sell]=await Promise.all([direct('BUY'),direct('SELL')]);
-    got={updated:Date.now(),live:true,buy:buy.sort((a,b)=>a.price-b.price),sell:sell.sort((a,b)=>b.price-a.price)};
-    note='Курсы получены напрямую с Binance.';
-   }catch(e){got=null}
-  }
-  if(!got){
-   try{
-    const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw new Error('nofile');
-    const j=await r.json();
-    if(!j||!Array.isArray(j.buy)||!Array.isArray(j.sell))throw new Error('nodata');
-    got={updated:Number(j.updated)||0,live:false,buy:j.buy.slice().sort((a,b)=>a.price-b.price),sell:j.sell.slice().sort((a,b)=>b.price-a.price)};
-    if(manual===true)note=got.updated&&got.updated!==prevUpdated?'Файл обновился, показаны новые данные.':'Проверено только что: новых данных пока нет. GitHub обновляет файл примерно раз в 5 минут, иногда дольше.';
-   }catch(e){failed=data?'':(e.message==='nofile'?'Файл курсов ещё не создан. Запустите «Monera P2P rates» во вкладке Actions на GitHub.':'Не удалось получить курсы. Попробуйте позже.');if(data&&manual===true)note='Не удалось проверить обновление. Показаны прежние данные.'}
-  }
-  if(got)data=got;
-  busy=false;draw();
- }
-
- function draw(){
-  const keep=panel.querySelector('.rp-amt');
-  const amtVal=keep?keep.value:(localStorage.getItem(AK)||'');
-  const hadFocus=keep&&document.activeElement===keep;
-  panel.textContent='';
-  const head=el('div','nh');
-  head.append(el('h3',null,'Курсы Binance'));
-  const rf=el('button',null,busy?'…':'Обновить');rf.type='button';rf.disabled=busy;rf.addEventListener('click',()=>load(true));
-  head.appendChild(rf);panel.appendChild(head);
-
-  if(failed){panel.appendChild(el('p','rp-empty',failed));return}
-  if(!data){panel.appendChild(el('p','rp-empty','Загрузка курсов…'));return}
-
-  const age=data.updated?Math.max(0,Math.round((Date.now()-data.updated)/60000)):null;
-  const old=!data.live&&age!==null&&age>20;
-  panel.appendChild(el('p','rp-meta'+(old?' old':''),'USDT / AMD · '+(data.live?'получено с Binance только что':age===null?'время обновления неизвестно':old?'данные устарели: '+age+' мин назад. Проверьте вкладку Actions на GitHub.':'в файле данные '+age+' мин назад')));
-  if(note)panel.appendChild(el('p','rp-meta',note));
-
-  const seg=el('div','rp-seg');seg.setAttribute('role','tablist');
-  [['buy','Купить USDT'],['sell','Продать USDT']].forEach(([k,t])=>{
-   const b=el('button',null,t);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(side===k));
-   b.addEventListener('click',()=>{side=k;draw()});seg.appendChild(b);
-  });
-  panel.appendChild(seg);
-
-  const inp=el('input','rp-amt');inp.type='text';inp.inputMode='decimal';inp.placeholder='Ваша сумма в AMD (необязательно)';
-  inp.setAttribute('aria-label','Ваша сумма в AMD');inp.autocomplete='off';inp.value=amtVal;
-  inp.addEventListener('input',()=>{try{localStorage.setItem(AK,inp.value)}catch(e){}drawList()});
-  panel.appendChild(inp);
-
-  const best=el('div','rp-best'),list=el('div','rp-list'),foot=el('p','rp-foot');
-  panel.append(best,list,foot);
-  foot.append('Курсы обновляются на GitHub примерно раз в 5 минут. ');
-  const a=el('a',null,'Открыть Binance P2P');a.target='_blank';a.rel='noopener';
-  a.href='https://p2p.binance.com/ru/trade/'+(side==='buy'?'buy':'sell')+'/USDT?fiat=AMD';foot.appendChild(a);
-
-  function drawList(){
-   const amt=parseAmt(inp.value),all=data[side];
-   const ads=amt?all.filter(x=>x.min<=amt&&amt<=x.max):all;
-   best.textContent='';list.textContent='';
-   if(!ads.length){
-    best.appendChild(el('small',null,side==='buy'?'Лучшая цена покупки':'Лучшая цена продажи'));
-    list.appendChild(el('p','rp-empty','Нет объявлений под сумму '+fmt(amt,0)+' AMD. Очистите поле, чтобы увидеть все.'));return;
-   }
-   best.appendChild(el('small',null,(side==='buy'?'Лучшая цена покупки USDT':'Лучшая цена продажи USDT')+(amt?' для '+fmt(amt,0)+' AMD':'')));
-   const big=el('b',null,fmt(ads[0].price));big.appendChild(el('span',null,'AMD'));best.appendChild(big);
-   ads.slice(0,6).forEach((x,i)=>{
-    const row=el('div','rp-row'+(i===0?' top':''));
-    const p=el('div','p');p.appendChild(el('b',null,fmt(x.price)));
-    p.appendChild(el('em',null,(x.name||'Продавец')+(x.rate!=null?' · '+fmt(x.rate*100,0)+'%':'')+(x.orders?' · '+fmt(x.orders,0)+' сделок':'')));
-    row.appendChild(p);
-    row.appendChild(el('div','l','Лимит: '+fmt(x.min,0)+' – '+fmt(x.max,0)+' AMD · доступно '+fmt(x.qty,0)+' USDT'));
-    if(x.pay&&x.pay.length)row.appendChild(el('div','t',x.pay.join(', ')));
-    list.appendChild(row);
-   });
-  }
-  drawList();
-  if(hadFocus){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}
- }
-
- const btns=[];
- const open=()=>{panel.hidden=false;draw();load(false)};
- const toggle=e=>{
-  if(!panel.hidden){panel.hidden=true;return}
-  open();
- };
- const mk=()=>{
-  const b=el('button','iconbtn rates');b.type='button';b.setAttribute('aria-label','Лучшие курсы Binance');b.title='Курсы Binance P2P';
-  b.style.position='relative';
-  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
-  b.addEventListener('click',toggle);btns.push(b);return b;
- };
- document.querySelectorAll('.bell').forEach(bell=>{
-  bell.before(mk());
-  bell.addEventListener('click',()=>{panel.hidden=true});
- });
- document.addEventListener('click',e=>{
-  if(panel.hidden)return;
-  const path=e.composedPath?e.composedPath():[];
-  if(path.includes(panel)||btns.some(b=>path.includes(b)))return;
-  panel.hidden=true;
- });
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)panel.hidden=true});
 })();
 </script>
 </body>

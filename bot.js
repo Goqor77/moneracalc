@@ -66,6 +66,24 @@ const openBtn = { inline_keyboard: [[{ text: '🌐 Открыть Monera', url: 
     const pin = c.result.pinned_message;
     return { pin, lines: pin && pin.text && pin.text.startsWith('📋 Monera') ? pin.text.split('\n') : [] };
   };
+  // Меняем закреплённое сообщение так: читаем свежую версию, применяем только своё изменение, записываем и проверяем.
+  // Если параллельно писал кто-то другой (сайт или проверка курса) и наша правка потерялась, повторяем.
+  const mutate = async fn => {
+    for (let t = 0; t < 4; t++) {
+      const r = await registry();
+      if (!r.pin) return false;
+      const lines = r.lines.slice();
+      if (!fn(lines)) return true;
+      const text = lines.join('\n');
+      const e = await tg('editMessageText', { chat_id: boss, message_id: r.pin.message_id, text });
+      if (e.ok || /not modified/i.test(e.description || '')) {
+        const v = await registry();
+        if (v.lines.join('\n') === text) return true;
+      }
+      await sleep(600 + t * 400);
+    }
+    return false;
+  };
   const find = (lines, chat) => lines.findIndex((l, n) => n > 0 && l.split('|')[1] === chat);
 
   const handle = async (x, all) => {
@@ -80,6 +98,8 @@ const openBtn = { inline_keyboard: [[{ text: '🌐 Открыть Monera', url: 
     typing(chat);
 
     if (cmd === 'start') {
+      const inv = /^\/start(?:@\w+)?\s+inv_([A-Za-z0-9]{6,32})\s*$/.exec(text);
+      if (inv) return void await acceptInvite(inv[1], m, chat, who, reg);
       if (/^\/start\s+\S/.test(text)) return;                 // код подключения обрабатывает сайт
       await say(chat, T.welcome, { reply_markup: openBtn });
       await say(chat, 'Кнопки внизу помогут быстро узнать статус и справку.', { reply_markup: KB });
@@ -98,10 +118,17 @@ const openBtn = { inline_keyboard: [[{ text: '🌐 Открыть Monera', url: 
       if (again) return;
       if (!who) return void await say(chat, 'ℹ️ Ваш Telegram и так не привязан к Monera.', { reply_markup: openBtn });
       const uid = who[0], name = who[2];
-      reg.lines.splice(i, 1);
-      const hadAlert = reg.lines.some(l => { const q = l.split('|'); return q[0] === '!' && q[2] === uid; });
-      for (let n = reg.lines.length - 1; n > 0; n--) { const q = reg.lines[n].split('|'); if (q[0] === '!' && q[2] === uid) reg.lines.splice(n, 1); }
-      await tg('editMessageText', { chat_id: boss, message_id: reg.pin.message_id, text: reg.lines.join('\n') });
+      let hadAlert = false;
+      const done = await mutate(lines => {
+        let ch = false;
+        for (let n = lines.length - 1; n > 0; n--) {
+          const q = lines[n].split('|');
+          if (q[0] === '!' && q[2] === uid) { hadAlert = true; lines.splice(n, 1); ch = true; }
+          else if (/^-?\d+$/.test(q[1] || '') && q[1] === chat) { lines.splice(n, 1); ch = true; }
+        }
+        return ch;
+      });
+      if (!done) return void await say(chat, '⚠️ Не удалось отключить. Попробуйте ещё раз через минуту: /off');
       await say(chat, '⏏️ <b>Вы отключили привязку к боту</b>\n\nАккаунт <b>' + esc(name) + '</b> больше не связан с этим Telegram.\n\nТеперь вы не получаете:\n• заметки из калькулятора\n• сообщения от администратора' + (hadAlert ? '\n• сигналы по курсу (порог удалён)' : '') + '\n\nЧтобы подключить снова, откройте Monera → Настройки → «Подключить Telegram».', { reply_markup: Object.assign({ remove_keyboard: true }, {}) });
       await say(chat, 'Открыть сайт:', { reply_markup: openBtn });
       if (chat !== boss) await say(boss, 'ℹ️ <b>' + esc(name) + '</b> отключил привязку к боту.');
@@ -132,6 +159,33 @@ const openBtn = { inline_keyboard: [[{ text: '🌐 Открыть Monera', url: 
         if (!r.ok) await say(chat, '✓ Доставлено администратору');
       } else await say(chat, 'Не удалось доставить сообщение. Попробуйте ещё раз позже.');
     }
+  };
+
+  // Приглашение из админки: админ создаёт ссылку для пользователя, пользователь нажимает Start, бот подключает его сам.
+  const acceptInvite = async (code, m, chat, who, reg) => {
+    const line = reg.lines.find((l, n) => n > 0 && l.startsWith('+|x|' + code + '|'));
+    if (!line) return void await say(chat, '⚠️ Ссылка недействительна или уже использована. Попросите администратора создать новую.', { reply_markup: openBtn });
+    const q = line.split('|'), uid = q[3], name = q[4] || 'пользователь', exp = Number(q[5]) || 0;
+    if (exp && exp < Date.now()) {
+      await mutate(lines => { const k = lines.findIndex(l => l.startsWith('+|x|' + code + '|')); if (k < 0) return false; lines.splice(k, 1); return true; });
+      return void await say(chat, '⚠️ Срок действия ссылки истёк. Попросите администратора создать новую.', { reply_markup: openBtn });
+    }
+    if (who && who[0] !== uid) return void await say(chat, 'ℹ️ Этот Telegram уже подключён к аккаунту <b>' + esc(who[2]) + '</b>. Чтобы подключить другой, отправьте /off и откройте ссылку снова.', { reply_markup: openBtn });
+    const tgu = m.from.username || '';
+    const ok = await mutate(lines => {
+      const k = lines.findIndex(l => l.startsWith('+|x|' + code + '|'));
+      if (k < 0) return false;
+      lines.splice(k, 1);
+      for (let n = lines.length - 1; n > 0; n--) { const p = lines[n].split('|'); if (p[0] === uid && /^-?\d+$/.test(p[1] || '')) lines.splice(n, 1); }
+      const at = lines.findIndex((l, n) => n > 0 && (l[0] === '@' || l[0] === '!' || l[0] === '+'));
+      const row = uid + '|' + chat + '|' + name + (tgu ? '|' + tgu : '');
+      if (at < 0) lines.push(row); else lines.splice(at, 0, row);
+      return true;
+    });
+    if (!ok) return void await say(chat, '⚠️ Не удалось подключить. Попробуйте ещё раз: откройте ссылку снова.');
+    await say(chat, '✅ <b>Telegram подключён</b>\n\nАккаунт: <b>' + esc(name) + '</b>\n\nСюда будут приходить заметки из Monera, сообщения администратора и сигналы по курсу. Сигнал настраивается на сайте: Настройки → «Сигнал по курсу P2P».', { reply_markup: openBtn });
+    await say(chat, 'Кнопки внизу помогут быстро узнать статус и справку.', { reply_markup: KB });
+    if (chat !== boss) await say(boss, 'ℹ️ <b>' + esc(name) + '</b> подключил Telegram по приглашению' + (tgu ? ' (@' + esc(tgu) + ')' : '') + ' · ID <code>' + esc(chat) + '</code>');
   };
 
   // Ответ администратора пользователю: «@ник текст» или свайп-ответ на пересланное сообщение.

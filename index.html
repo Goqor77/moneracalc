@@ -962,6 +962,7 @@ function applyRateLock(){
 $('rate').addEventListener('input',()=>{if(rateLocked()&&$('rate').value!==me.pct){$('rate').value=me.pct;render()}});
 /* ---------- сервер (Cloudflare Worker). Пусто = работа без сервера ---------- */
 const API_BASE='https://monera.goqorkurieghyan.workers.dev';
+const srvWhy=r=>!r||r.status===0?'нет связи с сервером':('код '+r.status+(r.data&&(r.data.error||r.data.detail)?', '+(r.data.error||'')+(r.data.detail?': '+r.data.detail:''):''));
 const SERVER=!!API_BASE;
 if(SERVER)document.body.classList.add('srv');
 async function api(path,opts={}){
@@ -976,7 +977,7 @@ async function api(path,opts={}){
  finally{clearTimeout(t)}
 }
 let admToken=null;
-let fails=0,lockUntil=0;
+let fails=0,lockUntil=0,srvErr='';
 function badPw(){
  fails++;
  if(fails>=5){fails=0;lockUntil=Date.now()+30000;$('err').textContent='Слишком много попыток. Подождите 30 с.'}
@@ -1003,11 +1004,15 @@ async function tryLogin(){
      enter(r.data.user);
      return;
     }
+    srvErr=srvWhy(r);
     // сервер недоступен или ещё не настроен: временно входим по списку из users.json
    }
    await usersReady;
   const h=hashPw(v);
-  if(h===ADMIN_H){fails=0;$('err').textContent='';$('pw').value='';await openAdmin();return}
+  if(h===ADMIN_H){
+   if(SERVER){$('err').textContent='Сервер не настроен или недоступен ('+(srvErr||'нет ответа')+'). Откройте адрес воркера и добавьте /health, там видно, что не настроено.';return}
+   fails=0;$('err').textContent='';$('pw').value='';await openAdmin();return
+  }
   const u=USERS.find(x=>x.h===h);
   if(!u){badPw();return}
   fails=0;$('err').textContent='';$('pw').value='';
@@ -1055,7 +1060,7 @@ const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 async function openAdmin(){
  if(SERVER){
   const r=await api('/admin/users',{token:admToken});
-  if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера.';admToken=null;return}
+  if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера ('+srvWhy(r)+'). Откройте адрес воркера и добавьте /health, там видно, что не настроено.';admToken=null;return}
   let list=r.data.users;
   if(!list.length){
    await usersReady;

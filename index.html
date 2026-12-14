@@ -1668,7 +1668,7 @@ async function tgApi(token,method,params){
  }catch(e){return {ok:false,description:'Нет связи с Telegram'}}
 }
 function tgText(it){
- return histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
+ return '#заметки\n'+histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
 }
 async function tgNotify(it){
  const c=tgLoad();if(!c)return;
@@ -1692,13 +1692,13 @@ function regParse(text){
  const m={};regNote=null;regAlerts={};
  String(text||'').split('\n').slice(1).forEach(l=>{
   const q=l.split('|');
-  if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,fired:q[4]==='1'};return}
+  if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,last:Number(q[4])||0,amount:Number(q[5])||0,banks:(q[6]||'').split(';').map(x=>x.trim()).filter(Boolean)};return}
   if(q[0]==='@'&&q.length>=5){regNote={ts:Number(q[2])||0,target:q[3],text:q.slice(4).join('|')};return}
   if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim(),ping:Number(q[4])||0,inbox:Number(q[5])||0,ptext:q.slice(6).join('|').trim()};
  });
  return m;
 }
-const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(regAlerts[k].fired?1:0)).join('');
+const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(regAlerts[k].last||0)+'|'+(regAlerts[k].amount||0)+'|'+(regAlerts[k].banks||[]).join(';')).join('');
 const regText=m=>{let s=regText0(m);if(s.length>3900){const c={};Object.keys(m).forEach(k=>c[k]=Object.assign({},m[k],{ptext:''}));s=regText0(c)}return s};
 async function regRead(){
  if(!tgGlobal||!tgGlobal.adminChat)return null;
@@ -2308,30 +2308,46 @@ if(SERVER){
 /* сигнал по курсу P2P: порог хранится в закреплённом списке бота, проверяет GitHub Actions */
 (()=>{
  const box=document.createElement('div');box.style.display='none';
- box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
+ box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><label class="lbl" for="alAmount">Моя сумма в драмах (необязательно)</label><p class="hintline">Придут только объявления, где минимальная сумма продавца не больше вашей.</p><input class="txt" id="alAmount" type="text" inputmode="numeric" placeholder="например, 20 000"><span class="lbl">Банки (необязательно)</span><p class="hintline">Выберите один или несколько. Если не выбрано ничего, подойдёт любой банк.</p><div id="alBanks" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px"></div><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
  $('tgMsgBox').after(box);
  const say=(t,c)=>{$('alState').textContent=t;$('alState').className='hintline '+(c||'')};
  const connected=()=>me&&tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey());
+ /* названия банков как в Binance P2P */
+ const BANKS=['Ameriabank','ACBA Bank','Inecobank','IDBank','Evocabank','Ardshinbank','AraratBank','Unibank','ArmEconomBank','ConverseBank','AMIO Bank','Artsakhbank','Byblos Bank','Fast Bank','Idram','ArCA'];
+ const paintBanks=sel=>{
+  const el=$('alBanks');el.textContent='';
+  [...new Set([...BANKS,...sel])].forEach(n=>{
+   const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:6px;min-height:32px';
+   const c=document.createElement('input');c.type='checkbox';c.value=n;c.checked=sel.includes(n);
+   l.append(c,n);el.appendChild(l);
+  });
+ };
+ paintBanks([]);
  const paint=()=>{box.style.display=connected()?'':'none'};
+ const summary=a=>'Сигнал включён: цена не выше '+a.price+' AMD'+(a.amount?', сумма '+a.amount.toLocaleString('ru-RU')+' AMD':'')+(a.banks.length?', банки: '+a.banks.join(', '):'')+'.';
  const fill=async()=>{
   paint();if(!connected())return;
   const cur=await regRead();if(!cur)return;
   const a=regAlerts[me.id];
   $('alPrice').value=a?String(a.price):'';$('alOff').style.display=a?'':'none';
-  say(a?'Сигнал включён: цена не выше '+a.price+' AMD.':'','ok');
+  $('alAmount').value=a&&a.amount?String(a.amount):'';paintBanks(a?a.banks:[]);
+  say(a?summary(a):'','ok');
  };
  const save=async on=>{
   const v=Number(String($('alPrice').value).replace(',','.'));
   if(on&&!(v>0)){say('Введите цену, например 366.','bad');return}
+  const raw=$('alAmount').value.replace(/\s/g,'').replace(',','.'),amount=raw?Number(raw):0;
+  if(on&&!(amount>=0)){say('Введите сумму цифрами, например 20000, или оставьте поле пустым.','bad');return}
+  const a={price:v,last:0,amount,banks:[...$('alBanks').querySelectorAll('input:checked')].map(c=>c.value)};
   say('Сохраняю…');
   try{
-   if(!await regUpdate(()=>{if(on)regAlerts[me.id]={price:v,fired:false};else delete regAlerts[me.id]}))throw 0;
+   if(!await regUpdate(()=>{if(on)regAlerts[me.id]=a;else delete regAlerts[me.id]}))throw 0;
    $('alOff').style.display=on?'':'none';
-   say(on?'Сигнал включён: цена не выше '+v+' AMD.':'Сигнал выключен.','ok');
+   say(on?summary(a):'Сигнал выключен.','ok');
   }catch(e){say('Не удалось сохранить. Попробуйте ещё раз.','bad')}
  };
  $('alSave').addEventListener('click',()=>save(true));
- $('alOff').addEventListener('click',()=>{$('alPrice').value='';save(false)});
+ $('alOff').addEventListener('click',()=>{$('alPrice').value='';$('alAmount').value='';paintBanks([]);save(false)});
  $('openSettings').addEventListener('click',()=>setTimeout(fill,300));
  const o=renderTgUser;renderTgUser=()=>{o();paint()};
 })();
@@ -2401,8 +2417,12 @@ if(SERVER){
   try{
    const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
    if(!r.ok)throw new Error('nofile');
-   const j=await r.json(),best=j.buy&&j.buy[0];
-   if(!best)throw new Error('nodata');
+   const j=await r.json();
+   if(!j.buy||!j.buy[0])throw new Error('nodata');
+   const sum=Number($('alAmount').value.replace(/\s/g,'').replace(',','.'))||0;
+   const want=[...$('alBanks').querySelectorAll('input:checked')].map(c=>c.value.toLowerCase());
+   const best=j.buy.filter(x=>(!sum||x.min<=sum)&&(!want.length||(x.pay||[]).some(p=>want.includes(p.toLowerCase())))).sort((a,b)=>a.price-b.price)[0];
+   if(!best)throw new Error('nomatch');
    const age=Math.max(0,Math.round((Date.now()-j.updated)/60000));
    let limit=Number(String($('alPrice').value).replace(',','.'));
    if(!(limit>0)){const cur=await regRead();limit=cur&&regAlerts[me.id]?regAlerts[me.id].price:0}
@@ -2417,7 +2437,7 @@ if(SERVER){
    out.innerHTML='<small>Лучшая цена покупки USDT</small><b>'+fmt(best.price)+' AMD</b><small>данные '+age+' мин назад</small><em class="'+(hit?'ok':'wait')+'">'+verdict+'</em><p>'+sent+'</p>';
    out.hidden=false;
   }catch(e){
-   out.innerHTML='<p style="margin:0;color:var(--red)">'+(e.message==='nofile'?'Файл курсов ещё не создан. Запустите «Monera P2P rates» во вкладке Actions на GitHub.':'Не удалось получить курс. Попробуйте позже.')+'</p>';
+   out.innerHTML='<p style="margin:0;color:var(--red)">'+(e.message==='nomatch'?'Сейчас нет объявлений под вашу сумму и банки.':e.message==='nofile'?'Файл курсов ещё не создан. Запустите «Monera P2P rates» во вкладке Actions на GitHub.':'Не удалось получить курс. Попробуйте позже.')+'</p>';
    out.hidden=false;
   }finally{btn.disabled=false;btn.textContent='🧪 Тестовая проверка сигнала'}
  });

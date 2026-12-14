@@ -1,6 +1,6 @@
 /* Monera: сервер пользователей и курса (Cloudflare Worker + KV)
    Нужно: KV-привязка с именем DB, секреты APP_SECRET и ADMIN_PASSWORD.
-   Необязательно: переменная ALLOWED_ORIGIN. */
+   Необязательно: переменная ALLOWED_ORIGIN (например, https://имя.github.io). */
 
 const enc = new TextEncoder();
 const HEX = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -27,8 +27,8 @@ async function hmac(secret, data) {
 const sha256hex = async s => HEX(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s))));
 const safeEq = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
-const pwKey = async (env, pw) => HEX(await hmac(env.APP_SECRET, 'pw:' + norm(pw)));
-const legacyKey = pw => sha256hex('monera|' + norm(pw));
+const pwKey = async (env, pw) => HEX(await hmac(env.APP_SECRET, 'pw:' + norm(pw)));   // проверочное значение пароля
+const legacyKey = pw => sha256hex('monera|' + norm(pw));                              // для переноса старого списка
 
 async function signToken(env, role, sub, ttlMs) {
   const payload = B64(enc.encode(JSON.stringify({ r: role, s: sub, e: Date.now() + ttlMs })));
@@ -53,24 +53,6 @@ async function getDb(env) {
   return d && Array.isArray(d.users) ? d : { users: [] };
 }
 const saveDb = (env, db) => env.DB.put('db', JSON.stringify(db));
-
-// Чтение JSON-конфигурации из GitHub.
-async function githubJson(env, path) {
-  const repo = String(env.GH_REPO || '').trim();
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return null;
-
-  try {
-    const response = await fetch(
-      `https://raw.githubusercontent.com/${repo}/main/${path}`,
-      { cf: { cacheTtl: 30 } }
-    );
-    if (!response.ok) return null;
-    return await response.json();
-  } catch (e) {
-    return null;
-  }
-}
-
 const pub = u => ({ id: u.id, first: u.first, last: u.last, pct: u.pct == null ? '' : String(u.pct), canPct: u.canPct !== false });
 const newId = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -101,38 +83,6 @@ async function login(env, request) {
     if (st) { try { await env.DB.delete('rl:' + ip); } catch (e) {} }
     return json(env, { role: 'admin', token: await signToken(env, 'a', 'admin', 2 * 3600e3) });
   }
-
-  // Вход администратора по ID из admin.json.
-  const [adminConfig, userConfig] = await Promise.all([
-    githubJson(env, 'admin.json'),
-    githubJson(env, 'users.json')
-  ]);
-
-  const adminIds = Array.isArray(adminConfig?.admins)
-    ? adminConfig.admins.map(String)
-    : [];
-
-  const sourceUsers = Array.isArray(userConfig?.users)
-    ? userConfig.users
-    : [];
-
-  const suppliedHash = await legacyKey(pw);
-
-  const matchedAdmin = sourceUsers.find(u =>
-    u &&
-    adminIds.includes(String(u.id)) &&
-    /^[0-9a-f]{64}$/i.test(String(u.h || '')) &&
-    safeEq(String(u.h).toLowerCase(), suppliedHash)
-  );
-
-  if (matchedAdmin) {
-    if (st) { try { await env.DB.delete('rl:' + ip); } catch (e) {} }
-    return json(env, {
-      role: 'admin',
-      token: await signToken(env, 'a', 'admin', 2 * 3600e3)
-    });
-  }
-
   const db = await getDb(env), pk = await pwKey(env, pw);
   let u = db.users.find(x => x.pk && safeEq(x.pk, pk));
   if (!u) {
@@ -203,6 +153,7 @@ async function admin(env, request, url, ctx) {
   }
   return json(env, { error: 'not_found' }, 404);
 }
+
 
 /* ---------- сообщения (хранятся 7 дней) ---------- */
 const KEEP = 7 * 86400e3;

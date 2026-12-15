@@ -67,22 +67,23 @@ async function alerts(buy) {
     const uid = q[2], limit = Number(q[3]);
     const last = q[4] === '1' ? limit : (Number(q[4]) || 0);      // '1' — старый формат: уже сообщали на пороге
     const amount = Number(q[5]) || 0, banks = (q[6] || '').split(';').map(x => x.trim()).filter(Boolean);
-    const maxc = q[10] !== '0', quiet = q[7] || '', ts = Number(q[8]) || 0, rem = Number(q[9]) || 0;
+    const maxc = q[10] !== '0', qon = q[11] !== '0', quiet = q[7] || '', ts = Number(q[8]) || 0, rem = Number(q[9]) || 0;
     if (!(limit > 0)) continue;
     const row = lines.find(l => { const x = l.split('|'); return x[0] === uid && /^-?\d+$/.test(x[1]); });
     const chat = row ? row.split('|')[1] : (uid === 'admin' ? cfg.adminChat : '');
     if (!chat) continue;
-    const mk = (l, t, r) => '!|x|' + uid + '|' + limit + '|' + l + '|' + amount + '|' + banks.join(';') + '|' + quiet + '|' + t + '|' + r + '|' + (maxc ? 1 : 0);
+    const mk = (l, t, r) => '!|x|' + uid + '|' + limit + '|' + l + '|' + amount + '|' + banks.join(';') + '|' + quiet + '|' + t + '|' + r + '|' + (maxc ? 1 : 0) + '|' + (qon ? 1 : 0);
     const ad = pickBest(buy, amount, banks, maxc), best = ad ? ad.price : Infinity;
-    const silent = inQuiet(quiet, now);
+    const silent = qon && inQuiet(quiet, now);                // qon=0: тихий режим на паузе
     if (best <= limit) {
       const isNew = last === 0 || best < last;
       const mins = Math.round((now - ts) / 60000);
       const remind = !isNew && ts > 0 && rem < 3 && mins >= (rem === 0 ? 10 : 30);
       if (isNew || remind) {
-        const head = last === 0 ? '📉 USDT/AMD: в Binance P2P можно купить по ' + fmt(best) + ' AMD.'
+        const mute = silent ? '🔕 ' : '';
+        const head = mute + (last === 0 ? '📉 USDT/AMD: в Binance P2P можно купить по ' + fmt(best) + ' AMD.'
           : isNew ? '📉 USDT/AMD: курс стал ещё ниже: ' + fmt(best) + ' AMD (прошлое уведомление: ' + fmt(last) + ' AMD).'
-          : '⏰ USDT/AMD: выгодная цена держится уже ' + mins + ' мин: ' + fmt(best) + ' AMD.';
+          : '⏰ USDT/AMD: выгодная цена держится уже ' + mins + ' мин: ' + fmt(best) + ' AMD.');
         const seller = '\nПродавец: ' + (ad.name || '—') + '\nЛимит: ' + fmt(ad.min) + ' – ' + fmt(ad.max) + ' AMD' + (ad.pay && ad.pay.length ? '\nБанки: ' + ad.pay.join(', ') : '');
         const rules = '\n\nВаш порог: ' + fmt(limit) + ' AMD' + (banks.length ? '\nВыбранные банки: ' + banks.join(', ') : '') + (amount > 0 ? '\nВаша сумма: ' + fmt(amount) + ' AMD' : '');
         const s = await tg('sendMessage', { chat_id: chat, text: head + seller + rules, disable_notification: silent });

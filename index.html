@@ -573,6 +573,26 @@ html:has(body.admin),html:has(body.locked){overflow:hidden}
 @media (min-width:1500px) and (hover:hover){main{width:min(1280px,100%)}.adm-in{width:min(1100px,100%)}}
 </style>
 <style>.rchart{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:#141413}.rchart small{display:block;color:var(--muted);font-size:12.5px}.rchart svg{display:block;width:100%;height:84px;margin:6px 0}</style>
+<style>
+.alsec{margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:20px;background:#141413}
+.alsec h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;color:var(--cream)}
+.alsec h4 i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#14110a;font-size:12.5px;font-style:normal;font-weight:800}
+.alsec h4 small{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
+.alsec .txt{margin-bottom:6px}
+.alsec #alBanks{margin-bottom:0}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0 12px;cursor:pointer}
+.swrow span{font-size:14.5px;color:var(--cream)}
+.swrow small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px}
+input.sw{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:50px;height:30px;margin:0;border-radius:99px;background:#3a362a;border:0;cursor:pointer;transition:background .25s}
+input.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#e9e3d2;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+input.sw:checked{background:var(--gold)}
+input.sw:checked::after{transform:translateX(20px);background:#1b1608}
+.alq{display:flex;align-items:center;gap:10px;transition:opacity .25s}
+.alq select{flex:1;margin:0}
+.alq.off{opacity:.4}
+.alact{display:flex;gap:10px;flex-wrap:wrap}
+.alact button{flex:1;margin:0}
+</style>
 </head>
 <body class="locked">
 <div class="splash" aria-hidden="true" onclick="this.remove()">
@@ -1775,13 +1795,13 @@ function regParse(text){
  const m={};regNote=null;regAlerts={};
  String(text||'').split('\n').slice(1).forEach(l=>{
   const q=l.split('|');
-  if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,last:Number(q[4])||0,amount:Number(q[5])||0,banks:(q[6]||'').split(';').map(x=>x.trim()).filter(Boolean),quiet:q[7]||'',ts:Number(q[8])||0,rem:Number(q[9])||0,maxc:q[10]!=='0'};return}
+  if(q[0]==='!'&&q.length>=5){regAlerts[q[2]]={price:Number(q[3])||0,last:Number(q[4])||0,amount:Number(q[5])||0,banks:(q[6]||'').split(';').map(x=>x.trim()).filter(Boolean),quiet:q[7]||'',ts:Number(q[8])||0,rem:Number(q[9])||0,maxc:q[10]!=='0',qon:q[11]!=='0'};return}
   if(q[0]==='@'&&q.length>=5){regNote={ts:Number(q[2])||0,target:q[3],text:q.slice(4).join('|')};return}
   if(q.length>=3&&/^-?\d+$/.test(q[1].trim()))m[q[0].trim()]={chat:q[1].trim(),name:q[2].trim(),tg:(q[3]||'').trim(),ping:Number(q[4])||0,inbox:Number(q[5])||0,ptext:q.slice(6).join('|').trim()};
  });
  return m;
 }
-const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(regAlerts[k].last||0)+'|'+(regAlerts[k].amount||0)+'|'+(regAlerts[k].banks||[]).join(';')+'|'+(regAlerts[k].quiet||'')+'|'+(regAlerts[k].ts||0)+'|'+(regAlerts[k].rem||0)+'|'+(regAlerts[k].maxc===false?0:1)).join('');
+const regText0=m=>REG_HEAD+'\n'+Object.keys(m).map(k=>k+'|'+m[k].chat+'|'+m[k].name+(m[k].tg||m[k].ping||m[k].inbox?'|'+(m[k].tg||''):'')+(m[k].ping||m[k].inbox?'|'+(m[k].ping||0)+'|'+(m[k].inbox||0)+(m[k].ptext?'|'+m[k].ptext:''):'')).join('\n')+(regNote?'\n@|x|'+regNote.ts+'|'+regNote.target+'|'+regNote.text:'')+Object.keys(regAlerts).filter(k=>regAlerts[k]&&regAlerts[k].price>0).map(k=>'\n!|x|'+k+'|'+regAlerts[k].price+'|'+(regAlerts[k].last||0)+'|'+(regAlerts[k].amount||0)+'|'+(regAlerts[k].banks||[]).join(';')+'|'+(regAlerts[k].quiet||'')+'|'+(regAlerts[k].ts||0)+'|'+(regAlerts[k].rem||0)+'|'+(regAlerts[k].maxc===false?0:1)+'|'+(regAlerts[k].qon===false?0:1)).join('');
 const regText=m=>{let s=regText0(m);if(s.length>3900){const c={};Object.keys(m).forEach(k=>c[k]=Object.assign({},m[k],{ptext:''}));s=regText0(c)}return s};
 async function regRead(){
  if(!tgGlobal||!tgGlobal.adminChat)return null;
@@ -1988,7 +2008,7 @@ function renderAlSummary(){
   const who=document.createElement('div');who.className='who';
   const sp=document.createElement('span');sp.textContent=names[id]||id;
   const sm=document.createElement('small');
-  sm.textContent='до '+a.price+' AMD'+(a.amount?' · от '+a.amount.toLocaleString('ru-RU'):'')+(a.banks.length?' · '+a.banks.join(', '):'')+(a.quiet?' · без звука '+a.quiet.replace('-',':00–')+':00':'')+' · уведомление: '+ago(a.ts);
+  sm.textContent='до '+a.price+' AMD'+(a.amount?' · от '+a.amount.toLocaleString('ru-RU'):'')+(a.banks.length?' · '+a.banks.join(', '):'')+(a.quiet?(a.qon===false?' · тихий режим на паузе':' · без звука '+a.quiet.replace('-',':00–')+':00'):'')+' · уведомление: '+ago(a.ts);
   who.append(sp,sm);row.appendChild(who);box.appendChild(row)});
  const no=[];if(!tgRegMap.admin)no.push('Админ');admList.forEach(u=>{if(!tgRegMap[u.id])no.push(u.first+' '+u.last)});
  if(no.length){const p=document.createElement('p');p.className='hint';p.textContent='Без Telegram: '+no.join(', ')+'.';box.appendChild(p)}
@@ -2408,8 +2428,9 @@ if(SERVER){
 /* сигнал по курсу P2P: порог хранится в закреплённом списке бота, проверяет GitHub Actions */
 (()=>{
  const box=document.createElement('div');box.style.display='none';
- box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT не дороже этой цены. Проверка примерно раз в 5 минут.</p><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="например, 366"><label class="lbl" for="alAmount">Моя сумма в драмах (необязательно)</label><p class="hintline">Придут только объявления, где минимальная сумма продавца не больше вашей.</p><input class="txt" id="alAmount" type="text" inputmode="numeric" placeholder="например, 20 000"><label class="bchip" style="display:flex;align-items:center;gap:8px;margin:2px 0 14px;font-size:14px"><input type="checkbox" id="alMax" checked>Учитывать максимум продавца (не показывать, если моя сумма больше его лимита)</label><span class="lbl">Тихий режим (необязательно)</span><p class="hintline">Время по Еревану. В эти часы сообщения приходят без звука и вибрации.</p><div style="display:flex;gap:10px;align-items:center;margin:0 0 14px"><select class="txt" id="alQFrom" style="flex:1"><option value="">—</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select><span>до</span><select class="txt" id="alQTo" style="flex:1"><option value="">—</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></div><span class="lbl">Банки (необязательно)</span><p class="hintline">Выберите один или несколько. Если не выбрано ничего, подойдёт любой банк.</p><div id="alBanks"></div><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button><p class="hintline" id="alState"></p>';
+ box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT дешевле вашей цены. Проверка раз в 5 минут.</p><div class="alsec"><h4><i>1</i>Цена</h4><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="Не дороже, AMD (например, 366)"></div><div class="alsec"><h4><i>2</i>Фильтры <small>необязательно</small></h4><input class="txt" id="alAmount" type="text" inputmode="numeric" placeholder="Моя сумма в драмах (например, 20 000)"><p class="hintline">Придут только объявления, где минимум продавца не больше вашей суммы.</p><label class="swrow"><span>Учитывать максимум продавца<small>Не показывать, если моя сумма больше его лимита</small></span><input type="checkbox" class="sw" id="alMax" checked></label><span class="lbl">Банки</span><p class="hintline">Один или несколько. Если не выбрано, подойдёт любой.</p><div id="alBanks"></div></div><div class="alsec"><h4><i>3</i>Тихий режим <small>необязательно</small></h4><label class="swrow"><span>Сообщения без звука<small>В выбранные часы по Еревану. Переключатель ставит режим на паузу, часы сохраняются</small></span><input type="checkbox" class="sw" id="alQOn" checked></label><div class="alq" id="alQ"><select class="txt" id="alQFrom"><option value="">С —</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select><span>до</span><select class="txt" id="alQTo"><option value="">До —</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></div></div><div class="alact"><button type="button" id="alSave">Включить сигнал</button> <button type="button" class="ghost" id="alOff" style="display:none">Выключить</button></div><p class="hintline" id="alState"></p>';
  $('tgMsgBox').after(box);
+ $('alQOn').addEventListener('change',()=>$('alQ').classList.toggle('off',!$('alQOn').checked));
  const say=(t,c)=>{$('alState').textContent=t;$('alState').className='hintline '+(c||'')};
  const connected=()=>me&&tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey());
  /* названия банков как в Binance P2P */
@@ -2424,21 +2445,22 @@ if(SERVER){
  };
  paintBanks([]);
  const paint=()=>{box.style.display=connected()?'':'none'};
- const summary=a=>'Сигнал включён: цена не выше '+a.price+' AMD'+(a.amount?', сумма '+a.amount.toLocaleString('ru-RU')+' AMD'+(a.maxc===false?' (без проверки максимума)':''):'')+(a.banks.length?', банки: '+a.banks.join(', '):'')+(a.quiet?', без звука '+a.quiet.replace('-',':00–')+':00':'')+'.';
+ const summary=a=>'Сигнал включён: цена не выше '+a.price+' AMD'+(a.amount?', сумма '+a.amount.toLocaleString('ru-RU')+' AMD'+(a.maxc===false?' (без проверки максимума)':''):'')+(a.banks.length?', банки: '+a.banks.join(', '):'')+(a.quiet?(a.qon===false?', тихий режим на паузе':', без звука '+a.quiet.replace('-',':00–')+':00'):'')+'.';
  const fill=async()=>{
   paint();if(!connected())return;
   const cur=await regRead();if(!cur)return;
   const a=regAlerts[me.id];
   $('alPrice').value=a?String(a.price):'';$('alOff').style.display=a?'':'none';
-  $('alAmount').value=a&&a.amount?String(a.amount):'';paintBanks(a?a.banks:[]);$('alMax').checked=a?a.maxc!==false:true;{const m=a&&/^(\d+)-(\d+)$/.exec(a.quiet||'');$('alQFrom').value=m?m[1]:'';$('alQTo').value=m?m[2]:''}
+  $('alAmount').value=a&&a.amount?String(a.amount):'';paintBanks(a?a.banks:[]);$('alMax').checked=a?a.maxc!==false:true;$('alQOn').checked=a?a.qon!==false:true;$('alQ').classList.toggle('off',!$('alQOn').checked);{const m=a&&/^(\d+)-(\d+)$/.exec(a.quiet||'');$('alQFrom').value=m?m[1]:'';$('alQTo').value=m?m[2]:''}
   say(a?summary(a):'','ok');
  };
  const save=async on=>{
   const v=Number(String($('alPrice').value).replace(',','.'));
   if(on&&!(v>0)){say('Введите цену, например 366.','bad');return}
+  if((($('alQFrom').value===''))!==(($('alQTo').value===''))){say('Выберите оба времени тихого режима: «с» и «до».','bad');return}
   const raw=$('alAmount').value.replace(/\s/g,'').replace(',','.'),amount=raw?Number(raw):0;
   if(on&&!(amount>=0)){say('Введите сумму цифрами, например 20000, или оставьте поле пустым.','bad');return}
-  const qf=$('alQFrom').value,qt=$('alQTo').value,a={price:v,last:0,ts:0,rem:0,maxc:$('alMax').checked,quiet:qf!==''&&qt!==''?qf+'-'+qt:'',amount,banks:[...$('alBanks').querySelectorAll('input:checked')].map(c=>c.value)};
+  const qf=$('alQFrom').value,qt=$('alQTo').value,a={price:v,last:0,ts:0,rem:0,maxc:$('alMax').checked,qon:$('alQOn').checked,quiet:qf!==''&&qt!==''?qf+'-'+qt:'',amount,banks:[...$('alBanks').querySelectorAll('input:checked')].map(c=>c.value)};
   say('Сохраняю…');
   try{
    if(!await regUpdate(()=>{if(on)regAlerts[me.id]=a;else delete regAlerts[me.id]}))throw 0;
@@ -2447,7 +2469,7 @@ if(SERVER){
   }catch(e){say('Не удалось сохранить. Попробуйте ещё раз.','bad')}
  };
  $('alSave').addEventListener('click',()=>save(true));
- $('alOff').addEventListener('click',()=>{$('alPrice').value='';$('alAmount').value='';$('alMax').checked=true;$('alQFrom').value='';$('alQTo').value='';paintBanks([]);save(false)});
+ $('alOff').addEventListener('click',()=>{$('alPrice').value='';$('alAmount').value='';$('alMax').checked=true;$('alQOn').checked=true;$('alQ').classList.remove('off');$('alQFrom').value='';$('alQTo').value='';paintBanks([]);save(false)});
  $('openSettings').addEventListener('click',()=>setTimeout(fill,300));
  const o=renderTgUser;renderTgUser=()=>{o();paint()};
 })();
@@ -2528,13 +2550,18 @@ if(SERVER){
    if(!(limit>0)){const cur=await regRead();limit=cur&&regAlerts[me.id]?regAlerts[me.id].price:0}
    const hit=limit>0&&best.price<=limit;
    const verdict=!(limit>0)?'Порог не задан':hit?'✅ Сигнал сработал бы сейчас':'⏳ Пока выше порога на '+fmt(best.price-limit)+' AMD';
+   const qf=$('alQFrom').value,qt=$('alQTo').value,qOn=$('alQOn').checked,hh=n=>String(n).padStart(2,'0')+':00';
+   const yh=new Date(Date.now()+4*3600e3).getUTCHours(),A=Number(qf),B=Number(qt);
+   const inWin=qf!==''&&qt!==''&&A!==B&&(A<B?yh>=A&&yh<B:yh>=A||yh<B);
+   const quietOn=qOn&&inWin;
+   const qline=qf===''||qt===''?'Тихий режим: не задан':!qOn?'Тихий режим: на паузе, сообщение придёт со звуком':inWin?'Тихий режим: сейчас активен ('+hh(A)+'–'+hh(B)+', Ереван), сообщение придёт без звука 🔕':'Тихий режим: сейчас не активен (действует '+hh(A)+'–'+hh(B)+', Ереван), сообщение придёт со звуком';
    const chat=store.get(tgChatKey());
    let sent='';
    if(chat){
-    const s=await tgApi(tgGlobal.token,'sendMessage',{chat_id:chat,parse_mode:'HTML',text:'🧪 <b>Тест сигнала по курсу</b>\n\nЛучшая цена покупки USDT: <b>'+fmt(best.price)+' AMD</b>\nВаш порог: '+(limit>0?'<b>'+fmt(limit)+' AMD</b>':'не задан')+'\nРезультат: '+verdict+'\n\nЭто проверка. Настоящий сигнал придёт сам, когда цена достигнет порога.'});
+    const s=await tgApi(tgGlobal.token,'sendMessage',{chat_id:chat,parse_mode:'HTML',disable_notification:quietOn,text:(quietOn?'🔕 ':'')+'🧪 <b>Тест сигнала по курсу</b>\n\nЛучшая цена покупки USDT: <b>'+fmt(best.price)+' AMD</b>\nВаш порог: '+(limit>0?'<b>'+fmt(limit)+' AMD</b>':'не задан')+'\nРезультат: '+verdict+'\n'+qline+'\n\nЭто проверка. Настоящий сигнал придёт сам, когда цена достигнет порога.'});
     sent=s.ok?'Тестовое сообщение отправлено в Telegram ✓':'Не удалось отправить сообщение в Telegram.';
    }else sent='Подключите Telegram, чтобы получить тестовое сообщение.';
-   out.innerHTML='<small>Лучшая цена покупки USDT</small><b>'+fmt(best.price)+' AMD</b><small>данные '+age+' мин назад</small><em class="'+(hit?'ok':'wait')+'">'+verdict+'</em><p>'+sent+'</p>';
+   out.innerHTML='<small>Лучшая цена покупки USDT</small><b>'+fmt(best.price)+' AMD</b><small>данные '+age+' мин назад</small><em class="'+(hit?'ok':'wait')+'">'+verdict+'</em><p>'+qline+'</p><p>'+sent+'</p>';
    out.hidden=false;
   }catch(e){
    out.innerHTML='<p style="margin:0;color:var(--red)">'+(e.message==='nomatch'?'Сейчас нет объявлений под вашу сумму и банки.':e.message==='nofile'?'Файл курсов ещё не создан. Запустите «Monera P2P rates» во вкладке Actions на GitHub.':'Не удалось получить курс. Попробуйте позже.')+'</p>';

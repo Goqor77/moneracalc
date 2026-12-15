@@ -32,6 +32,7 @@ async function ads(tradeType) {
 }
 
 // Сигналы: пользователь задаёт порог в настройках сайта, он хранится в закреплённом сообщении бота.
+// Тихие часы: сообщение приходит, но без звука (disable_notification).
 // Строка: !|x|<uid>|<порог>|<последняя цена, о которой сообщили; 0 = ещё не сообщали>|<сумма в AMD, которая есть у человека; 0 = любая>|<банки через ;>
 // Подходят только объявления, где минимальная сумма сделки не больше вашей суммы и (если банки выбраны) есть хотя бы один из них.
 // Правила:
@@ -40,11 +41,16 @@ async function ads(tradeType) {
 //  3) подходящей цены ниже порога нет (цена выросла или объявления не подходят): сбрасываем и начинаем сначала.
 const norm = v => String(v == null ? '' : v).trim().toLowerCase();
 const fmt = n => Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
-function pickBest(buy, amount, banks) {
+function pickBest(buy, amount, banks, checkMax = true) {
   const want = banks.map(norm).filter(Boolean);
-  const pool = buy.filter(x => (!(amount > 0) || x.min <= amount) && (!want.length || (x.pay || []).some(p => want.includes(norm(p)))));
+  const pool = buy.filter(x => (!(amount > 0) || (x.min <= amount && !(checkMax && x.max > 0 && amount > x.max))) && (!want.length || (x.pay || []).some(p => want.includes(norm(p)))));
   return pool.reduce((m, x) => (!m || x.price < m.price ? x : m), null);
 }
+const inQuiet = (spec, now) => {                      // «0-8»: тихие часы по Еревану (UTC+4), «» — без них
+  const m = /^(\d{1,2})-(\d{1,2})$/.exec(spec || ''); if (!m) return false;
+  const a = +m[1], b = +m[2], h = new Date(now + 4 * 3600e3).getUTCHours();
+  return a === b ? false : (a < b ? h >= a && h < b : h >= a || h < b);
+};
 async function alerts(buy) {
   const cfg = JSON.parse(fs.readFileSync('tg.json', 'utf8'));
   if (!cfg.token || !cfg.adminChat) return;
@@ -53,30 +59,41 @@ async function alerts(buy) {
   const pin = c.ok && c.result.pinned_message;
   if (!pin || !pin.text || !pin.text.startsWith('📋 Monera')) return;
   const lines = pin.text.split('\n');
+  const now = Date.now();
   let changed = false;
   for (let n = 1; n < lines.length; n++) {
     const q = lines[n].split('|');
     if (q[0] !== '!' || q.length < 5) continue;
     const uid = q[2], limit = Number(q[3]);
-    let last = q[4] === '1' ? limit : (Number(q[4]) || 0);      // '1' — старый формат: уже сообщали на пороге
+    const last = q[4] === '1' ? limit : (Number(q[4]) || 0);      // '1' — старый формат: уже сообщали на пороге
     const amount = Number(q[5]) || 0, banks = (q[6] || '').split(';').map(x => x.trim()).filter(Boolean);
+    const maxc = q[10] !== '0', quiet = q[7] || '', ts = Number(q[8]) || 0, rem = Number(q[9]) || 0;
     if (!(limit > 0)) continue;
-    const ad = pickBest(buy, amount, banks), best = ad ? ad.price : Infinity;
-    const tail = '|' + amount + '|' + banks.join(';');
-    const keep = q.length > 5 ? tail : '';
-    if (best <= limit && (last === 0 || best < last)) {
-      const row = lines.find(l => { const p = l.split('|'); return p[0] === uid && /^-?\d+$/.test(p[1]); });
-      const chat = row ? row.split('|')[1] : (uid === 'admin' ? cfg.adminChat : '');
-      if (!chat) continue;
-      const head = last === 0
-        ? '📉 USDT/AMD: в Binance P2P можно купить по ' + fmt(best) + ' AMD.'
-        : '📉 USDT/AMD: курс стал ещё ниже: ' + fmt(best) + ' AMD (прошлое уведомление: ' + fmt(last) + ' AMD).';
-      const seller = '\nПродавец: ' + (ad.name || '—') + '\nЛимит: ' + fmt(ad.min) + ' – ' + fmt(ad.max) + ' AMD' + (ad.pay && ad.pay.length ? '\nБанки: ' + ad.pay.join(', ') : '');
-      const rules = '\n\nВаш порог: ' + fmt(limit) + ' AMD' + (banks.length ? '\nВыбранные банки: ' + banks.join(', ') : '') + (amount > 0 ? '\nВаша сумма: ' + fmt(amount) + ' AMD' : '');
-      const s = await tg('sendMessage', { chat_id: chat, text: head + seller + rules });
-      if (s.ok) { lines[n] = '!|x|' + uid + '|' + limit + '|' + best + keep; changed = true; }
-    } else if (best > limit && last !== 0) {
-      lines[n] = '!|x|' + uid + '|' + limit + '|0' + keep; changed = true;     // подходящей цены нет: начинаем сначала
+    const row = lines.find(l => { const x = l.split('|'); return x[0] === uid && /^-?\d+$/.test(x[1]); });
+    const chat = row ? row.split('|')[1] : (uid === 'admin' ? cfg.adminChat : '');
+    if (!chat) continue;
+    const mk = (l, t, r) => '!|x|' + uid + '|' + limit + '|' + l + '|' + amount + '|' + banks.join(';') + '|' + quiet + '|' + t + '|' + r + '|' + (maxc ? 1 : 0);
+    const ad = pickBest(buy, amount, banks, maxc), best = ad ? ad.price : Infinity;
+    const silent = inQuiet(quiet, now);
+    if (best <= limit) {
+      const isNew = last === 0 || best < last;
+      const mins = Math.round((now - ts) / 60000);
+      const remind = !isNew && ts > 0 && rem < 3 && mins >= (rem === 0 ? 10 : 30);
+      if (isNew || remind) {
+        const head = last === 0 ? '📉 USDT/AMD: в Binance P2P можно купить по ' + fmt(best) + ' AMD.'
+          : isNew ? '📉 USDT/AMD: курс стал ещё ниже: ' + fmt(best) + ' AMD (прошлое уведомление: ' + fmt(last) + ' AMD).'
+          : '⏰ USDT/AMD: выгодная цена держится уже ' + mins + ' мин: ' + fmt(best) + ' AMD.';
+        const seller = '\nПродавец: ' + (ad.name || '—') + '\nЛимит: ' + fmt(ad.min) + ' – ' + fmt(ad.max) + ' AMD' + (ad.pay && ad.pay.length ? '\nБанки: ' + ad.pay.join(', ') : '');
+        const rules = '\n\nВаш порог: ' + fmt(limit) + ' AMD' + (banks.length ? '\nВыбранные банки: ' + banks.join(', ') : '') + (amount > 0 ? '\nВаша сумма: ' + fmt(amount) + ' AMD' : '');
+        const s = await tg('sendMessage', { chat_id: chat, text: head + seller + rules, disable_notification: silent });
+        if (s.ok) { lines[n] = isNew ? mk(best, now, 0) : mk(last, now, rem + 1); changed = true; }
+      }
+    } else if (last !== 0) {                                  // подходящей цены нет: сообщаем и начинаем сначала
+      {
+        const now2 = isFinite(best) ? 'сейчас ' + fmt(best) + ' AMD' : 'подходящих объявлений нет';
+        await tg('sendMessage', { chat_id: chat, text: '📈 USDT/AMD: цена вернулась выше вашего порога ' + fmt(limit) + ' AMD (' + now2 + '). Напишу, когда снова станет выгодно.', disable_notification: silent });
+      }
+      lines[n] = mk(0, 0, 0); changed = true;
     }
   }
   if (changed) await commitAlertLines(cfg, tg, lines, pin.message_id);
@@ -108,9 +125,20 @@ async function commitAlertLines(cfg, tg, mine, messageId) {
   }
 }
 
+// История для графика на сайте: [секунды, лучшая покупка, лучшая продажа], последние 7 суток.
+function saveHistory(buy, sell) {
+  let h = { pts: [] };
+  try { h = JSON.parse(fs.readFileSync('rate-history.json', 'utf8')); } catch (e) {}
+  const t = Math.round(Date.now() / 1000);
+  h.pts = (h.pts || []).filter(x => t - x[0] < 7 * 86400);
+  h.pts.push([t, buy[0].price, sell[0].price]);
+  fs.writeFileSync('rate-history.json', JSON.stringify(h) + '\n');
+}
+
 async function main() {
   const [buy, sell] = await Promise.all([ads('BUY'), ads('SELL')]);
   fs.writeFileSync('p2p.json', JSON.stringify({ updated: Date.now(), buy, sell }) + '\n');
+  try { saveHistory(buy, sell); } catch (e) { console.error('История: ' + e.message); }
   try { await alerts(buy); } catch (e) { console.error('Сигналы: ' + e.message); }
   console.log('Покупка USDT от', buy[0].price, 'AMD; продажа до', sell[0].price, 'AMD');
 }

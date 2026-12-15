@@ -39,7 +39,7 @@
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
-body{margin:0;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none;font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.10),transparent 65%),var(--bg);-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;min-height:100dvh;font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(700px 380px at 12% -8%,rgba(217,180,106,.10),transparent 65%),var(--bg);-webkit-font-smoothing:antialiased}
 main{width:min(640px,100%);margin:0 auto;padding:14px 12px 40px}
 
 /* shared surfaces */
@@ -428,7 +428,7 @@ body.is-admin #toAdm{display:grid}
 /* исправления: пустая плашка сверху и шапка на узких экранах */
 .toast:not(.show){opacity:0;visibility:hidden;pointer-events:none}
 .toast:empty{display:none}
-html,body{overflow-x:hidden}
+body{overflow-x:clip}
 header.pill-wrap{gap:8px;padding:10px 12px}
 header .logo{min-width:0;gap:7px;overflow:hidden}
 header .logo .m{font-size:clamp(15px,5vw,26px)}
@@ -512,21 +512,65 @@ header .logo .c{font-size:clamp(11px,3.5vw,19px);overflow:hidden;text-overflow:e
 #alSave,#alOff,#alTest{position:relative;overflow:hidden;transition:transform .15s,box-shadow .25s,filter .25s}
 #alSave:hover,#alTest:hover,#alOff:hover{filter:brightness(1.12)}
 #alSave:active,#alOff:active,#alTest:active{transform:scale(.95)}
-#alSave::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:btnShine 3.2s ease-in-out infinite}
+#alSave::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:0;transform:translateX(-160%);will-change:transform;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:btnShine 3.2s ease-in-out infinite}
 #alOff:active{box-shadow:0 0 0 4px var(--red-bg)}
 #alTest:disabled{animation:btnPulse 1s ease-in-out infinite}
 .bell svg{transform-origin:50% 10%;animation:bellRing 4s ease-in-out infinite}
 .bell:active svg{animation:bellRing .7s ease}
 #openRates svg path:last-of-type,#openRates svg path:nth-of-type(2){stroke-dasharray:40;animation:rateDraw 3s ease-in-out infinite}
-#openRates{animation:rateGlow 3s ease-in-out infinite}
+#openRates:hover{box-shadow:0 0 14px rgba(217,180,106,.55)}
 #openRates:active{transform:scale(.9)}
 @keyframes chipPop{50%{transform:scale(1.12)}}
-@keyframes btnShine{55%,100%{left:130%}}
+@keyframes btnShine{55%,100%{transform:translateX(330%)}}
 @keyframes btnPulse{50%{box-shadow:0 0 0 5px rgba(217,180,106,.25)}}
 @keyframes bellRing{0%,60%,100%{transform:rotate(0)}64%{transform:rotate(18deg)}68%{transform:rotate(-16deg)}72%{transform:rotate(12deg)}76%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
 @keyframes rateDraw{0%{stroke-dashoffset:40}45%,100%{stroke-dashoffset:0}}
 @keyframes rateGlow{50%{box-shadow:0 0 14px rgba(217,180,106,.55)}}
 @media (prefers-reduced-motion:reduce){#alSave::after,#alTest,.bell svg,#openRates,#openRates svg path,#alBanks span{animation:none!important}}
+</style>
+<style>
+/* прокрутка: iOS и Android */
+html{-webkit-text-size-adjust:100%;height:auto}
+body.admin,body.locked{overflow:hidden}
+html:has(body.admin),html:has(body.locked){overflow:hidden}
+.adm,.gate,.sheet,.sheet-card,.rates-card,.npanel{overscroll-behavior:contain;touch-action:pan-y;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.chat,.hlist,.bopts,#admTgUsers #tgUserList{overscroll-behavior-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.adm{height:100%;overflow-y:auto}
+.adm>*{max-width:100%}
+</style>
+<style>
+/* веб-версия для компьютера */
+@media (min-width:960px) and (hover:hover){
+ main{width:min(1120px,100%);padding:28px 28px 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
+ main>header,main>.greet,main>.tgbar,main>.stats,main>.note{grid-column:1/-1}
+ main>.result{grid-column:1;grid-row:5}
+ main>.banks{grid-column:2;grid-row:5}
+ main>.group{grid-column:1;grid-row:6}
+ main>.calc{grid-column:2;grid-row:6}
+ main>.note{grid-row:7}
+ main>.hist-open{grid-column:1/-1;grid-row:8;justify-self:center;width:min(420px,100%)}
+ main>header{margin-bottom:18px;padding:14px 20px}
+ .greet h2{font-size:34px}
+ .stats{grid-template-columns:repeat(6,1fr)}
+ .big{font-size:clamp(48px,5vw,64px)}
+ .card,.group{transition:border-color .2s,box-shadow .2s}
+ .card:hover{border-color:#3a362a}
+ button,.opt,.iconbtn,.fcard,.bchip,.urow{cursor:pointer}
+ button:not(:disabled):hover{filter:brightness(1.1)}
+ :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+ .sheet{align-items:center;padding:24px}
+ .sheet-card{width:min(560px,100%);max-height:86vh;border-radius:28px}
+ .rates-card{width:min(680px,100%)}
+ .gate-wrap,.gate-card{width:min(440px,100%)}
+ .adm-in{width:min(980px,100%);padding:28px 28px 56px}
+ .adm-tabs{max-width:620px;margin-left:auto;margin-right:auto}
+ .adm .urow{padding:10px 16px}
+ .toast{top:20px}
+ ::-webkit-scrollbar{width:10px;height:10px}
+ ::-webkit-scrollbar-thumb{background:#3a362a;border-radius:99px;border:2px solid transparent;background-clip:content-box}
+ ::-webkit-scrollbar-thumb:hover{background:#5a5238;background-clip:content-box;border:2px solid transparent}
+}
+@media (min-width:1500px) and (hover:hover){main{width:min(1280px,100%)}.adm-in{width:min(1100px,100%)}}
 </style>
 </head>
 <body class="locked">
@@ -964,7 +1008,7 @@ if(SERVER)document.body.classList.add('srv');
 async function api(path,opts={}){
  const h={'content-type':'application/json'};
  if(opts.token)h.authorization='Bearer '+opts.token;
- const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
  try{
   const r=await fetch(API_BASE.replace(/\/$/,'')+path,{method:opts.method||'GET',headers:h,body:opts.body?JSON.stringify(opts.body):undefined,signal:ac.signal,cache:'no-store'});
   let j=null;try{j=await r.json()}catch(e){}
@@ -1052,8 +1096,16 @@ let admList=[],editId=null,delArmed=false,resetArmed=false;
 const newId=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function openAdmin(){
  if(SERVER){
-  const r=await api('/admin/users',{token:admToken});
-  if(!r.ok||!r.data){$('err').textContent='Не удалось загрузить список с сервера.';admToken=null;return}
+  let r;
+  for(let i=0;i<3;i++){
+   r=await api('/admin/users',{token:admToken});
+   if(r.ok&&r.data)break;
+   if(r.status===401||r.status===403)break;
+   await new Promise(ok=>setTimeout(ok,700*(i+1)));
+  }
+  if(!r.ok||!r.data){
+   $('err').textContent=r.status===401?'Сессия истекла. Войдите ещё раз.':r.status===0?'Нет связи с сервером. Проверьте интернет и войдите ещё раз.':'Сервер ответил ошибкой '+r.status+'. Войдите ещё раз.';
+   admToken=null;return}
   admList=r.data.users.map(u=>({...u}));
  }else admList=USERS.map(u=>({...u}));
  document.body.classList.add('admin');renderAdmin();renderGh();renderAdmBanks();renderTg();refreshTgReg();tgCheckPublished();$('adm').scrollTop=0;
@@ -1153,10 +1205,11 @@ $('admImport').addEventListener('click',async()=>{
 
 /* ---------- автосохранение users.json в GitHub (только режим без сервера) ---------- */
 const GH_KEY='monera_gh';
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function loadGh(){try{return JSON.parse(store.get(GH_KEY)||'null')}catch(e){return null}}
 function guessRepo(){
  const m=location.hostname.match(/^([^.]+)\.github\.io$/);
- if(!m)return '';
+ if(!m)return 'goqor77/moneracalc';
  const seg=location.pathname.split('/').filter(Boolean)[0];
  return m[1]+'/'+((seg&&!/\.html?$/i.test(seg))?seg:location.hostname);
 }

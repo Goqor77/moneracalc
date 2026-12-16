@@ -648,6 +648,11 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 .altest{margin-top:8px}
 .altest #alTest{min-height:44px;margin:0;font-size:14px}
 </style>
+<style>
+.rtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:6px 0 12px;border:1px solid var(--line);border-radius:16px;background:#141413}
+.rtabs button{margin:0;padding:11px 8px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:14px;font-weight:700;box-shadow:none;transition:background .2s,color .2s}
+.rtabs button.on{background:var(--gold);color:#14110a}
+</style>
 </head>
 <body class="locked">
 <div class="splash" aria-hidden="true" onclick="this.remove()">
@@ -2533,6 +2538,7 @@ if(SERVER){
  $('alSave').addEventListener('click',()=>save(true));
  $('alOff').addEventListener('click',()=>{$('alPrice').value='';$('alAmount').value='';bc();$('alMax').checked=true;$('alQOn').checked=true;$('alQ').classList.remove('off');$('alQFrom').value='';$('alQTo').value='';paintBanks([]);save(false)});
  $('openSettings').addEventListener('click',()=>setTimeout(fill,300));
+ window.alFill=fill;
  const o=renderTgUser;renderTgUser=()=>{o();paint()};
 })();
 /* аккуратная раскладка настроек */
@@ -2567,7 +2573,6 @@ if(SERVER){
   set(!!open);box.append(head,body);
  };
  acc($('tgMsgBox'),'tgMsgText','✉️ Написать администратору');
- acc($('alPrice')&&$('alPrice').closest('.alsec').parentElement,'alPrice','📉 Сигнал по курсу P2P');
  const upd=card.querySelector('.upd'),done=$('doneSettings'),out=$('logout');
  const foot=document.createElement('div');foot.className='set-foot';
  foot.append(done,out);
@@ -2640,8 +2645,21 @@ if(SERVER){
  anchor.before(btn);
 
  const sec=document.createElement('section');sec.className='sheet';sec.setAttribute('role','dialog');sec.setAttribute('aria-modal','true');sec.setAttribute('aria-label','Курсы Binance');
- sec.innerHTML='<div class="card sheet-card rates-card"><div class="sheet-head"><h2>Курсы Binance P2P</h2><button class="iconbtn" id="rClose" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hintline" style="margin-top:0">USDT / AMD</p><div class="rseg"><button type="button" data-t="buy" class="on">Купить USDT</button><button type="button" data-t="sell">Продать USDT</button></div><div id="rBody"></div></div>';
+ sec.innerHTML='<div class="card sheet-card rates-card"><div class="sheet-head"><h2>Курсы Binance P2P</h2><button class="iconbtn" id="rClose" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rtabs" id="rTabs"><button type="button" data-m="rates" class="on">Курсы</button><button type="button" data-m="sig">🔔 Мой сигнал</button></div><div id="rRates"><p class="hintline" style="margin-top:0">USDT / AMD</p><div class="rseg"><button type="button" data-t="buy" class="on">Купить USDT</button><button type="button" data-t="sell">Продать USDT</button></div><div id="rBody"></div></div><div id="rSig" hidden><p class="hintline" id="rSigNo" hidden>Подключите Telegram в настройках, чтобы получать сигналы.</p><div id="rSigBox"></div></div></div>';
  document.body.appendChild(sec);
+
+ /* сигнал по курсу живёт во вкладке этого окна */
+ const sigBox=$('alPrice').closest('.alsec').parentElement;
+ const ph=document.createElement('button');ph.type='button';ph.className='acc-h';ph.textContent='📉 Сигнал по курсу P2P';
+ sigBox.before(ph);sec.querySelector('#rSigBox').appendChild(sigBox);
+ const rRates=sec.querySelector('#rRates'),rSig=sec.querySelector('#rSig'),rNo=sec.querySelector('#rSigNo');
+ const showTab=m=>{
+  sec.querySelectorAll('#rTabs button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
+  rRates.hidden=m!=='rates';rSig.hidden=m!=='sig';
+  if(m==='sig'){window.alFill&&window.alFill();setTimeout(()=>{rNo.hidden=sigBox.style.display!=='none'},400)}
+ };
+ sec.querySelectorAll('#rTabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.m)));
+ ph.addEventListener('click',()=>{sec.classList.add('open');load(false);showTab('sig')});
 
  const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2687,7 +2705,7 @@ if(SERVER){
   }catch(e){body.innerHTML='<p class="hintline bad">Курсы пока недоступны. Попробуйте позже.</p>'}
  };
  const close=()=>sec.classList.remove('open');
- btn.addEventListener('click',()=>{sec.classList.add('open');load(false)});
+ btn.addEventListener('click',()=>{sec.classList.add('open');load(false);showTab('rates')});
  sec.querySelector('#rClose').addEventListener('click',close);
  sec.addEventListener('click',e=>{if(e.target===sec)close()});
  sec.querySelectorAll('.rseg button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.t;bank='';sec.querySelectorAll('.rseg button').forEach(x=>x.classList.toggle('on',x===b));draw()}));

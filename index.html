@@ -653,6 +653,37 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 .rtabs button{margin:0;padding:11px 8px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:14px;font-weight:700;box-shadow:none;transition:background .2s,color .2s}
 .rtabs button.on{background:var(--gold);color:#14110a}
 </style>
+<style>
+/* служба поддержки */
+.greet{position:relative}
+.support{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:56px;height:56px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(217,180,106,.55);background:radial-gradient(circle at 30% 25%,#3a3222,#1a1813);color:var(--gold);cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 0 rgba(217,180,106,.35);transition:transform .15s,box-shadow .3s,border-color .2s}
+.support[hidden]{display:none}
+.support svg{width:26px;height:26px}
+.support::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(217,180,106,.35);animation:supRing 3.2s ease-out infinite;pointer-events:none}
+.support:hover{border-color:var(--gold);box-shadow:0 8px 26px rgba(217,180,106,.3)}
+.support:active{transform:translateY(-50%) scale(.92)}
+@keyframes supRing{0%{transform:scale(.9);opacity:.9}70%,100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.support::after{animation:none}}
+.sup-card{max-width:560px}
+.sup-hero{display:flex;align-items:center;gap:14px;margin:2px 0 16px;padding:14px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,rgba(217,180,106,.14),rgba(217,180,106,.03))}
+.sup-hero i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#1b1608}
+.sup-hero i svg{width:24px;height:24px}
+.sup-hero b{display:block;font-size:16px;color:var(--cream)}
+.sup-hero small{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:1.35}
+.sup-topics{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.sup-topics button{width:auto;margin:0;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:#161615;color:var(--cream);font-size:13.5px;box-shadow:none;cursor:pointer;transition:transform .12s,border-color .2s}
+.sup-topics button:active{transform:scale(.94);border-color:var(--gold)}
+#supBox textarea{min-height:130px;margin:0 0 6px;resize:vertical;font-size:16px;line-height:1.4}
+.sup-count{display:block;text-align:right;margin:0 4px 12px;color:var(--muted);font-size:12px}
+.sup-file{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.sup-file label{flex:none;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border:1px dashed rgba(217,180,106,.5);border-radius:14px;color:var(--gold);font-size:14px;cursor:pointer;transition:background .2s}
+.sup-file label:hover{background:rgba(217,180,106,.08)}
+.sup-file span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13px}
+.sup-file input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#supBox #tgMsgSend{min-height:54px;margin:0;border-radius:18px;font-size:16px;font-weight:700;background:linear-gradient(180deg,#f0cf86,#d9b46a);color:#1b1608;border:0;box-shadow:0 6px 18px rgba(217,180,106,.22)}
+#supNo{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:18px}
+@media (min-width:960px) and (hover:hover){.support{right:24px}}
+</style>
 </head>
 <body class="locked">
 <div class="splash" aria-hidden="true" onclick="this.remove()">
@@ -879,7 +910,7 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
  </div>
 </header>
 
-<section class="greet" aria-live="polite"><p id="greetHi">Добрый день,</p><h2 id="greetName"><span>—</span></h2></section>
+<section class="greet" aria-live="polite"><p id="greetHi">Добрый день,</p><h2 id="greetName"><span>—</span></h2><button class="support" id="openSupport" type="button" aria-label="Служба поддержки" title="Написать администратору" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.7-2 2.5-5 2.5"/></svg></button></section>
 
 <section class="card tgbar" id="tgBanner" hidden>
  <div><b>Заметки в Telegram</b><small id="tgBannerText"></small></div>
@@ -2398,8 +2429,8 @@ if(SERVER){
    const tab=document.querySelector('.adm-tabs');if(tab)tab.children[1].click();
    if($('tgSendTo')){$('tgSendTo').value=uid;$('tgSendText').scrollIntoView({block:'center'});$('tgSendText').focus()}
   }else{
-   $('openSettings').click();
-   setTimeout(()=>{const t=$('tgMsgText');if(t&&$('tgMsgBox').style.display!=='none'){t.scrollIntoView({block:'center'});t.focus()}},450);
+   $('openSupport').click();
+   setTimeout(()=>{const t=$('tgMsgText');if(t&&!$('supBox').hidden)t.focus()},450);
   }
  };
  const panel=document.createElement('div');panel.className='npanel';panel.hidden=true;
@@ -2573,7 +2604,6 @@ if(SERVER){
   head.addEventListener('click',()=>set(body.hidden));
   set(!!open);box.append(head,body);
  };
- acc($('tgMsgBox'),'tgMsgText','✉️ Написать администратору');
  const upd=card.querySelector('.upd'),done=$('doneSettings'),out=$('logout');
  const foot=document.createElement('div');foot.className='set-foot';
  foot.append(done,out);
@@ -2807,6 +2837,41 @@ function tradeArt(good){
  });
  sw.addEventListener('click',()=>{if(manualOn())store.set('monera_manual','off');else store.del('monera_manual');shot=null;paint();render()});
  $('tgBox').before(sw);paint();
+})();
+</script>
+<script>
+/* служба поддержки: окно «Написать администратору» */
+(()=>{
+ const btn=$('openSupport'),old=$('tgMsgBox');
+ const sec=document.createElement('section');sec.className='sheet';sec.setAttribute('role','dialog');sec.setAttribute('aria-modal','true');sec.setAttribute('aria-label','Служба поддержки');
+ sec.innerHTML='<div class="card sheet-card sup-card"><div class="sheet-head"><h2>Служба поддержки</h2><button class="iconbtn" id="supClose" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+ +'<div class="sup-hero"><i>'+btn.innerHTML+'</i><div><b>Напишите администратору</b><small>Ответ придёт вам в Telegram. Обычно отвечаем в течение дня.</small></div></div>'
+ +'<div id="supNo" hidden>Чтобы написать администратору, подключите Telegram в настройках.</div>'
+ +'<div id="supBox"><div class="sup-topics" id="supTopics"><button type="button" data-p="Вопрос: ">❓ Вопрос</button><button type="button" data-p="Ошибка: ">🐞 Ошибка</button><button type="button" data-p="Доступ: ">🔑 Доступ</button><button type="button" data-p="Идея: ">💡 Идея</button></div>'
+ +'<div id="supTa"></div><span class="sup-count" id="supCnt">0 / 900</span><div class="sup-file" id="supFile"><label for="tgMsgPhoto">📎 Прикрепить фото</label><span id="supFname">Фото не выбрано</span></div><div id="supSend"></div></div></div>';
+ document.body.appendChild(sec);
+ const t=$('tgMsgText'),ph=$('tgMsgPhoto'),send=$('tgMsgSend'),st=$('tgMsgState');
+ t.placeholder='Опишите, что случилось или что хотите спросить';t.rows=5;
+ sec.querySelector('#supTa').appendChild(t);
+ sec.querySelector('#supFile').appendChild(ph);
+ sec.querySelector('#supSend').append(send,st);
+ const cnt=()=>{$('supCnt').textContent=t.value.length+' / 900'};
+ const fn=()=>{$('supFname').textContent=ph.files&&ph.files[0]?ph.files[0].name:'Фото не выбрано'};
+ t.addEventListener('input',cnt);ph.addEventListener('change',fn);
+ new MutationObserver(()=>{cnt();fn()}).observe(st,{childList:true,characterData:true,subtree:true});
+ $('supTopics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!t.value)t.value=b.dataset.p;t.focus();cnt()});
+ const open=()=>{
+  const ok=old.style.display!=='none';
+  $('supBox').hidden=!ok;$('supNo').hidden=ok;
+  sec.classList.add('open');cnt();fn();
+ };
+ const close=()=>sec.classList.remove('open');
+ btn.addEventListener('click',open);
+ $('supClose').addEventListener('click',close);
+ sec.addEventListener('click',e=>{if(e.target===sec)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ const vis=()=>{btn.hidden=!(typeof me!=='undefined'&&me&&me.id!=='admin'&&document.body.classList.contains('admin')===false)};
+ setInterval(vis,800);vis();
 })();
 </script>
 </body>

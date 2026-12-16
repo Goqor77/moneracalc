@@ -2496,7 +2496,7 @@ if(SERVER){
  $('alQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('alAmount').value=Number(b.dataset.v).toLocaleString('ru-RU')}});
  const step=d=>{const v=Number($('alPrice').value.replace(',','.'))||0;$('alPrice').value=String(Math.max(0,Math.round((v+d)*100)/100))};
  $('alMinus').addEventListener('click',()=>step(-1));$('alPlus').addEventListener('click',()=>step(1));
- fetch('p2p.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.buy&&j.buy[0]){$('alBest').textContent='Сейчас лучшая цена покупки: '+j.buy[0].price+' AMD';if(!$('alPrice').value)$('alPrice').placeholder=String(Math.floor(j.buy[0].price))}}).catch(()=>0);
+ fetch('p2p.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.buy&&j.buy[0]){if(!$('alPrice').value)$('alPrice').placeholder=String(Math.floor(j.buy[0].price))}}).catch(()=>0);
  $('alQOn').addEventListener('change',()=>$('alQ').classList.toggle('off',!$('alQOn').checked));
  const say=(t,c)=>{$('alState').textContent=t;$('alState').className='hintline '+(c||'')};
  const connected=()=>me&&tgGlobal&&tgGlobal.adminChat&&store.get(tgChatKey());
@@ -2655,7 +2655,7 @@ if(SERVER){
  const showTab=m=>{
   sec.querySelectorAll('#rTabs button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
   rRates.hidden=m!=='rates';rSig.hidden=m!=='sig';
-  if(m==='sig'){window.alFill&&window.alFill();setTimeout(()=>{rNo.hidden=sigBox.style.display!=='none'},400)}
+  if(m==='sig'){load(false);window.alFill&&window.alFill();setTimeout(()=>{rNo.hidden=sigBox.style.display!=='none'},400)}
  };
  sec.querySelectorAll('#rTabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.m)));
 
@@ -2699,7 +2699,8 @@ if(SERVER){
    const r=await fetch('p2p.json?t='+Date.now(),{cache:'no-store'});
    if(!r.ok)throw 0;
    data=await r.json();draw();
-   if(!hist)fetch('rate-history.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.json():null).then(h=>{if(h&&h.pts){hist=h.pts;draw()}}).catch(()=>0);
+   {const bb=$('alBest');if(bb&&data.buy&&data.buy[0])bb.textContent='Сейчас лучшая цена покупки (все банки): '+fmt(data.buy[0].price)+' AMD'}
+   fetch('rate-history.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.json():null).then(h=>{if(h&&h.pts){hist=h.pts;draw()}}).catch(()=>0);
   }catch(e){body.innerHTML='<p class="hintline bad">Курсы пока недоступны. Попробуйте позже.</p>'}
  };
  const close=()=>sec.classList.remove('open');

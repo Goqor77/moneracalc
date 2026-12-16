@@ -14,6 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node bot.js
+        env:
+          MONERA_API: ${{ secrets.MONERA_API }}
+          MONERA_BOT_SECRET: ${{ secrets.MONERA_BOT_SECRET }}
       - name: Сохранить позицию
         if: always()
         run: |

@@ -618,6 +618,36 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 .altest{margin-top:10px}
 .altest #alTest{width:100%;min-height:50px;border-radius:18px;font-size:15px}
 </style>
+<style>
+/* компактный вид формы сигнала */
+.alsec{padding:12px 12px 10px;margin:0 0 10px;border-radius:18px}
+.alsec h4{margin:0 0 8px;font-size:14px}
+.alsec h4 i{width:20px;height:20px;font-size:11.5px}
+.alsec .fld{margin:0 0 8px;gap:8px}
+.alsec .fld .txt{height:46px;font-size:17px;border-radius:14px;padding:0 14px}
+.alsec .fld.big .txt{height:50px;font-size:24px;padding:0 8px}
+.alsec .stp{width:50px;height:50px;margin:0;padding:0;border-radius:14px;font-size:24px}
+.alsec .fld em{margin:0 2px 0 -2px}
+.alsec .qpick{flex-wrap:nowrap;gap:6px;margin:0 0 10px}
+.alsec .qpick button{width:auto;flex:1 1 0;min-width:0;margin:0;padding:8px 4px;font-size:12.5px;border-radius:99px;background:#161615;border:1px solid var(--line);box-shadow:none;color:var(--cream)}
+.alsec .lnk{width:auto;margin:0;padding:2px 4px;border:0;background:none;box-shadow:none;border-radius:0;font-size:13px;color:var(--gold)}
+.alsec .bhead{margin:4px 0 6px}
+.alsec #alBanks{gap:6px;margin:0}
+.alsec #alBanks .bchip span{padding:7px 12px;font-size:13px}
+.alsec .swrow{padding:9px 12px;margin:6px 0 10px;border-radius:14px}
+.alsec .swrow span{font-size:14px}
+.alsec .swrow small{font-size:12px}
+.alsec input.sw{width:44px;height:26px}
+.alsec input.sw::after{width:20px;height:20px}
+.alsec input.sw:checked::after{transform:translateX(18px)}
+.alsec .alq{margin:0}
+.alsec .alq select{height:44px;font-size:15px;margin:0;border-radius:14px}
+.alsec .hintline{margin:0 0 8px;font-size:12.5px}
+.alact{gap:8px;margin-top:2px}
+.alact button{min-height:48px;margin:0;font-size:15px;border-radius:16px;width:100%}
+.altest{margin-top:8px}
+.altest #alTest{min-height:44px;margin:0;font-size:14px}
+</style>
 </head>
 <body class="locked">
 <div class="splash" aria-hidden="true" onclick="this.remove()">
@@ -2453,7 +2483,7 @@ if(SERVER){
 /* сигнал по курсу P2P: порог хранится в закреплённом списке бота, проверяет GitHub Actions */
 (()=>{
  const box=document.createElement('div');box.style.display='none';
- box.innerHTML='<label class="lbl" for="alPrice">Сигнал по курсу P2P (USDT / AMD)</label><p class="hintline">Бот напишет в Telegram, когда в Binance P2P можно купить USDT дешевле вашей цены. Проверка раз в 5 минут.</p><div class="alsec"><h4><i>1</i>Цена</h4><span class="flbl">Купить USDT не дороже</span><div class="fld big"><button type="button" class="stp" id="alMinus" aria-label="Уменьшить на 1">−</button><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="366"><em>AMD</em><button type="button" class="stp" id="alPlus" aria-label="Увеличить на 1">+</button></div><p class="hintline" id="alBest"></p></div><div class="alsec"><h4><i>2</i>Фильтры <small>необязательно</small></h4><span class="flbl">Моя сумма</span><div class="fld"><input class="txt" id="alAmount" type="text" inputmode="numeric" placeholder="например, 20 000"><em>AMD</em></div><div class="qpick" id="alQuick"><button type="button" data-v="10000">10 000</button><button type="button" data-v="20000">20 000</button><button type="button" data-v="50000">50 000</button><button type="button" data-v="100000">100 000</button></div><p class="hintline">Придут только объявления, где минимум продавца не больше вашей суммы.</p><label class="swrow"><span>Учитывать максимум продавца<small>Не показывать, если моя сумма больше его лимита</small></span><input type="checkbox" class="sw" id="alMax" checked></label><div class="bhead"><span class="flbl" id="alBCnt">Банки: любые</span><button type="button" class="lnk" id="alBClr" hidden>Снять все</button></div><div id="alBanks"></div></div><div class="alsec"><h4><i>3</i>Тихий режим <small>необязательно</small></h4><label class="swrow"><span>Сообщения без звука<small>В выбранные часы по Еревану. Переключатель ставит режим на паузу, часы сохраняются</small></span><input type="checkbox" class="sw" id="alQOn" checked></label><div class="alq" id="alQ"><select class="txt" id="alQFrom"><option value="">С —</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select><span>до</span><select class="txt" id="alQTo"><option value="">До —</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></div></div><div class="alact"><button type="button" id="alSave" class="pri">Включить сигнал</button><button type="button" class="ghost" id="alOff" style="display:none">Выключить сигнал</button></div><p class="hintline" id="alState"></p>';
+ box.innerHTML='<label class="lbl" for="alPrice" hidden>Сигнал по курсу P2P</label><div class="alsec"><h4><i>1</i>Цена</h4><div class="fld big"><button type="button" class="stp" id="alMinus" aria-label="Уменьшить на 1">−</button><input class="txt" id="alPrice" type="text" inputmode="decimal" placeholder="366"><em>AMD</em><button type="button" class="stp" id="alPlus" aria-label="Увеличить на 1">+</button></div><p class="hintline" id="alBest"></p></div><div class="alsec"><h4><i>2</i>Фильтры <small>необязательно</small></h4><div class="fld"><input class="txt" id="alAmount" type="text" inputmode="numeric" placeholder="например, 20 000"><em>AMD</em></div><div class="qpick" id="alQuick"><button type="button" data-v="10000">10 000</button><button type="button" data-v="20000">20 000</button><button type="button" data-v="50000">50 000</button><button type="button" data-v="100000">100 000</button></div><label class="swrow"><span>Учитывать максимум продавца<small>Скрывать, если моя сумма больше лимита</small></span><input type="checkbox" class="sw" id="alMax" checked></label><div class="bhead"><span class="flbl" id="alBCnt">Банки: любые</span><button type="button" class="lnk" id="alBClr" hidden>Снять все</button></div><div id="alBanks"></div></div><div class="alsec"><h4><i>3</i>Тихий режим <small>необязательно</small></h4><label class="swrow"><span>Сообщения без звука<small>Часы по Еревану. Выключатель ставит на паузу</small></span><input type="checkbox" class="sw" id="alQOn" checked></label><div class="alq" id="alQ"><select class="txt" id="alQFrom"><option value="">С —</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select><span>до</span><select class="txt" id="alQTo"><option value="">До —</option><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></div></div><div class="alact"><button type="button" id="alSave" class="pri">Включить сигнал</button><button type="button" class="ghost" id="alOff" style="display:none">Выключить сигнал</button></div><p class="hintline" id="alState"></p>';
  $('tgMsgBox').after(box);
  const bc=()=>{const n=$('alBanks').querySelectorAll('input:checked').length;$('alBCnt').textContent=n?'Банки: выбрано '+n:'Банки: любые';$('alBClr').hidden=!n};
  $('alBanks').addEventListener('change',bc);
@@ -2537,7 +2567,7 @@ if(SERVER){
   set(!!open);box.append(head,body);
  };
  acc($('tgMsgBox'),'tgMsgText','✉️ Написать администратору');
- acc($('alPrice')&&$('alPrice').parentElement,'alPrice','📉 Сигнал по курсу P2P');
+ acc($('alPrice')&&$('alPrice').closest('.alsec').parentElement,'alPrice','📉 Сигнал по курсу P2P');
  const upd=card.querySelector('.upd'),done=$('doneSettings'),out=$('logout');
  const foot=document.createElement('div');foot.className='set-foot';
  foot.append(done,out);

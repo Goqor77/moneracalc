@@ -2650,8 +2650,7 @@ if(SERVER){
 
  /* сигнал по курсу живёт во вкладке этого окна */
  const sigBox=$('alPrice').closest('.alsec').parentElement;
- const ph=document.createElement('button');ph.type='button';ph.className='acc-h';ph.textContent='📉 Сигнал по курсу P2P';
- sigBox.before(ph);sec.querySelector('#rSigBox').appendChild(sigBox);
+ sec.querySelector('#rSigBox').appendChild(sigBox);
  const rRates=sec.querySelector('#rRates'),rSig=sec.querySelector('#rSig'),rNo=sec.querySelector('#rSigNo');
  const showTab=m=>{
   sec.querySelectorAll('#rTabs button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
@@ -2659,7 +2658,6 @@ if(SERVER){
   if(m==='sig'){window.alFill&&window.alFill();setTimeout(()=>{rNo.hidden=sigBox.style.display!=='none'},400)}
  };
  sec.querySelectorAll('#rTabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.m)));
- ph.addEventListener('click',()=>{sec.classList.add('open');load(false);showTab('sig')});
 
  const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

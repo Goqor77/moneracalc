@@ -183,7 +183,7 @@ const openBtn = { inline_keyboard: [[{ text: '🌐 Открыть Monera', url: 
       return true;
     });
     if (!ok) return void await say(chat, '⚠️ Не удалось подключить. Попробуйте ещё раз: откройте ссылку снова.');
-    await say(chat, '✅ <b>Telegram подключён</b>\n\nАккаунт: <b>' + esc(name) + '</b>\n\nСюда будут приходить заметки из Monera, сообщения администратора и сигналы по курсу. Сигнал настраивается на сайте: Настройки → «Сигнал по курсу P2P».', { reply_markup: openBtn });
+    await say(chat, '✅ <b>Telegram подключён</b>\n\nАккаунт: <b>' + esc(name) + '</b>\n\nСюда будут приходить заметки из Monera, сообщения администратора и сигналы по курсу. Сигнал настраивается на сайте: кнопка курсов Binance P2P → «Мой сигнал».', { reply_markup: openBtn });
     await say(chat, 'Кнопки внизу помогут быстро узнать статус и справку.', { reply_markup: KB });
     if (chat !== boss) await say(boss, 'ℹ️ <b>' + esc(name) + '</b> подключил Telegram по приглашению' + (tgu ? ' (@' + esc(tgu) + ')' : '') + ' · ID <code>' + esc(chat) + '</code>');
   };

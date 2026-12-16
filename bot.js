@@ -189,6 +189,14 @@ const openBtn = { inline_keyboard: [[{ text: '🌐 Открыть Monera', url: 
   };
 
   // Ответ администратора пользователю: «@ник текст» или свайп-ответ на пересланное сообщение.
+  // Копия ответа в переписку на сайте (если заданы секреты MONERA_API и MONERA_BOT_SECRET).
+  const logToSite = async (uid, text) => {
+    const api = process.env.MONERA_API, secret = process.env.MONERA_BOT_SECRET;
+    if (!api || !secret || !uid || !text) return;
+    try {
+      await fetch(api.replace(/\/$/, '') + '/bot/log', { method: 'POST', headers: { 'content-type': 'application/json', 'x-bot-secret': secret }, body: JSON.stringify({ uid, text }) });
+    } catch (e) { console.error('Запись в переписку: ' + e.message); }
+  };
   const adminReply = async (m, reg) => {
     const raw = (m.text || m.caption || '').trim();
     const rows = userRows(reg.lines);
@@ -199,12 +207,12 @@ const openBtn = { inline_keyboard: [[{ text: '🌐 Открыть Monera', url: 
       const hits = rows.filter(q => (q[3] || '').toLowerCase() === k || String(q[2] || '').toLowerCase().split(/\s+/).includes(k) || String(q[0]).toLowerCase() === k);
       if (!hits.length) return void await say(boss, '⚠️ Не нашёл пользователя <b>@' + esc(tag[1]) + '</b> среди подключённых. Список: /users');
       if (hits.length > 1) return void await say(boss, '⚠️ Под <b>@' + esc(tag[1]) + '</b> подходит несколько человек:\n' + hits.map(q => '• ' + esc(q[2]) + (q[3] && q[3] !== '-' ? ' (@' + esc(q[3]) + ')' : '') + ' · ID <code>' + esc(q[1]) + '</code>').join('\n') + '\n\nНапишите точный @username или ответьте на сообщение нужного человека.');
-      target = { chat: hits[0][1], name: hits[0][2] };
+      target = { chat: hits[0][1], name: hits[0][2], uid: hits[0][0] };
       body = tag[2].trim();
     } else if (m.reply_to_message) {
       const rp = m.reply_to_message;
       const id = (state.rep && state.rep[String(rp.message_id)]) || ((/ID\s+(-?\d{4,})/.exec(rp.text || rp.caption || '')) || [])[1];
-      if (id) { const row = rows.find(q => q[1] === String(id)); target = { chat: String(id), name: row ? row[2] : 'пользователь' }; }
+      if (id) { const row = rows.find(q => q[1] === String(id)); target = { chat: String(id), name: row ? row[2] : 'пользователь', uid: row ? row[0] : '' }; }
     }
     if (!target) return void await say(boss, 'ℹ️ Чтобы ответить пользователю, напишите <code>@ник текст</code> или ответьте (свайпом) на его сообщение. Кто подключён: /users');
     const media = !m.text;
@@ -213,6 +221,7 @@ const openBtn = { inline_keyboard: [[{ text: '🌐 Открыть Monera', url: 
       ? await tg('copyMessage', { chat_id: target.chat, from_chat_id: boss, message_id: m.message_id, caption: ('✉️ Администратор' + (body ? '\n\n' + body : '')).slice(0, 1024) })
       : await say(target.chat, '✉️ <b>Администратор</b>\n\n' + esc(body));
     if (res.ok) {
+      await logToSite(target.uid, body);
       const r = await tg('setMessageReaction', { chat_id: boss, message_id: m.message_id, reaction: [{ type: 'emoji', emoji: '👌' }] });
       if (!r.ok) await say(boss, '✓ Отправлено: ' + esc(target.name));
     } else await say(boss, '⚠️ Не удалось доставить <b>' + esc(target.name) + '</b>: ' + esc(res.description || 'ошибка Telegram'));

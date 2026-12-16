@@ -1998,7 +1998,8 @@ $('tgMsgSend').addEventListener('click',async()=>{
  if(!text&&!file){say('Напишите сообщение или выберите фото.','bad');return}
  if(file&&file.size>50*1024*1024){say('Файл больше 50 МБ.','bad');return}
  btn.disabled=true;say('Отправляю…');
- const body='✉️ От пользователя: '+meFullName()+(text?'\n\n'+text:'');
+ const cid=store.get(tgChatKey());
+ const body='✉️ От пользователя: '+meFullName()+(cid?' · ID '+cid:'')+(text?'\n\n'+text:'');
  const upload=async(method,field)=>{
   const f=new FormData();f.append('chat_id',tgGlobal.adminChat);f.append('caption',body);f.append(field,file);
   try{return await(await fetch('https://api.telegram.org/bot'+tgGlobal.token+'/'+method,{method:'POST',body:f})).json()}catch(e){return {ok:false}}

@@ -2447,7 +2447,7 @@ if(SERVER){
    a.textContent=hi+',';b.textContent=name||'добро пожаловать';
    w.append(a,b);w.addEventListener('click',()=>w.remove());
    document.body.appendChild(w);setTimeout(()=>w.remove(),3300);
-  },0);
+  },document.querySelector('.splash')?2500:0);
   wasLocked=now;
  }).observe(document.body,{attributes:true,attributeFilter:['class']});
 

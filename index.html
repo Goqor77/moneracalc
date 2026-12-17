@@ -684,11 +684,6 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 #supNo{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:18px}
 @media (min-width:960px) and (hover:hover){.support{right:24px}}
 </style>
-<style>
-#supThread{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:18px;background:#141413}
-#supThread .chat{max-height:34dvh;padding:2px}
-#supThread .flbl{margin:0 2px 8px}
-</style>
 </head>
 <body class="locked">
 <div class="splash" aria-hidden="true" onclick="this.remove()">
@@ -1153,7 +1148,9 @@ async function tryLogin(){
    if(r.status===0){$('err').textContent='Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';return}
    if(r.status===429){$('err').textContent='Слишком много попыток. Подождите несколько минут.';return}
    if(r.status===401){badPw();return}
-   if(!r.ok||!r.data){$('err').textContent='Ошибка сервера. Попробуйте позже.';return}
+   if(!r.ok||!r.data){
+    const code=r.data&&r.data.error?r.data.error:'';
+    $('err').textContent='Ошибка сервера ('+r.status+(code?', '+code:'')+'). '+(code==='not_configured'?'В Cloudflare не заданы KV «DB» или секрет APP_SECRET.':r.status===404||r.status===405?'По адресу API_BASE нет сервера Monera.':'Попробуйте позже.');return}
    fails=0;$('err').textContent='';$('pw').value='';
    if(r.data.role==='admin'){admToken=r.data.token;await openAdmin();return}
    store.set('monera_token',r.data.token);
@@ -2851,7 +2848,6 @@ function tradeArt(good){
  const sec=document.createElement('section');sec.className='sheet';sec.setAttribute('role','dialog');sec.setAttribute('aria-modal','true');sec.setAttribute('aria-label','Служба поддержки');
  sec.innerHTML='<div class="card sheet-card sup-card"><div class="sheet-head"><h2>Служба поддержки</h2><button class="iconbtn" id="supClose" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
  +'<div class="sup-hero"><i>'+btn.innerHTML+'</i><div><b>Напишите администратору</b><small>Ответ придёт вам в Telegram. Обычно отвечаем в течение дня.</small></div></div>'
- +'<div id="supThread" hidden><span class="flbl">Переписка</span><div class="chat" id="supChat"></div></div>'
  +'<div id="supNo" hidden>Чтобы написать администратору, подключите Telegram в настройках.</div>'
  +'<div id="supBox"><div class="sup-topics" id="supTopics"><button type="button" data-p="Вопрос: ">❓ Вопрос</button><button type="button" data-p="Ошибка: ">🐞 Ошибка</button><button type="button" data-p="Доступ: ">🔑 Доступ</button><button type="button" data-p="Идея: ">💡 Идея</button></div>'
  +'<div id="supTa"></div><span class="sup-count" id="supCnt">0 / 900</span><div class="sup-file" id="supFile"><label for="tgMsgPhoto">📎 Прикрепить фото</label><span id="supFname">Фото не выбрано</span></div><div id="supSend"></div></div></div>';
@@ -2866,48 +2862,8 @@ function tradeArt(good){
  t.addEventListener('input',cnt);ph.addEventListener('change',fn);
  new MutationObserver(()=>{cnt();fn()}).observe(st,{childList:true,characterData:true,subtree:true});
  $('supTopics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!t.value)t.value=b.dataset.p;t.focus();cnt()});
- 
- /* переписка: с сервера (если есть) или локальная история отправленного */
- const lk='monera_sup_'+(typeof me!=='undefined'&&me?me.id:'x');
- const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(lk)||'[]')}catch(e){return[]}};
- const saveLocal=a=>{try{localStorage.setItem(lk,JSON.stringify(a.slice(-30)))}catch(e){}};
- const fmtT=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())+' · '+p(d.getDate())+'.'+p(d.getMonth()+1)};
- const render=list=>{
-  const box=$('supChat');box.textContent='';
-  $('supThread').hidden=!list.length;
-  list.forEach(x=>{
-   const b=document.createElement('div');b.className='bub '+(x.dir==='in'?'in':'out');
-   b.appendChild(document.createTextNode(x.text));
-   const sm=document.createElement('small');sm.textContent=(x.dir==='in'?'Администратор · ':'Вы · ')+fmtT(x.ts);
-   b.appendChild(sm);box.appendChild(b);
-  });
-  box.scrollTop=box.scrollHeight;
- };
- const refresh=async()=>{
-  let list=null;
-  if(SERVER&&userToken()){
-   const r=await api('/messages',{token:userToken()});
-   if(r.ok&&r.data&&Array.isArray(r.data.messages)){list=r.data.messages.map(m=>({ts:m.ts,text:m.text,dir:m.dir==='in'?'in':'out'}));if(r.data.unread)api('/messages/seen',{method:'POST',token:userToken()})}
-  }
-  render(list||loadLocal());
- };
- let poll=null;
- /* отправка: ждём, пока форма очистит поле, затем записываем в историю */
- send.addEventListener('click',()=>{
-  const txt=t.value.trim();if(!txt)return;
-  let n=0;const iv=setInterval(async()=>{
-   n++;
-   if(t.value===''){
-    clearInterval(iv);
-    const a=loadLocal();a.push({ts:Date.now(),text:txt,dir:'out'});saveLocal(a);
-    if(SERVER&&userToken())await api('/messages',{method:'POST',token:userToken(),body:{text:txt.slice(0,1000)}});
-    refresh();
-   }else if(n>20)clearInterval(iv);
-  },700);
- });
  const open=()=>{
   const ok=old.style.display!=='none';
-  refresh();clearInterval(poll);poll=setInterval(()=>{if(sec.classList.contains('open'))refresh();else clearInterval(poll)},20000);
   $('supBox').hidden=!ok;$('supNo').hidden=ok;
   sec.classList.add('open');cnt();fn();
  };

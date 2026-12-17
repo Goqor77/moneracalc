@@ -1114,7 +1114,7 @@ function applyRateLock(){
 }
 $('rate').addEventListener('input',()=>{if(rateLocked()&&$('rate').value!==me.pct){$('rate').value=me.pct;render()}});
 /* ---------- сервер (Cloudflare Worker). Пусто = работа без сервера ---------- */
-const API_BASE='https://moneracalc.hamato.workers.dev';
+const API_BASE='';
 const SERVER=!!API_BASE;
 if(SERVER)document.body.classList.add('srv');
 async function api(path,opts={}){

@@ -2865,6 +2865,7 @@ function tradeArt(good){
  const open=()=>{
   const ok=old.style.display!=='none';
   $('supBox').hidden=!ok;$('supNo').hidden=ok;
+  $('supNo').textContent=me&&me.id==='admin'?'Вы вошли как администратор. Сообщения от пользователей приходят вам в Telegram, отвечайте на них свайпом или командой @ник текст.':'Чтобы написать администратору, подключите Telegram в настройках.';
   sec.classList.add('open');cnt();fn();
  };
  const close=()=>sec.classList.remove('open');
@@ -2872,7 +2873,7 @@ function tradeArt(good){
  $('supClose').addEventListener('click',close);
  sec.addEventListener('click',e=>{if(e.target===sec)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- const vis=()=>{btn.hidden=!(typeof me!=='undefined'&&me&&me.id!=='admin'&&document.body.classList.contains('admin')===false)};
+ const vis=()=>{btn.hidden=!(typeof me!=='undefined'&&me&&document.body.classList.contains('admin')===false)};
  setInterval(vis,800);vis();
 })();
 </script>

@@ -685,52 +685,54 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 @media (min-width:960px) and (hover:hover){.support{right:24px}}
 </style>
 <style>
-/* приветствие: четыре разные сцены */
-.welcome[class*="w-"]{animation:wOut .5s ease 2.7s forwards;overflow:hidden}
-.welcome[class*="w-"] p,.welcome[class*="w-"] h2{position:relative;z-index:3;text-shadow:0 2px 16px rgba(0,0,0,.55)}
+/* приветствие после входа: четыре сцены в стиле сайта (тёмный фон, золото) */
+.welcome[class*="w-"]{animation-delay:2.7s!important;overflow:hidden;background:radial-gradient(640px 440px at 50% 40%,rgba(227,187,104,.18),transparent 70%),#0c0c0c}
+.welcome[class*="w-"] p,.welcome[class*="w-"] h2{position:relative;z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.7)}
 .welcome .sc{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .welcome .sc i,.welcome .sc b,.welcome .sc s,.welcome .sc u,.welcome .sc em{position:absolute;display:block}
-/* УТРО: восход за холмами, птицы */
-.welcome.w-morning{background:linear-gradient(180deg,#1a2147 0%,#51477a 34%,#d98a6c 66%,#f6c07f 100%)}
-.w-morning .glow{left:50%;bottom:14%;width:150vw;height:80vh;margin-left:-75vw;background:radial-gradient(ellipse at 50% 80%,rgba(255,206,130,.8),rgba(255,150,100,.25) 42%,transparent 68%);opacity:0;animation:scIn 1.8s ease .2s forwards}
-.w-morning .sun{left:50%;bottom:21vh;width:120px;height:120px;margin-left:-60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6cf,#ffc96b 55%,#ff9b4b);box-shadow:0 0 60px 20px rgba(255,190,100,.6);transform:translateY(170px);animation:sunRise 2.5s cubic-bezier(.2,.8,.25,1) .1s forwards}
-.w-morning .hills{position:absolute;left:0;bottom:0;width:100%;height:40%}
-.w-morning .h1{fill:#6a557f}.w-morning .h2{fill:#3f3260}.w-morning .h3{fill:#1d1736}
-.w-morning .hills{animation:hillsUp 1.6s ease-out both}
-.w-morning .bird{position:absolute;left:-12%;width:calc(44px*var(--sc));height:auto;fill:none;stroke:#1b1432;stroke-width:2.2;stroke-linecap:round;animation:birdFly 3.4s linear infinite}
+/* УТРО: золотой восход за холмами, птицы */
+.w-morning .glow{left:50%;bottom:12%;width:150vw;height:80vh;margin-left:-75vw;background:radial-gradient(ellipse at 50% 80%,rgba(227,187,104,.5),rgba(227,187,104,.12) 45%,transparent 70%);opacity:0;animation:scIn 1.8s ease .2s forwards}
+.w-morning .sun{left:50%;bottom:21vh;width:120px;height:120px;margin-left:-60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3cf,#e3bb68 58%,#b9873a);box-shadow:0 0 60px 18px rgba(227,187,104,.5);transform:translateY(170px);animation:sunRise 2.5s cubic-bezier(.2,.8,.25,1) .1s forwards}
+.w-morning .hills{position:absolute;left:0;bottom:0;width:100%;height:40%;animation:hillsUp 1.6s ease-out both}
+.w-morning .h1{fill:#1d1a13;stroke:rgba(227,187,104,.55);stroke-width:1.2}
+.w-morning .h2{fill:#14120d;stroke:rgba(227,187,104,.3);stroke-width:1}
+.w-morning .h3{fill:#0b0a08}
+.w-morning .bird{position:absolute;left:-12%;width:calc(44px*var(--sc));height:auto;fill:none;stroke:#e3bb68;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(227,187,104,.6));animation:birdFly 3.4s linear infinite}
 .w-morning .bird path{transform-origin:50% 100%;animation:flap .45s ease-in-out infinite alternate}
-/* ДЕНЬ: ясное небо, самолётик и след */
-.welcome.w-day{background:linear-gradient(180deg,#0e3460 0%,#2569a2 50%,#68b0d8 100%)}
-.w-day .ring{right:-14%;top:-8%;width:300px;height:300px;border-radius:50%;background:repeating-conic-gradient(rgba(255,244,190,.3) 0 4deg,transparent 4deg 12deg);-webkit-mask:radial-gradient(circle,transparent 24%,#000 26%,transparent 70%);mask:radial-gradient(circle,transparent 24%,#000 26%,transparent 70%);animation:spinSlow 18s linear infinite}
-.w-day .sun{right:2%;top:2%;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffcea,#ffe77f 60%,#ffc93d);box-shadow:0 0 56px 18px rgba(255,230,120,.65);animation:sunFloat 3s ease-in-out infinite}
-.w-day .cl{width:120px;height:34px;border-radius:40px;background:rgba(255,255,255,.9)}
-.w-day .cl::before,.w-day .cl::after{content:"";position:absolute;background:inherit;border-radius:50%}
+/* ДЕНЬ: золотое солнце с кольцом лучей и пульсом, самолётик со следом */
+.w-day .ring{right:-14%;top:-8%;width:300px;height:300px;border-radius:50%;background:repeating-conic-gradient(rgba(227,187,104,.3) 0 4deg,transparent 4deg 12deg);-webkit-mask:radial-gradient(circle,transparent 24%,#000 26%,transparent 70%);mask:radial-gradient(circle,transparent 24%,#000 26%,transparent 70%);animation:spinSlow 18s linear infinite}
+.w-day .sun{right:2%;top:2%;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff4cf,#e3bb68 60%,#b9873a);box-shadow:0 0 56px 16px rgba(227,187,104,.5);animation:sunFloat 3s ease-in-out infinite}
+.w-day .sun::before,.w-day .sun::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(227,187,104,.7);animation:pulse 2.4s ease-out infinite}
+.w-day .sun::after{animation-delay:1.2s}
+.w-day .cl{width:120px;height:34px;border-radius:40px;background:#241f14;filter:drop-shadow(0 0 7px rgba(227,187,104,.35))}
+.w-day .cl::before,.w-day .cl::after{content:"";position:absolute;background:#241f14;border-radius:50%}
 .w-day .cl::before{width:54px;height:54px;left:18px;top:-26px}
 .w-day .cl::after{width:42px;height:42px;left:58px;top:-18px}
 .w-day .c1{top:20%;left:-30%;animation:cloudDrift 10s linear infinite}
-.w-day .c2{top:70%;left:-40%;transform:scale(1.5);opacity:.85;animation:cloudDrift 13s linear -4s infinite}
-.w-day .c3{top:46%;left:-25%;transform:scale(.7);opacity:.7;animation:cloudDrift 8s linear -6s infinite}
+.w-day .c2{top:72%;left:-40%;transform:scale(1.5);opacity:.85;animation:cloudDrift 13s linear -4s infinite}
+.w-day .c3{top:46%;left:-25%;transform:scale(.7);opacity:.75;animation:cloudDrift 8s linear -6s infinite}
 .w-day .plane{position:absolute;left:0;top:34%;width:100%;height:34%;overflow:visible}
-.w-day .trail{fill:none;stroke:rgba(255,255,255,.75);stroke-width:2;stroke-linecap:round;stroke-dasharray:3 7;animation:trailDraw 2.6s cubic-bezier(.35,0,.4,1) .3s both}
-/* ВЕЧЕР: закат над городом, окна загораются */
-.welcome.w-evening{background:linear-gradient(180deg,#171340 0%,#4d2a6b 32%,#c9506b 62%,#ff9a55 100%)}
-.w-evening .sun{left:50%;top:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#ffe5a8,#ff9a4a 55%,#ff5a4a);box-shadow:0 0 90px 30px rgba(255,120,80,.5);animation:sunSet 3.2s ease-in forwards}
-.w-evening .band{left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(255,170,110,0),rgba(90,30,80,.55))}
-.w-evening em{width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1px rgba(255,255,255,.8);opacity:0;animation:starOn .8s ease forwards}
+.w-day .trail{fill:none;stroke:rgba(227,187,104,.8);stroke-width:2;stroke-linecap:round;stroke-dasharray:3 7;animation:trailDraw 2.6s cubic-bezier(.35,0,.4,1) .3s both}
+.w-day .plane g path:first-child{fill:#f3e3b6}.w-day .plane g path:last-child{fill:#d9b46a}
+/* ВЕЧЕР: золотой закат над городом, окна загораются */
+.welcome.w-evening{background:radial-gradient(640px 440px at 50% 62%,rgba(227,187,104,.3),transparent 72%),linear-gradient(180deg,#0c0c0c 0%,#17120a 50%,#3a2810 100%)}
+.w-evening .sun{left:50%;top:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#ffe9b4,#e3a550 58%,#a8641f);box-shadow:0 0 90px 28px rgba(227,150,80,.4);animation:sunSet 3.2s ease-in forwards}
+.w-evening .band{left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(227,187,104,0),rgba(227,150,70,.18))}
+.w-evening em{width:2px;height:2px;border-radius:50%;background:#f3e3b6;box-shadow:0 0 5px 1px rgba(243,227,182,.8);opacity:0;animation:starOn .8s ease forwards}
 .w-evening .city{position:absolute;left:50%;bottom:0;width:400px;height:200px;margin-left:-200px}
-.w-evening .city u{bottom:0;background:#120d26;border-radius:2px 2px 0 0;transform:translateY(100%);animation:cityUp .9s cubic-bezier(.2,.9,.3,1) forwards}
+.w-evening .city u{bottom:0;background:#0a0908;border-top:1px solid rgba(227,187,104,.4);border-radius:2px 2px 0 0;transform:translateY(100%);animation:cityUp .9s cubic-bezier(.2,.9,.3,1) forwards}
 .w-evening .city u:nth-child(odd){animation-delay:.1s}.w-evening .city u:nth-child(even){animation-delay:.28s}
-.w-evening .city b{width:6px;height:8px;background:#ffd36b;box-shadow:0 0 8px 2px rgba(255,200,100,.7);opacity:0;animation:winOn .4s ease forwards}
-/* НОЧЬ: луна, облако, созвездие, падающая звезда */
-.welcome.w-night{background:radial-gradient(520px 380px at 76% 16%,rgba(110,140,255,.25),transparent 70%),linear-gradient(180deg,#04061a 0%,#0a0f33 60%,#141a46 100%)}
-.w-night b{border-radius:50%;background:#fff;box-shadow:0 0 6px 1px rgba(200,220,255,.8);animation:twinkle 2s ease-in-out infinite}
-.w-night .moon{right:12%;top:9%;width:66px;height:66px;border-radius:50%;box-shadow:-17px 9px 0 0 #f3e3b6;filter:drop-shadow(0 0 18px rgba(243,227,182,.75));animation:sunFloat 4.2s ease-in-out infinite}
-.w-night .mcloud{right:-30%;top:9%;width:170px;height:46px;border-radius:50%;background:rgba(8,12,40,.9);filter:blur(7px);animation:mcloud 3.2s ease-in-out .5s both}
+.w-evening .city b{width:6px;height:8px;background:#f0cf86;box-shadow:0 0 8px 2px rgba(227,187,104,.65);opacity:0;animation:winOn .4s ease forwards}
+/* НОЧЬ: золотая луна, облако, созвездие, падающая звезда */
+.welcome.w-night{background:radial-gradient(520px 380px at 76% 16%,rgba(227,187,104,.16),transparent 70%),radial-gradient(600px 420px at 50% 40%,rgba(227,187,104,.08),transparent 70%),#0a0a09}
+.w-night b{border-radius:50%;background:#f3e3b6;box-shadow:0 0 6px 1px rgba(243,227,182,.8);animation:twinkle 2s ease-in-out infinite}
+.w-night .moon{right:12%;top:9%;width:66px;height:66px;border-radius:50%;box-shadow:-17px 9px 0 0 #f0d9a0;filter:drop-shadow(0 0 18px rgba(227,187,104,.7));animation:sunFloat 4.2s ease-in-out infinite}
+.w-night .mcloud{right:-30%;top:9%;width:170px;height:46px;border-radius:50%;background:rgba(12,12,12,.95);filter:blur(7px);animation:mcloud 3.2s ease-in-out .5s both}
 .w-night .const{position:absolute;left:8%;top:8%;width:46%;overflow:visible}
-.w-night .const polyline{fill:none;stroke:rgba(190,210,255,.65);stroke-width:1.2;stroke-dasharray:230;stroke-dashoffset:230;animation:lineDraw 2s ease .5s forwards}
-.w-night .const circle{fill:#fff;filter:drop-shadow(0 0 4px #bcd0ff);opacity:0;animation:scIn .4s ease forwards}
+.w-night .const polyline{fill:none;stroke:rgba(227,187,104,.7);stroke-width:1.2;stroke-dasharray:230;stroke-dashoffset:230;animation:lineDraw 2s ease .5s forwards}
+.w-night .const circle{fill:#f3e3b6;filter:drop-shadow(0 0 4px #e3bb68);opacity:0;animation:scIn .4s ease forwards}
 .w-night .const circle:nth-child(1){animation-delay:.5s}.w-night .const circle:nth-child(2){animation-delay:.9s}.w-night .const circle:nth-child(3){animation-delay:1.2s}.w-night .const circle:nth-child(4){animation-delay:1.6s}.w-night .const circle:nth-child(5){animation-delay:2s}
-.w-night s{left:30%;top:6%;width:120px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(28deg);opacity:0;animation:shoot 3.2s ease-in 1.4s infinite}
+.w-night s{left:30%;top:6%;width:120px;height:2px;background:linear-gradient(90deg,transparent,#f0cf86);transform:rotate(28deg);opacity:0;animation:shoot 3.2s ease-in 1.4s infinite}
 @keyframes scIn{to{opacity:1}}
 @keyframes sunRise{to{transform:translateY(-34px)}}
 @keyframes hillsUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
@@ -738,6 +740,7 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 @keyframes flap{to{transform:scaleY(-.55)}}
 @keyframes spinSlow{to{transform:rotate(360deg)}}
 @keyframes sunFloat{50%{transform:translateY(8px)}}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.1);opacity:0}}
 @keyframes cloudDrift{to{left:130%}}
 @keyframes trailDraw{from{stroke-dashoffset:400;opacity:0}to{stroke-dashoffset:0;opacity:1}}
 @keyframes sunSet{to{transform:translateY(100px) scale(1.08)}}

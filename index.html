@@ -754,6 +754,40 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 @keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(28deg)}8%{opacity:1}35%,100%{opacity:0;transform:translate(230px,125px) rotate(28deg)}}
 @media (prefers-reduced-motion:reduce){.welcome .sc *{animation-iteration-count:1!important}}
 </style>
+<style>
+/* приветствие: у каждого времени суток своё небо */
+.welcome.w-morning{background:linear-gradient(180deg,#2b1a45 0%,#8a3f5c 42%,#f4a063 76%,#ffd9a3 100%)}
+.welcome.w-morning p{color:#ffe7c4}.welcome.w-morning h2{color:#fff6e6}
+.welcome.w-morning h2:after{background:#ffd9a3;box-shadow:0 0 18px #ffc477}
+.w-morning .glow{background:radial-gradient(ellipse at 50% 80%,rgba(255,214,150,.75),rgba(255,160,110,.25) 45%,transparent 70%)}
+.w-morning .sun{background:radial-gradient(circle at 40% 35%,#fffbe8,#ffd37a 55%,#ff9a4d);box-shadow:0 0 70px 24px rgba(255,190,110,.6)}
+.w-morning .h1{fill:#4a2440;stroke:rgba(255,217,163,.55)}.w-morning .h2{fill:#2e1830;stroke:rgba(255,217,163,.3)}.w-morning .h3{fill:#180d1c}
+.w-morning .bird{stroke:#2b1a35;filter:none}
+.welcome.w-day{background:linear-gradient(180deg,#1f6fc4 0%,#58a9ee 52%,#bfe5ff 100%)}
+.welcome.w-day p{color:#e8f5ff}.welcome.w-day h2{color:#fff}
+.welcome.w-day h2:after{background:#fff;box-shadow:0 0 18px #fff}
+.w-day .sun{background:radial-gradient(circle at 40% 35%,#fffde0,#ffe066 60%,#ffb800);box-shadow:0 0 70px 22px rgba(255,236,120,.65)}
+.w-day .ring{background:repeating-conic-gradient(rgba(255,255,255,.4) 0 4deg,transparent 4deg 12deg)}
+.w-day .sun::before,.w-day .sun::after{border-color:rgba(255,255,255,.8)}
+.w-day .cl,.w-day .cl::before,.w-day .cl::after{background:#fff}
+.w-day .cl{filter:drop-shadow(0 4px 8px rgba(20,80,150,.25))}
+.w-day .trail{stroke:rgba(255,255,255,.9)}
+.w-day .plane g path:first-child{fill:#fff}.w-day .plane g path:last-child{fill:#cfe3f2}
+.welcome.w-evening{background:linear-gradient(180deg,#160f38 0%,#4f2a6b 36%,#d6506c 66%,#ff964a 86%,#ffd08a 100%)}
+.welcome.w-evening p{color:#ffd9b8}.welcome.w-evening h2{color:#fff1e0}
+.welcome.w-evening h2:after{background:#ffb877;box-shadow:0 0 18px #ff9a4d}
+.w-evening .sun{background:radial-gradient(circle at 45% 40%,#fff0c4,#ff9a4d 58%,#d4482f);box-shadow:0 0 100px 34px rgba(255,120,70,.5)}
+.w-evening .band{background:linear-gradient(180deg,rgba(255,150,80,0),rgba(255,120,70,.25))}
+.w-evening .city u{background:#12081c;border-top-color:rgba(255,190,130,.5)}
+.welcome.w-night{background:linear-gradient(180deg,#02030a 0%,#0a1230 58%,#18245a 100%)}
+.welcome.w-night p{color:#b9c6ff}.welcome.w-night h2{color:#eef1ff}
+.welcome.w-night h2:after{background:#9fb2ff;box-shadow:0 0 18px #6f88ff}
+.w-night b,.w-night .const circle{background:#eaf0ff;fill:#eaf0ff;box-shadow:0 0 6px 1px rgba(190,205,255,.85)}
+.w-night .moon{box-shadow:-17px 9px 0 0 #e9eeff;filter:drop-shadow(0 0 20px rgba(150,175,255,.8))}
+.w-night .const polyline{stroke:rgba(170,190,255,.75)}
+.w-night .mcloud{background:rgba(5,8,25,.95)}
+.w-night s{background:linear-gradient(90deg,transparent,#dfe7ff)}
+</style>
 </head>
 <body class="locked">
 <div class="splash" aria-hidden="true" onclick="this.remove()">

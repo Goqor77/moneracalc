@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0c0c">
@@ -2462,7 +2463,7 @@ if(SERVER){
 (()=>{
  const make=()=>{
   const b=document.createElement('button');b.type='button';b.className='upd';
-  b.innerHTML='<i aria-hidden="true">↻</i><span><b>Обновить приложение</b><small>Очистить кэш и загрузить свежие файлы</small></span>';
+  b.innerHTML='<i aria-hidden="true">↻</i><span><b>Обновить приложение</b><small>Очистить кэш и загрузить свежие файлы · версия 18.12-в</small></span>';
   b.addEventListener('click',async()=>{
    const sm=b.querySelector('small'),step=t=>{sm.textContent=t};
    b.disabled=true;b.classList.add('go');

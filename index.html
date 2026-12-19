@@ -2018,7 +2018,7 @@ async function tgApi(token,method,params){
  }catch(e){return {ok:false,description:'Нет связи с Telegram'}}
 }
 function tgText(it){
- return '#заметки\n'+histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtTg(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
+ return '#заметки\n'+histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtTg(it.ts)+(it.who?'\n👤 '+it.who:'')+'\n\n'+it.text;
 }
 async function tgNotify(it){
  const c=tgLoad();if(!c)return;

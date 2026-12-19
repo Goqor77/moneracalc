@@ -3031,6 +3031,7 @@ function tradeArt(good){
   $('supNo').textContent=me&&me.id==='admin'?'Вы вошли как администратор. Сообщения от пользователей приходят вам в Telegram, отвечайте на них свайпом или командой @ник текст.':'Чтобы написать администратору, подключите Telegram в настройках.';
   sec.classList.add('open');cnt();fn();
  };
+ 
  const close=()=>sec.classList.remove('open');
  btn.addEventListener('click',open);
  $('supClose').addEventListener('click',close);

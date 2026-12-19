@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0c0c">
@@ -255,7 +256,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* history */
 .hist-open{margin:14px 0 0}
-.hist-time-settings{padding:12px;border:1px solid var(--line);border-radius:16px;background:#161615;margin-top:10px}.hist-time-settings .lbl{display:block;margin:0 0 6px;font-size:12px}.hist-time-settings .txt{margin-bottom:8px}.hlist{display:grid;gap:8px;margin-top:10px;max-height:62vh;max-height:62dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.hlist{display:grid;gap:8px;margin-top:10px;max-height:62vh;max-height:62dvh;overflow:auto;-webkit-overflow-scrolling:touch}
 .hitem{padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:#161615}
 .hitem .ht{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hitem b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
@@ -685,9 +686,91 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 @media (min-width:960px) and (hover:hover){.support{right:24px}}
 </style>
 <style>
-#supThread{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:18px;background:#141413}
-#supThread .chat{max-height:34dvh;padding:2px}
-#supThread .flbl{margin:0 2px 8px}
+/* приветствие после входа: четыре сцены в стиле сайта (тёмный фон, золото) */
+.welcome[class*="w-"]{animation-delay:2.7s!important;overflow:hidden;background:radial-gradient(640px 440px at 50% 40%,rgba(227,187,104,.18),transparent 70%),#0c0c0c}
+.welcome[class*="w-"] p,.welcome[class*="w-"] h2{position:relative;z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.welcome .sc{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.welcome .sc i,.welcome .sc b,.welcome .sc s,.welcome .sc u,.welcome .sc em{position:absolute;display:block}
+/* УТРО: золотой восход за холмами, птицы */
+.w-morning .glow{left:50%;bottom:12%;width:150vw;height:80vh;margin-left:-75vw;background:radial-gradient(ellipse at 50% 80%,rgba(227,187,104,.5),rgba(227,187,104,.12) 45%,transparent 70%);opacity:0;animation:scIn 1.8s ease .2s forwards}
+.w-morning .sun{left:50%;bottom:21vh;width:120px;height:120px;margin-left:-60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3cf,#e3bb68 58%,#b9873a);box-shadow:0 0 60px 18px rgba(227,187,104,.5);transform:translateY(170px);animation:sunRise 2.5s cubic-bezier(.2,.8,.25,1) .1s forwards}
+.w-morning .hills{position:absolute;left:0;bottom:0;width:100%;height:40%;animation:hillsUp 1.6s ease-out both}
+.w-morning .h1{fill:#1d1a13;stroke:rgba(227,187,104,.55);stroke-width:1.2}
+.w-morning .h2{fill:#14120d;stroke:rgba(227,187,104,.3);stroke-width:1}
+.w-morning .h3{fill:#0b0a08}
+.w-morning .bird{position:absolute;left:-12%;width:calc(44px*var(--sc));height:auto;fill:none;stroke:#e3bb68;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(227,187,104,.6));animation:birdFly 3.4s linear infinite}
+.w-morning .bird path{transform-origin:50% 100%;animation:flap .45s ease-in-out infinite alternate}
+/* ДЕНЬ: золотое солнце с кольцом лучей и пульсом, самолётик со следом */
+.w-day .ring{right:-14%;top:-8%;width:300px;height:300px;border-radius:50%;background:repeating-conic-gradient(rgba(227,187,104,.3) 0 4deg,transparent 4deg 12deg);-webkit-mask:radial-gradient(circle,transparent 24%,#000 26%,transparent 70%);mask:radial-gradient(circle,transparent 24%,#000 26%,transparent 70%);animation:spinSlow 18s linear infinite}
+.w-day .sun{right:2%;top:2%;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff4cf,#e3bb68 60%,#b9873a);box-shadow:0 0 56px 16px rgba(227,187,104,.5);animation:sunFloat 3s ease-in-out infinite}
+.w-day .sun::before,.w-day .sun::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(227,187,104,.7);animation:pulse 2.4s ease-out infinite}
+.w-day .sun::after{animation-delay:1.2s}
+.w-day .cl{width:120px;height:34px;border-radius:40px;background:#241f14;filter:drop-shadow(0 0 7px rgba(227,187,104,.35))}
+.w-day .cl::before,.w-day .cl::after{content:"";position:absolute;background:#241f14;border-radius:50%}
+.w-day .cl::before{width:54px;height:54px;left:18px;top:-26px}
+.w-day .cl::after{width:42px;height:42px;left:58px;top:-18px}
+.w-day .c1{top:20%;left:-30%;animation:cloudDrift 10s linear infinite}
+.w-day .c2{top:72%;left:-40%;transform:scale(1.5);opacity:.85;animation:cloudDrift 13s linear -4s infinite}
+.w-day .c3{top:46%;left:-25%;transform:scale(.7);opacity:.75;animation:cloudDrift 8s linear -6s infinite}
+.w-day .plane{position:absolute;left:0;top:34%;width:100%;height:34%;overflow:visible}
+.w-day .trail{fill:none;stroke:rgba(227,187,104,.8);stroke-width:2;stroke-linecap:round;stroke-dasharray:3 7;animation:trailDraw 2.6s cubic-bezier(.35,0,.4,1) .3s both}
+.w-day .plane g path:first-child{fill:#f3e3b6}.w-day .plane g path:last-child{fill:#d9b46a}
+/* ВЕЧЕР: золотой закат над городом, окна загораются */
+.welcome.w-evening{background:radial-gradient(640px 440px at 50% 62%,rgba(227,187,104,.3),transparent 72%),linear-gradient(180deg,#0c0c0c 0%,#17120a 50%,#3a2810 100%)}
+.w-evening .sun{left:50%;top:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#ffe9b4,#e3a550 58%,#a8641f);box-shadow:0 0 90px 28px rgba(227,150,80,.4);animation:sunSet 3.2s ease-in forwards}
+.w-evening .band{left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(227,187,104,0),rgba(227,150,70,.18))}
+.w-evening em{width:2px;height:2px;border-radius:50%;background:#f3e3b6;box-shadow:0 0 5px 1px rgba(243,227,182,.8);opacity:0;animation:starOn .8s ease forwards}
+.w-evening .city{position:absolute;left:50%;bottom:0;width:400px;height:200px;margin-left:-200px}
+.w-evening .city u{bottom:0;background:#0a0908;border-top:1px solid rgba(227,187,104,.4);border-radius:2px 2px 0 0;transform:translateY(100%);animation:cityUp .9s cubic-bezier(.2,.9,.3,1) forwards}
+.w-evening .city u:nth-child(odd){animation-delay:.1s}.w-evening .city u:nth-child(even){animation-delay:.28s}
+.w-evening .city b{width:6px;height:8px;background:#f0cf86;box-shadow:0 0 8px 2px rgba(227,187,104,.65);opacity:0;animation:winOn .4s ease forwards}
+/* НОЧЬ: золотая луна, облако, созвездие, падающая звезда */
+.welcome.w-night{background:radial-gradient(520px 380px at 76% 16%,rgba(227,187,104,.16),transparent 70%),radial-gradient(600px 420px at 50% 40%,rgba(227,187,104,.08),transparent 70%),#0a0a09}
+.w-night b{border-radius:50%;background:#f3e3b6;box-shadow:0 0 6px 1px rgba(243,227,182,.8);animation:twinkle 2s ease-in-out infinite}
+.w-night .moon{right:12%;top:9%;width:66px;height:66px;border-radius:50%;box-shadow:-17px 9px 0 0 #f0d9a0;filter:drop-shadow(0 0 18px rgba(227,187,104,.7));animation:sunFloat 4.2s ease-in-out infinite}
+.w-night .mcloud{right:-30%;top:9%;width:170px;height:46px;border-radius:50%;background:rgba(12,12,12,.95);filter:blur(7px);animation:mcloud 3.2s ease-in-out .5s both}
+.w-night .const{position:absolute;left:8%;top:8%;width:46%;overflow:visible}
+.w-night .const polyline{fill:none;stroke:rgba(227,187,104,.7);stroke-width:1.2;stroke-dasharray:230;stroke-dashoffset:230;animation:lineDraw 2s ease .5s forwards}
+.w-night .const circle{fill:#f3e3b6;filter:drop-shadow(0 0 4px #e3bb68);opacity:0;animation:scIn .4s ease forwards}
+.w-night .const circle:nth-child(1){animation-delay:.5s}.w-night .const circle:nth-child(2){animation-delay:.9s}.w-night .const circle:nth-child(3){animation-delay:1.2s}.w-night .const circle:nth-child(4){animation-delay:1.6s}.w-night .const circle:nth-child(5){animation-delay:2s}
+.w-night s{left:30%;top:6%;width:120px;height:2px;background:linear-gradient(90deg,transparent,#f0cf86);transform:rotate(28deg);opacity:0;animation:shoot 3.2s ease-in 1.4s infinite}
+@keyframes scIn{to{opacity:1}}
+@keyframes sunRise{to{transform:translateY(-34px)}}
+@keyframes hillsUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes birdFly{0%{transform:translate(0,0)}50%{transform:translate(65vw,-16px)}100%{transform:translate(135vw,6px)}}
+@keyframes flap{to{transform:scaleY(-.55)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes sunFloat{50%{transform:translateY(8px)}}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.1);opacity:0}}
+@keyframes cloudDrift{to{left:130%}}
+@keyframes trailDraw{from{stroke-dashoffset:400;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@keyframes sunSet{to{transform:translateY(100px) scale(1.08)}}
+@keyframes cityUp{to{transform:none}}
+@keyframes winOn{to{opacity:1}}
+@keyframes starOn{to{opacity:.95}}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes lineDraw{to{stroke-dashoffset:0}}
+@keyframes mcloud{0%{transform:translateX(0)}100%{transform:translateX(-120vw)}}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(28deg)}8%{opacity:1}35%,100%{opacity:0;transform:translate(230px,125px) rotate(28deg)}}
+@media (prefers-reduced-motion:reduce){.welcome .sc *{animation-iteration-count:1!important}}
+</style>
+<style>
+.rectime{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.rt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.rt-seg{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#141413}
+.rt-seg button{width:auto;margin:0;padding:7px 14px;border:0;border-radius:9px;background:none;color:var(--muted);font-size:13.5px;font-weight:700;box-shadow:none;cursor:pointer}
+.rt-seg button.on{background:var(--gold);color:#14110a}
+.rt-auto{margin:0;color:var(--muted);font-size:14px}
+.rt-auto b{color:var(--cream);font-weight:600}
+#rtInput{margin:0;height:50px;font-size:16px}
+#rtInput[hidden],.rt-auto[hidden]{display:none}
+</style>
+<style>
+/* пустые подписи «Написать администратору» остались в настройках после переноса формы в окно поддержки */
+#tgMsgBox{display:none!important}
+/* iOS/WebKit: явные границы вместо inset */
+.welcome{top:0;right:0;bottom:0;left:0}
+.welcome .sc{top:0;right:0;bottom:0;left:0;-webkit-transform:translateZ(0);transform:translateZ(0)}
 </style>
 </head>
 <body class="locked">
@@ -888,19 +971,7 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 <section class="sheet" id="histSheet" role="dialog" aria-modal="true" aria-labelledby="histTitle">
  <div class="card sheet-card">
   <div class="sheet-head"><h2 id="histTitle">История результатов</h2><button class="iconbtn" id="closeHist" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="hist-time-settings">
-   <label class="lbl" for="histTimeMode">Время для новых записей</label>
-   <select class="txt" id="histTimeMode">
-    <option value="auto">Автоматически — фактическое время сохранения</option>
-    <option value="manual">Вручную — выбранная дата и время</option>
-   </select>
-   <div id="histManualWrap" hidden>
-    <label class="lbl" for="histManualTime">Дата и время (Армения, GMT+4)</label>
-    <input class="txt" id="histManualTime" type="datetime-local" step="1">
-   </div>
-   <p class="hintline" style="margin:6px 0 0">Дату и время каждой сохранённой записи также можно изменить отдельно.</p>
-  </div>
-  <p class="hintline" id="histCount" style="margin:8px 0 4px"></p>
+  <p class="hintline" id="histCount" style="margin:0 0 4px"></p>
   <div class="hlist" id="histList"></div>
   <button class="out" id="histClear" type="button">Очистить историю</button>
  </div>
@@ -992,6 +1063,7 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
   <div><label class="lbl" for="bankFrom">Из банка (РФ)</label><input class="txt" id="bankFrom" type="text" readonly inputmode="none" placeholder="Выбрать" autocomplete="off"></div>
   <div><label class="lbl" for="bankTo">В банк (Армения)</label><input class="txt" id="bankTo" type="text" readonly inputmode="none" placeholder="Выбрать" autocomplete="off"></div>
  </div>
+ <div class="rectime" id="recTime"><div class="rt-head"><span class="lbl" style="margin:0">🕒 Дата и время записи</span><div class="rt-seg" id="rtSeg"><button type="button" data-m="auto" class="on">Авто</button><button type="button" data-m="manual">Вручную</button></div></div><p class="rt-auto" id="rtAuto">Сейчас: <b id="rtNow">—</b></p><input class="txt" id="rtInput" type="datetime-local" step="1" aria-label="Дата и время записи" hidden></div>
 </section>
 
 <section class="card calc">
@@ -1076,6 +1148,44 @@ async function loadUsers(){
 }
 let usersReady=loadUsers();
 
+function dayPart(d=new Date()){
+ const h=d.getHours();
+ return h>=5&&h<12?'morning':h>=12&&h<17?'day':h>=17&&h<23?'evening':'night';
+}
+function welcomeScene(part){
+ const R=(a,b)=>a+Math.random()*(b-a);
+ if(part==='morning'){
+  const bird=(c,top,dur,del,sc)=>'<svg class="bird '+c+'" style="top:'+top+'%;animation-duration:'+dur+'s;animation-delay:'+del+'s;--sc:'+sc+'" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 8Q7 0 13 7Q19 0 25 8"/></svg>';
+  return '<div class="sc"><i class="glow"></i><i class="sun"></i>'
+   +'<svg class="hills" viewBox="0 0 390 260" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 120C60 70 120 110 190 80S330 60 390 100L390 260L0 260Z"/><path class="h2" d="M0 160C70 120 130 170 210 130S340 120 390 150L390 260L0 260Z"/><path class="h3" d="M0 205C80 175 150 215 230 190S350 180 390 200L390 260L0 260Z"/></svg>'
+   +bird('a',20,3.4,.5,1)+bird('b',30,3.8,.9,.7)+bird('c',14,3.2,1.2,.55)+'</div>';
+ }
+ if(part==='day'){
+  return '<div class="sc"><i class="ring"></i><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i>'
+   +'<svg class="plane" viewBox="0 0 390 220" preserveAspectRatio="none" aria-hidden="true"><path id="wpath" class="trail" d="M-20 200C90 200 150 70 410 40"/>'
+   +'<g><path d="M0 0L-22 -7L-14 0L-22 7Z" fill="#fff"/><path d="M-14 0L-22 7L-16 2Z" fill="#cfe3f2"/><animateMotion dur="2.6s" begin=".3s" fill="freeze" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".35 0 .4 1"><mpath href="#wpath"/></animateMotion></g></svg></div>';
+ }
+ if(part==='evening'){
+  let city='',x=-6,i=0;
+  while(x<400){
+   const w=R(30,52),h=R(70,190);
+   let win='';
+   const cols=Math.max(2,Math.floor(w/13)),rows=Math.floor((h-12)/16);
+   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    if(Math.random()<.55)win+='<b style="left:'+(5+c*13)+'px;top:'+(8+r*16)+'px;animation-delay:'+R(.6,2.6).toFixed(2)+'s"></b>';
+   }
+   city+='<u style="left:'+x.toFixed(0)+'px;width:'+w.toFixed(0)+'px;height:'+h.toFixed(0)+'px">'+win+'</u>';
+   x+=w+R(1,5);i++;
+  }
+  let st='';for(let k=0;k<9;k++)st+='<em style="left:'+R(4,96).toFixed(1)+'%;top:'+R(3,34).toFixed(1)+'%;animation-delay:'+(1.2+k*.15).toFixed(2)+'s"></em>';
+  return '<div class="sc">'+st+'<i class="sun"></i><i class="band"></i><div class="city">'+city+'</div></div>';
+ }
+ let st='';
+ for(let i=0;i<30;i++)st+='<b style="left:'+R(0,100).toFixed(1)+'%;top:'+R(0,72).toFixed(1)+'%;width:'+R(1,2.4).toFixed(1)+'px;height:'+R(1,2.4).toFixed(1)+'px;animation-delay:'+R(0,2).toFixed(2)+'s;animation-duration:'+R(1.2,2.8).toFixed(2)+'s"></b>';
+ return '<div class="sc">'+st
+  +'<svg class="const" viewBox="0 0 200 120" aria-hidden="true"><polyline points="14,96 52,58 92,70 126,28 176,44"/><g><circle cx="14" cy="96" r="3"/><circle cx="52" cy="58" r="3.4"/><circle cx="92" cy="70" r="2.6"/><circle cx="126" cy="28" r="3.6"/><circle cx="176" cy="44" r="3"/></g></svg>'
+  +'<i class="moon"></i><i class="mcloud"></i><s></s></div>';
+}
 function greeting(d=new Date()){
  const h=d.getHours();
  if(h>=5&&h<12)return 'Доброе утро';
@@ -1131,7 +1241,7 @@ function applyRateLock(){
 }
 $('rate').addEventListener('input',()=>{if(rateLocked()&&$('rate').value!==me.pct){$('rate').value=me.pct;render()}});
 /* ---------- сервер (Cloudflare Worker). Пусто = работа без сервера ---------- */
-const API_BASE='https://moneracalc.hamato.workers.dev';
+const API_BASE='';
 const SERVER=!!API_BASE;
 if(SERVER)document.body.classList.add('srv');
 async function api(path,opts={}){
@@ -1165,7 +1275,9 @@ async function tryLogin(){
    if(r.status===0){$('err').textContent='Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';return}
    if(r.status===429){$('err').textContent='Слишком много попыток. Подождите несколько минут.';return}
    if(r.status===401){badPw();return}
-   if(!r.ok||!r.data){$('err').textContent='Ошибка сервера. Попробуйте позже.';return}
+   if(!r.ok||!r.data){
+    const code=r.data&&r.data.error?r.data.error:'';
+    $('err').textContent='Ошибка сервера ('+r.status+(code?', '+code:'')+'). '+(code==='not_configured'?'В Cloudflare не заданы KV «DB» или секрет APP_SECRET.':r.status===404||r.status===405?'По адресу API_BASE нет сервера Monera.':'Попробуйте позже.');return}
    fails=0;$('err').textContent='';$('pw').value='';
    if(r.data.role==='admin'){admToken=r.data.token;await openAdmin();return}
    store.set('monera_token',r.data.token);
@@ -1772,30 +1884,12 @@ function histTitle(r){
 const hasBanks=it=>!!((it.from||'').trim()||(it.to||'').trim());
 function histHead(it){return hasBanks(it)?((it.from||'').trim()||'—')+' → '+((it.to||'').trim()||'—'):it.title}
 function histSub(it){const a=hasBanks(it)?it.title:'',n=(it.note||'').trim();return a+(a&&n?' · ':'')+(n?'📝 '+n:'')}
-function histFull(it){return '🕒 '+fmtSec(it.ts)+'\n\n'+(hasBanks(it)?'🏦 '+histHead(it)+'\n\n':'')+((it.note||'').trim()?'📝 '+it.note.trim()+'\n\n':'')+it.text}
+function histFull(it){return (hasBanks(it)?'🏦 '+histHead(it)+'\n\n':'')+((it.note||'').trim()?'📝 '+it.note.trim()+'\n\n':'')+it.text}
 function fmtSec(ts){
  const d=new Date(ts);
- const date=d.toLocaleDateString('ru-RU',{timeZone:'Asia/Yerevan',day:'2-digit',month:'2-digit',year:'numeric'});
- const time=d.toLocaleTimeString('ru-RU',{timeZone:'Asia/Yerevan',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
- return date+' '+time+' (GMT+4)';
+ return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 }
-function histDateInput(ts){
- const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Yerevan',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ts));
- const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));
- return `${v.year}-${v.month}-${v.day}T${v.hour}:${v.minute}:${v.second}`;
-}
-function histInputTs(value){
- if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value))return NaN;
- return new Date(value.length===16?value+':00+04:00':value+'+04:00').getTime();
-}
-const histTimePrefsKey='monera_hist_time_prefs';
-function histTimePrefs(){try{const p=JSON.parse(store.get(histTimePrefsKey)||'{}');return {mode:p.mode==='manual'?'manual':'auto',value:typeof p.value==='string'?p.value:histDateInput(Date.now())}}catch(e){return {mode:'auto',value:histDateInput(Date.now())}}}
-function saveHistTimePrefs(p){store.set(histTimePrefsKey,JSON.stringify(p))}
 const histSheet=$('histSheet');
-function renderHistTimePrefs(){const p=histTimePrefs();$('histTimeMode').value=p.mode;$('histManualTime').value=p.value;$('histManualWrap').hidden=p.mode!=='manual'}
-$('histTimeMode').addEventListener('change',()=>{const p=histTimePrefs();p.mode=$('histTimeMode').value;if(!p.value)p.value=histDateInput(Date.now());saveHistTimePrefs(p);renderHistTimePrefs()});
-$('histManualTime').addEventListener('change',()=>{const p=histTimePrefs();p.mode='manual';p.value=$('histManualTime').value;saveHistTimePrefs(p);$('histTimeMode').value='manual';$('histManualWrap').hidden=false});
-
 function renderHist(){
  const a=histLoad(),box=$('histList');box.textContent='';
  $('histCount').textContent=a.length?'Записей: '+a.length:'';
@@ -1824,11 +1918,6 @@ function renderHist(){
    paint();
   });
   bk.append(nt);
-  const timeWrap=document.createElement('div');timeWrap.style.gridColumn='1 / -1';timeWrap.style.display='grid';timeWrap.style.gridTemplateColumns='minmax(0,1fr) auto';timeWrap.style.gap='8px';
-  const timeEdit=document.createElement('input');timeEdit.type='datetime-local';timeEdit.step='1';timeEdit.className='txt';timeEdit.value=histDateInput(it.ts);timeEdit.setAttribute('aria-label','Дата и время записи, GMT+4');
-  const timeSave=document.createElement('button');timeSave.type='button';timeSave.textContent='Сохранить время';timeSave.style.width='auto';timeSave.style.margin='0';timeSave.style.padding='8px 12px';timeSave.style.fontSize='12px';
-  timeSave.addEventListener('click',e=>{e.stopPropagation();const ts=histInputTs(timeEdit.value);if(!Number.isFinite(ts)){showToast('Проверьте дату и время');return}const all=histLoad(),x=all.find(y=>y.id===it.id);if(!x)return;x.ts=ts;it.ts=ts;histSave(all);t.dateTime=new Date(ts).toISOString();t.textContent=fmtSec(ts);paint();tgSync(x);showToast('Дата и время обновлены')});
-  timeWrap.append(timeEdit,timeSave);bk.append(timeWrap);
   bk.addEventListener('click',e=>e.stopPropagation());
   const pre=document.createElement('pre');
   const paint=()=>{b.textContent=histHead(it);sub.textContent=histSub(it);sub.style.display=histSub(it)?'':'none';pre.textContent=histFull(it)};
@@ -1851,13 +1940,32 @@ function renderHist(){
   box.appendChild(d);
  });
 }
-function openHist(){renderHistTimePrefs();renderHist();histSheet.classList.add('open')}
+function openHist(){renderHist();histSheet.classList.add('open')}
 function closeHist(){histSheet.classList.remove('open')}
 $('openHist').addEventListener('click',openHist);
 $('closeHist').addEventListener('click',closeHist);
 histSheet.addEventListener('click',e=>{if(e.target===histSheet)closeHist()});
 $('histClear').addEventListener('click',()=>{if(confirm('Удалить всю историю на этом устройстве?')){histSave([]);renderHist()}});
 
+/* дата и время записи: авто (реальное время) или вручную */
+const RT_KEY='monera_rt_mode';
+let rtManual=store.get(RT_KEY)==='manual';
+const pad2=n=>String(n).padStart(2,'0');
+const toLocalInput=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())};
+function recTs(){if(rtManual){const t=new Date($('rtInput').value).getTime();if(isFinite(t))return t}return Date.now()}
+function fmtTg(ts){
+ const d=new Date(ts),off=-d.getTimezoneOffset(),a=Math.abs(off),h=Math.floor(a/60),m=a%60;
+ return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+', '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' (GMT'+(off<0?'-':'+')+h+(m?':'+pad2(m):'')+')';
+}
+function rtPaint(){
+ $('rtSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='manual')===rtManual));
+ $('rtAuto').hidden=rtManual;$('rtInput').hidden=!rtManual;
+ if(rtManual&&!$('rtInput').value)$('rtInput').value=toLocalInput(Date.now());
+ $('rtNow').textContent=fmtTg(Date.now());
+}
+$('rtSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rtManual=b.dataset.m==='manual';store.set(RT_KEY,rtManual?'manual':'auto');if(rtManual)$('rtInput').value=toLocalInput(Date.now());rtPaint()});
+setInterval(()=>{if(!rtManual&&!document.hidden)$('rtNow').textContent=fmtTg(Date.now())},1000);
+rtPaint();
 /* автосохранение: через 4 сек после последнего ввода, если расчёт готов.
    Если цифры те же, что в последней записи, обновляются только банки (без дубля). */
 let histTimer=null;
@@ -1868,18 +1976,17 @@ function histAuto(){
  const sig=histSigOf(r),from=$('bankFrom').value.trim(),to=$('bankTo').value.trim();
  const a=histLoad();
  if(a.length&&a[0].sig===sig){
-  if((a[0].from||'')!==from||(a[0].to||'')!==to){a[0].from=from;a[0].to=to;histSave(a);tgSync(a[0]);if(histSheet.classList.contains('open'))renderHist()}
+  const tsN=rtManual?recTs():a[0].ts;
+  if((a[0].from||'')!==from||(a[0].to||'')!==to||a[0].ts!==tsN){a[0].from=from;a[0].to=to;a[0].ts=tsN;histSave(a);tgSync(a[0]);if(histSheet.classList.contains('open'))renderHist()}
   return;
  }
- const prefs=histTimePrefs();
- const ts=prefs.mode==='manual'?histInputTs(prefs.value):Date.now();
- if(!Number.isFinite(ts)){showToast('Укажите корректную дату и время записи');return}
- const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts,sig,from,to,who:me.id==='admin'?'Админ':me.first+' '+me.last,title:histTitle(r),profit:r.profit,pct:r.pct,text:report(r)};
+ const ts=recTs();
+ const entry={id:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,sig,from,to,who:me.id==='admin'?'Админ':me.first+' '+me.last,title:histTitle(r),profit:r.profit,pct:r.pct,text:report(r)};
  a.unshift(entry);
  histSave(a);tgNotify(entry);
  if(histSheet.classList.contains('open'))renderHist();
 }
-['platform','rub','bank','fact','usd','rate','bankFrom','bankTo'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(histTimer);histTimer=setTimeout(histAuto,4000)}));
+['platform','rub','bank','fact','usd','rate','bankFrom','bankTo','rtInput'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(histTimer);histTimer=setTimeout(histAuto,4000)}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&histTimer)histAuto()});
 window.addEventListener('pagehide',()=>{if(histTimer)histAuto()});
 /* ---------- Telegram: каждый подключает себя, заметки приходят ему в личный чат ---------- */
@@ -1904,7 +2011,7 @@ async function tgApi(token,method,params){
  }catch(e){return {ok:false,description:'Нет связи с Telegram'}}
 }
 function tgText(it){
- return '#заметки\n'+histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtSec(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
+ return '#заметки\n'+histHead(it)+(histSub(it)?'\n'+histSub(it):'')+'\n🕒 '+fmtTg(it.ts)+(it.who?'\n👤 '+it.who:'')+((it.note||'').trim()?'\n📝 '+it.note.trim():'')+'\n\n'+it.text;
 }
 async function tgNotify(it){
  const c=tgLoad();if(!c)return;
@@ -2395,7 +2502,7 @@ if(SERVER){
 (()=>{
  const make=()=>{
   const b=document.createElement('button');b.type='button';b.className='upd';
-  b.innerHTML='<i aria-hidden="true">↻</i><span><b>Обновить приложение</b><small>Очистить кэш и загрузить свежие файлы</small></span>';
+  b.innerHTML='<i aria-hidden="true">↻</i><span><b>Обновить приложение</b><small>Очистить кэш и загрузить свежие файлы · версия 18.12-д</small></span>';
   b.addEventListener('click',async()=>{
    const sm=b.querySelector('small'),step=t=>{sm.textContent=t};
    b.disabled=true;b.classList.add('go');
@@ -2421,18 +2528,25 @@ if(SERVER){
 })();
 /* приветствие после входа, уведомления о сообщениях */
 (()=>{
+ function showWelcome(adm){
+  let hi='Здравствуйте',name='';
+  try{hi=greeting();name=me&&me.id!=='admin'?displayName():(adm||(me&&me.id==='admin')?'Админ':'')}catch(e){}
+  const part=dayPart(),w=document.createElement('div');w.className='welcome w-'+part+(adm?' adm':'');w.setAttribute('aria-hidden','true');w.innerHTML=welcomeScene(part);
+  const a=document.createElement('p'),b=document.createElement('h2');
+  a.textContent=hi+',';b.textContent=name||'добро пожаловать';
+  w.append(a,b);w.addEventListener('click',()=>w.remove());
+  document.body.appendChild(w);setTimeout(()=>w.remove(),3300);
+ }
+ let wasAdm=document.body.classList.contains('admin');
+ new MutationObserver(()=>{
+  const nowA=document.body.classList.contains('admin');
+  if(!wasAdm&&nowA&&document.body.classList.contains('locked'))showWelcome(true);
+  wasAdm=nowA;
+ }).observe(document.body,{attributes:true,attributeFilter:['class']});
  let wasLocked=document.body.classList.contains('locked');
  new MutationObserver(()=>{
   const now=document.body.classList.contains('locked');
-  if(wasLocked&&!now&&!document.body.classList.contains('admin'))setTimeout(()=>{
-   let hi='Здравствуйте',name='';
-   try{hi=greeting();name=me?displayName():''}catch(e){}
-   const w=document.createElement('div');w.className='welcome';w.setAttribute('aria-hidden','true');
-   const a=document.createElement('p'),b=document.createElement('h2');
-   a.textContent=hi+',';b.textContent=name||'добро пожаловать';
-   w.append(a,b);w.addEventListener('click',()=>w.remove());
-   document.body.appendChild(w);setTimeout(()=>w.remove(),2500);
-  },0);
+  if(wasLocked&&!now&&!document.body.classList.contains('admin')&&!document.body.classList.contains('is-admin'))setTimeout(()=>showWelcome(false),document.querySelector('.splash')?2500:0);
   wasLocked=now;
  }).observe(document.body,{attributes:true,attributeFilter:['class']});
 
@@ -2888,7 +3002,6 @@ function tradeArt(good){
  const sec=document.createElement('section');sec.className='sheet';sec.setAttribute('role','dialog');sec.setAttribute('aria-modal','true');sec.setAttribute('aria-label','Служба поддержки');
  sec.innerHTML='<div class="card sheet-card sup-card"><div class="sheet-head"><h2>Служба поддержки</h2><button class="iconbtn" id="supClose" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
  +'<div class="sup-hero"><i>'+btn.innerHTML+'</i><div><b>Напишите администратору</b><small>Ответ придёт вам в Telegram. Обычно отвечаем в течение дня.</small></div></div>'
- +'<div id="supThread" hidden><span class="flbl">Переписка</span><div class="chat" id="supChat"></div></div>'
  +'<div id="supNo" hidden>Чтобы написать администратору, подключите Telegram в настройках.</div>'
  +'<div id="supBox"><div class="sup-topics" id="supTopics"><button type="button" data-p="Вопрос: ">❓ Вопрос</button><button type="button" data-p="Ошибка: ">🐞 Ошибка</button><button type="button" data-p="Доступ: ">🔑 Доступ</button><button type="button" data-p="Идея: ">💡 Идея</button></div>'
  +'<div id="supTa"></div><span class="sup-count" id="supCnt">0 / 900</span><div class="sup-file" id="supFile"><label for="tgMsgPhoto">📎 Прикрепить фото</label><span id="supFname">Фото не выбрано</span></div><div id="supSend"></div></div></div>';
@@ -2903,49 +3016,10 @@ function tradeArt(good){
  t.addEventListener('input',cnt);ph.addEventListener('change',fn);
  new MutationObserver(()=>{cnt();fn()}).observe(st,{childList:true,characterData:true,subtree:true});
  $('supTopics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!t.value)t.value=b.dataset.p;t.focus();cnt()});
- 
- /* переписка: с сервера (если есть) или локальная история отправленного */
- const lk='monera_sup_'+(typeof me!=='undefined'&&me?me.id:'x');
- const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(lk)||'[]')}catch(e){return[]}};
- const saveLocal=a=>{try{localStorage.setItem(lk,JSON.stringify(a.slice(-30)))}catch(e){}};
- const fmtT=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())+' · '+p(d.getDate())+'.'+p(d.getMonth()+1)};
- const render=list=>{
-  const box=$('supChat');box.textContent='';
-  $('supThread').hidden=!list.length;
-  list.forEach(x=>{
-   const b=document.createElement('div');b.className='bub '+(x.dir==='in'?'in':'out');
-   b.appendChild(document.createTextNode(x.text));
-   const sm=document.createElement('small');sm.textContent=(x.dir==='in'?'Администратор · ':'Вы · ')+fmtT(x.ts);
-   b.appendChild(sm);box.appendChild(b);
-  });
-  box.scrollTop=box.scrollHeight;
- };
- const refresh=async()=>{
-  let list=null;
-  if(SERVER&&userToken()){
-   const r=await api('/messages',{token:userToken()});
-   if(r.ok&&r.data&&Array.isArray(r.data.messages)){list=r.data.messages.map(m=>({ts:m.ts,text:m.text,dir:m.dir==='in'?'in':'out'}));if(r.data.unread)api('/messages/seen',{method:'POST',token:userToken()})}
-  }
-  render(list||loadLocal());
- };
- let poll=null;
- /* отправка: ждём, пока форма очистит поле, затем записываем в историю */
- send.addEventListener('click',()=>{
-  const txt=t.value.trim();if(!txt)return;
-  let n=0;const iv=setInterval(async()=>{
-   n++;
-   if(t.value===''){
-    clearInterval(iv);
-    const a=loadLocal();a.push({ts:Date.now(),text:txt,dir:'out'});saveLocal(a);
-    if(SERVER&&userToken())await api('/messages',{method:'POST',token:userToken(),body:{text:txt.slice(0,1000)}});
-    refresh();
-   }else if(n>20)clearInterval(iv);
-  },700);
- });
  const open=()=>{
   const ok=old.style.display!=='none';
-  refresh();clearInterval(poll);poll=setInterval(()=>{if(sec.classList.contains('open'))refresh();else clearInterval(poll)},20000);
   $('supBox').hidden=!ok;$('supNo').hidden=ok;
+  $('supNo').textContent=me&&me.id==='admin'?'Вы вошли как администратор. Сообщения от пользователей приходят вам в Telegram, отвечайте на них свайпом или командой @ник текст.':'Чтобы написать администратору, подключите Telegram в настройках.';
   sec.classList.add('open');cnt();fn();
  };
  const close=()=>sec.classList.remove('open');
@@ -2953,7 +3027,7 @@ function tradeArt(good){
  $('supClose').addEventListener('click',close);
  sec.addEventListener('click',e=>{if(e.target===sec)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- const vis=()=>{btn.hidden=!(typeof me!=='undefined'&&me&&me.id!=='admin'&&document.body.classList.contains('admin')===false)};
+ const vis=()=>{btn.hidden=!(typeof me!=='undefined'&&me&&document.body.classList.contains('admin')===false)};
  setInterval(vis,800);vis();
 })();
 </script>

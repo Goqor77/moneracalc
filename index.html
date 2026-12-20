@@ -772,6 +772,34 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 .welcome{top:0;right:0;bottom:0;left:0}
 .welcome .sc{top:0;right:0;bottom:0;left:0;-webkit-transform:translateZ(0);transform:translateZ(0)}
 </style>
+<style>
+/* сводка и фильтры истории */
+.hsum{margin:0 0 10px}
+.hseg{display:flex;gap:4px;padding:3px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:#141413}
+.hseg button{flex:1;width:auto;margin:0;padding:8px 6px;border:0;border-radius:11px;background:none;color:var(--muted);font-size:13px;font-weight:700;box-shadow:none;cursor:pointer;transition:background .2s,color .2s}
+.hseg button.on{background:var(--gold);color:#14110a}
+.hstat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.hstat div{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#131312}
+.hstat small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.hstat b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--cream)}
+.hstat b.positive{color:var(--green)}.hstat b.negative{color:var(--red)}
+#hSearch{height:46px;margin:0 0 10px;font-size:15px}
+#histXls{margin-top:10px}
+/* какой курс нужен */
+.need{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.need summary{cursor:pointer;font-weight:700;color:var(--gold);font-size:14.5px;list-style:none}
+.need summary::-webkit-details-marker{display:none}
+.need summary::after{content:" ›";transition:transform .2s;display:inline-block}
+.need[open] summary::after{transform:rotate(90deg)}
+.need .lbl{margin-top:10px}
+#needT{height:46px;margin:0 0 10px;font-size:16px}
+.need-out .nrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line-soft,#25231d);font-size:14px}
+.need-out .nrow span{color:var(--muted)}
+.need-out .nrow b{color:var(--cream);font-variant-numeric:tabular-nums;text-align:right}
+.need-out .nrow b.positive{color:var(--green)}.need-out .nrow b.negative{color:var(--red)}
+/* скрыть суммы */
+body.hide-sums #profit,body.hide-sums #pct,body.hide-sums .fcard .num,body.hide-sums .readout .stat b,body.hide-sums #histList .hp,body.hide-sums #histList .ht b,body.hide-sums #histList .hsub,body.hide-sums #histList pre,body.hide-sums .hstat b,body.hide-sums .need-out b{filter:blur(9px);-webkit-user-select:none;user-select:none;transition:filter .2s}
+</style>
 </head>
 <body class="locked">
 <div class="splash" aria-hidden="true" onclick="this.remove()">
@@ -971,8 +999,15 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
 <section class="sheet" id="histSheet" role="dialog" aria-modal="true" aria-labelledby="histTitle">
  <div class="card sheet-card">
   <div class="sheet-head"><h2 id="histTitle">История результатов</h2><button class="iconbtn" id="closeHist" type="button" aria-label="Закрыть" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="hsum" id="hSum">
+   <div class="hseg" id="hPer"><button type="button" data-p="today">Сегодня</button><button type="button" data-p="week">Неделя</button><button type="button" data-p="month">Месяц</button><button type="button" data-p="all" class="on">Всё</button></div>
+   <div class="hstat" id="hStat"></div>
+   <input class="txt" id="hSearch" type="search" inputmode="search" autocomplete="off" placeholder="🔍 Поиск: сумма, дата, банк, описание">
+   <div class="hseg" id="hKind"><button type="button" data-k="all" class="on">Все</button><button type="button" data-k="plus">Плюс</button><button type="button" data-k="minus">Минус</button></div>
+  </div>
   <p class="hintline" id="histCount" style="margin:0 0 4px"></p>
   <div class="hlist" id="histList"></div>
+  <button class="ghost" id="histXls" type="button">⬇ Скачать в Excel</button>
   <button class="out" id="histClear" type="button">Очистить историю</button>
  </div>
 </section>
@@ -1020,6 +1055,11 @@ input.sw:checked::after{transform:translateX(20px);background:#1b1608}
   <span id="pct" class="chip neutral">—</span>
  </div>
  <p class="hint">Доходность относительно суммы по курсу площадки</p>
+ <details class="need" id="needBox"><summary>🎯 Какой курс нужен</summary>
+  <label class="lbl" for="needT">Желаемая доходность, %</label>
+  <input class="txt" id="needT" type="text" inputmode="decimal" placeholder="по умолчанию как ставка" autocomplete="off">
+  <div id="needOut" class="need-out"></div>
+ </details>
 </section>
 
 <section class="pill-wrap group" aria-label="Исходные данные">
@@ -1898,10 +1938,11 @@ function fmtSec(ts){
 }
 const histSheet=$('histSheet');
 function renderHist(){
- const a=histLoad(),box=$('histList');box.textContent='';
- $('histCount').textContent=a.length?'Записей: '+a.length:'';
- $('histClear').style.display=a.length?'':'none';
- if(!a.length){const p=document.createElement('p');p.className='empty';p.textContent='Пока пусто. Готовые расчёты сохраняются сами.';box.appendChild(p);return}
+ const all0=histLoad(),a=histFiltered(all0),box=$('histList');box.textContent='';
+ $('histCount').textContent=all0.length?(a.length===all0.length?'Записей: '+a.length:'Найдено: '+a.length+' из '+all0.length):'';
+ $('histClear').style.display=all0.length?'':'none';
+ if(typeof histStat==='function')histStat(a);
+ if(!a.length){const p=document.createElement('p');p.className='empty';p.textContent=all0.length?'Ничего не найдено. Измените период или поиск.':'Пока пусто. Готовые расчёты сохраняются сами.';box.appendChild(p);return}
  a.forEach(it=>{
   const d=document.createElement('div');d.className='hitem';
   const top=document.createElement('div');top.className='ht';
@@ -1988,7 +2029,7 @@ function histAuto(){
   return;
  }
  const ts=recTs();
- const entry={id:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,sig,from,to,who:me.id==='admin'?'Админ':me.first+' '+me.last,title:histTitle(r),profit:r.profit,pct:r.pct,text:report(r)};
+ const entry={id:ts.toString(36)+Math.random().toString(36).slice(2,6),ts,sig,from,to,who:me.id==='admin'?'Админ':me.first+' '+me.last,title:histTitle(r),profit:r.profit,pct:r.pct,rub:r.rub,usdPlat:r.usdPlat,text:report(r)};
  a.unshift(entry);
  histSave(a);tgNotify(entry);
  if(histSheet.classList.contains('open'))renderHist();
@@ -3031,7 +3072,6 @@ function tradeArt(good){
   $('supNo').textContent=me&&me.id==='admin'?'Вы вошли как администратор. Сообщения от пользователей приходят вам в Telegram, отвечайте на них свайпом или командой @ник текст.':'Чтобы написать администратору, подключите Telegram в настройках.';
   sec.classList.add('open');cnt();fn();
  };
- 
  const close=()=>sec.classList.remove('open');
  btn.addEventListener('click',open);
  $('supClose').addEventListener('click',close);
@@ -3039,6 +3079,130 @@ function tradeArt(good){
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  const vis=()=>{btn.hidden=!(typeof me!=='undefined'&&me&&document.body.classList.contains('admin')===false)};
  setInterval(vis,800);vis();
+})();
+</script>
+<script>
+/* ===== сводка, поиск и фильтры истории, Excel, обратный расчёт, скрыть суммы ===== */
+const hf={per:'all',kind:'all',q:''};
+const nf=(n,d)=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const numFrom=t=>{const m=/·\s*([\d\s\u00a0\u202f.,]+?)\s*₽/.exec(t||'');return m?Number(m[1].replace(/[\s\u00a0\u202f]/g,'').replace(',','.'))||0:0};
+const itemRub=it=>it.rub>0?it.rub:numFrom(it.title);
+const itemUsdPlat=it=>it.usdPlat>0?it.usdPlat:(Math.abs(it.pct)>0.0001?it.profit/it.pct*100:0);
+function histFiltered(all){
+ const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+ const from={today:d0,week:d0-6*864e5,month:new Date(now.getFullYear(),now.getMonth(),1).getTime(),all:0}[hf.per]||0;
+ const q=hf.q.trim().toLowerCase().replace(/[\u00a0\u202f]/g,' ').replace(/\s+/g,' '),qn=q.replace(/\s/g,'');
+ return all.filter(it=>{
+  if(it.ts<from)return false;
+  if(hf.kind==='plus'&&!(it.profit>0.005))return false;
+  if(hf.kind==='minus'&&!(it.profit<-0.005))return false;
+  if(q){
+   const hay=[histHead(it),it.title,it.note,it.who,it.from,it.to,fmtSec(it.ts),new Date(it.ts).toLocaleDateString('ru-RU')].join(' ').toLowerCase().replace(/[\u00a0\u202f]/g,' ');
+   if(!(q.split(' ').every(w=>hay.includes(w))||hay.replace(/\s/g,'').includes(qn)))return false;
+  }
+  return true;
+ });
+}
+function histStat(list){
+ const box=$('hStat');box.textContent='';
+ const n=list.length,profit=list.reduce((a,x)=>a+(x.profit||0),0),rub=list.reduce((a,x)=>a+itemRub(x),0);
+ const plat=list.reduce((a,x)=>a+itemUsdPlat(x),0),roi=plat>0?profit/plat*100:0;
+ [['Записей',String(n),''],['Оборот',nf(rub,0)+' ₽',''],['Прибыль',(profit>0?'+':'')+nf(profit,2)+' USD',profit>0.005?'positive':profit<-0.005?'negative':''],['Доходность',n?(roi>0?'+':'')+nf(roi,2)+'%':'—',roi>0.005?'positive':roi<-0.005?'negative':'']].forEach(([l,v,c])=>{
+  const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');
+  s.textContent=l;b.textContent=v;if(c)b.className=c;d.append(s,b);box.appendChild(d);
+ });
+}
+$('hPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hf.per=b.dataset.p;$('hPer').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderHist()});
+$('hKind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hf.kind=b.dataset.k;$('hKind').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderHist()});
+$('hSearch').addEventListener('input',()=>{hf.q=$('hSearch').value;renderHist()});
+
+/* --- Excel (.xlsx без библиотек) --- */
+function crc32(u8){
+ if(!crc32.t){crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crc32.t[n]=c>>>0}}
+ let crc=-1;for(let i=0;i<u8.length;i++)crc=crc32.t[(crc^u8[i])&255]^(crc>>>8);return(crc^-1)>>>0;
+}
+function zipStore(files){
+ const enc=new TextEncoder(),parts=[],cd=[],u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+ let off=0;
+ files.forEach(f=>{
+  const name=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data),sz=data.length;
+  const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(name.length),...u16(0)]);
+  parts.push(lh,name,data);
+  cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+  off+=lh.length+name.length+sz;
+ });
+ const cdLen=cd.reduce((a,b)=>a+b.length,0);
+ const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cdLen),...u32(off),0,0]);
+ return new Blob([...parts,...cd,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xe=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colL=i=>String.fromCharCode(65+i);
+function buildXlsx(list){
+ const head=['Дата и время','Сотрудник','Площадка (RUB/USD)','Сумма, RUB','Курс банка (AMD/RUB)','Курс доллара (AMD/USD)','AMD получено','USD по площадке','USD через AMD','PNL, USD','Ставка, %','Прибыль, USD','Доходность, %','Из банка','В банк','Описание'];
+ const tz=new Date().getTimezoneOffset()*60000;
+ const rows=[head.map((h,i)=>'<c r="'+colL(i)+'1" t="inlineStr" s="1"><is><t>'+xe(h)+'</t></is></c>').join('')];
+ list.forEach((it,k)=>{
+  const r=k+2,sg=String(it.sig||'').split('|').map(Number),[p,rub,bank,usd,rate,amd]=sg;
+  const ok=sg.length>=6&&p>0&&usd>0,uPl=ok?rub/p:itemUsdPlat(it),uAmd=ok?amd/usd:0;
+  const num=(c,v,s)=>(v==null||!isFinite(v))?'':'<c r="'+colL(c)+r+'" s="'+s+'"><v>'+v+'</v></c>';
+  const str=(c,v)=>v?'<c r="'+colL(c)+r+'" t="inlineStr"><is><t>'+xe(v)+'</t></is></c>':'';
+  rows.push([num(0,(it.ts-tz)/864e5+25569,2),str(1,it.who),num(2,ok?p:null,4),num(3,ok?rub:itemRub(it),3),num(4,ok?bank:null,4),num(5,ok?usd:null,3),num(6,ok?amd:null,3),num(7,uPl,3),num(8,ok?uAmd:null,3),num(9,ok?uAmd-uPl:null,3),num(10,ok?rate:null,3),num(11,it.profit,3),num(12,it.pct,3),str(13,it.from),str(14,it.to),str(15,it.note)].join(''));
+ });
+ const n=list.length,last=n+1,tot=n+2;
+ const sheetRows=rows.map((x,i)=>'<row r="'+(i+1)+'">'+x+'</row>').join('')+
+  (n?'<row r="'+tot+'"><c r="A'+tot+'" t="inlineStr" s="1"><is><t>Итого</t></is></c><c r="D'+tot+'" s="3"><f>SUM(D2:D'+last+')</f></c><c r="L'+tot+'" s="3"><f>SUM(L2:L'+last+')</f></c></row>':'');
+ const widths=[20,22,12,13,14,14,14,14,14,12,10,13,13,16,16,34];
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+ return zipStore([
+  {name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+  {name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {name:'xl/workbook.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+ns+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Записи" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+  {name:'xl/_rels/workbook.xml.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+  {name:'xl/styles.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="'+ns+'"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd.mm.yyyy\\ hh:mm:ss"/><numFmt numFmtId="165" formatCode="0.0000"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3E3B6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+  {name:'xl/worksheets/sheet1.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sheetRows+'</sheetData></worksheet>'}
+ ]);
+}
+$('histXls').addEventListener('click',()=>{
+ const list=histFiltered(histLoad());
+ if(!list.length){const p=$('histCount');p.textContent='Нечего выгружать: список пуст.';return}
+ const d=new Date(),name='monera-zapisi-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.xlsx';
+ const url=URL.createObjectURL(buildXlsx(list.slice().reverse())),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+});
+
+/* --- какой курс нужен --- */
+(()=>{
+ const T=$('needT'),out=$('needOut');
+ const nn=(n,d)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d});
+ const row=(l,v,c)=>{const r=document.createElement('div');r.className='nrow';const s=document.createElement('span'),b=document.createElement('b');s.textContent=l;b.textContent=v;if(c)b.className=c;r.append(s,b);out.appendChild(r)};
+ function paint(){
+  if(!$('needBox').open)return;
+  out.textContent='';
+  const p=val('platform'),rub=val('rub'),bank=val('bank'),usd=val('usd'),rate=val('rate');
+  if(!(p>0&&usd>0)||!isFinite(rate)){const h=document.createElement('p');h.className='hint';h.textContent='Введите курс площадки и курс доллара.';out.appendChild(h);return}
+  const t=parseFloat(String(T.value).replace(',','.')),tt=isFinite(t)?t:rate,k=1+(tt-rate)/100;
+  if(!(k>0)){const h=document.createElement('p');h.className='hint';h.textContent='Желаемая доходность слишком мала для расчёта.';out.appendChild(h);return}
+  const be=usd/p,need=usd*k/p;
+  row('Без убытка (PNL = 0): курс банка не ниже',nn(be,6));
+  row('Для доходности '+nn(tt,2)+'%: курс банка не ниже',nn(need,6));
+  if(bank>0){const d=bank-need;row('Сейчас курс банка',nn(bank,6)+' · '+(d>=0?'запас +':'не хватает ')+nn(Math.abs(d),6),d>=0?'positive':'negative')}
+  if(bank>0)row('Курс доллара при вашем курсе банка не выше',nn(bank*p/k,4));
+  if(rub>0)row('Нужно AMD на карту для '+nn(tt,2)+'%',nn(rub*need,2)+' ֏');
+ }
+ ['platform','rub','bank','usd','rate'].forEach(id=>$(id).addEventListener('input',paint));
+ T.addEventListener('input',paint);$('needBox').addEventListener('toggle',paint);
+ setInterval(()=>{if($('needBox').open&&!document.hidden)paint()},1500);
+})();
+
+/* --- скрыть суммы (глаз в шапке) --- */
+(()=>{
+ const key='monera_hide_sums',eye='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',off='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10.7 10.7 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.2 3.9M6.6 7.6A17 17 0 002 12s3.6 6 10 6c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+ const wrap=document.querySelector('.hbtns'),anchor=$('openSettings');if(!wrap||!anchor)return;
+ const b=document.createElement('button');b.type='button';b.id='hideSums';b.className='iconbtn';b.style.width='44px';
+ const apply=h=>{document.body.classList.toggle('hide-sums',h);b.innerHTML=h?off:eye;b.setAttribute('aria-pressed',h?'true':'false');b.setAttribute('aria-label',h?'Показать суммы':'Скрыть суммы');b.title=b.getAttribute('aria-label')};
+ let hid=store.get(key)==='1';apply(hid);
+ b.addEventListener('click',()=>{hid=!hid;store.set(key,hid?'1':'0');apply(hid)});
+ wrap.insertBefore(b,anchor);
 })();
 </script>
 </body>

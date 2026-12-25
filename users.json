@@ -1,13 +1,4 @@
 {
  "v": 1,
- "users": [
-  {
-   "id": "u5e9c8035",
-   "h": "5e9c8035d52f8b42cd3acd4ef8023be5fee9c27a2371c0c8a6b0543e4a1fdbf5",
-   "first": "Janibek",
-   "last": "Voskanyan",
-   "pct": "6",
-   "canPct": false
-  }
- ]
+ "users": []
 }

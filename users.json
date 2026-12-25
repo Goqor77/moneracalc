@@ -10,6 +10,14 @@
    "canPct": false
   },
   {
+   "id": "u98867393",
+   "h": "98867393bfade723650ae0da8ec6c02e067aff72df733079bbb1f8d0f59fbaac",
+   "first": "Grigor",
+   "last": "Kurieghyan",
+   "pct": "7",
+   "canPct": true
+  },
+  {
    "id": "u76f78a16",
    "h": "76f78a160ba6f5ccbc7da18d4b6fe03eaac697688b550a79935c9e2504dc4421",
    "first": "Armen",
@@ -30,14 +38,6 @@
    "h": "249704b345b4c6350f8a47bc8957434ae45c4b2c78bb3802d28fb7072db6e318",
    "first": "Artur",
    "last": "Hakobyan",
-   "pct": "6",
-   "canPct": false
-  },
-  {
-   "id": "u2e5a4372",
-   "h": "2e5a437273f91dfebe6f605bf2dece3da09e3d4a6ef74b4a25cda3446dca0dad",
-   "first": "Mikael",
-   "last": "Barxudaryan",
    "pct": "6",
    "canPct": false
   },
@@ -86,7 +86,7 @@
    "h": "83bfb35fdaa54deeb9b80d7f19963f39ca6f554e131a50acb2b4040708ed7e6c",
    "first": "Jacob",
    "last": "Sahakyan",
-   "pct": "6",
+   "pct": "99",
    "canPct": true
   },
   {
